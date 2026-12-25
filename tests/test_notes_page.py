@@ -1,6 +1,9 @@
 import flet as ft
 
-from diezapp.features.notes.presentation.notes_page import build_notes_view
+from diezapp.features.notes.presentation.notes_page import (
+    CARDS_PER_PAGE,
+    build_notes_view,
+)
 
 COLORS = {
     key: "#000000"
@@ -25,8 +28,8 @@ class FakePage:
     def __init__(self):
         self.dialogs = []
 
-    def update(self):
-        pass
+    def update(self, *controls):
+        self.updated = controls
 
     def show_dialog(self, dialog):
         self.dialogs.append(dialog)
@@ -161,7 +164,7 @@ def test_notes_keep_the_stored_order_and_wear_their_colour():
     view, _ = _build([_note("b") | {"color": "blue"}, _note("a")])
     items = _list(view).controls
 
-    assert [item.key for item in items] == ["b", "a"]
+    assert [item.data for item in items] == ["b", "a"]
     assert _card(items[0]).bgcolor == "#DBEAFE"
     assert _card(items[1]).bgcolor == COLORS["card_bg"]
 
@@ -204,7 +207,7 @@ def test_selected_notes_are_deleted_together_after_confirming():
     confirm.on_click(None)
 
     assert service.deleted == [["1", "3"]]
-    assert [item.key for item in _list(view).controls] == ["2"]
+    assert [item.data for item in _list(view).controls] == ["2"]
     assert isinstance(_bar(view).content, ft.Stack)
 
 
@@ -239,7 +242,98 @@ def test_reordering_shows_drag_handles_and_moves_notes():
     )
     list_view.on_reorder(event)
 
-    assert [item.key for item in list_view.controls] == ["2", "3", "1"]
+    assert [item.data for item in list_view.controls] == ["2", "3", "1"]
+
+
+def _scroll(view, pixels, extent):
+    list_view = _list(view)
+    event = ft.OnScrollEvent(
+        name="scroll",
+        control=list_view,
+        event_type=ft.ScrollType.UPDATE,
+        pixels=pixels,
+        min_scroll_extent=0,
+        max_scroll_extent=extent,
+        viewport_dimension=700,
+    )
+    list_view.on_scroll(event)
+
+
+def _search(view, text):
+    field = _bar(view).content.controls[0]
+    field.value = text
+    field.on_change(None)
+
+
+def test_long_lists_are_built_a_page_at_a_time():
+    total = CARDS_PER_PAGE * 2 + 5
+    view, _ = _build([_note(str(i)) for i in range(total)])
+    assert len(_list(view).controls) == CARDS_PER_PAGE
+
+    _scroll(view, 0, 9000)
+    assert len(_list(view).controls) == CARDS_PER_PAGE
+
+    for _ in range(4):
+        _scroll(view, 8900, 9000)
+    assert [item.data for item in _list(view).controls] == [
+        str(i) for i in range(total)
+    ]
+
+
+def test_searching_finds_notes_that_are_not_on_screen_yet():
+    view, _ = _build([_note(str(i)) for i in range(CARDS_PER_PAGE * 2)])
+    last = str(CARDS_PER_PAGE * 2 - 1)
+
+    _search(view, f"nota {last}")
+
+    assert [item.data for item in _list(view).controls] == [last]
+
+
+def test_selecting_all_covers_cards_not_built_yet():
+    page = FakePage()
+    total = CARDS_PER_PAGE + 7
+    view, service = _build([_note(str(i)) for i in range(total)], page=page)
+    _card(_list(view).controls[0]).on_long_press(None)
+
+    _bar_controls(view)[2].on_click(None)
+    _bar_controls(view)[-1].on_click(None)
+    page.dialogs[-1].actions[-1].on_click(None)
+
+    assert len(service.deleted[0]) == total
+
+
+def test_selecting_only_rebuilds_the_card_that_changed():
+    page = FakePage()
+    view, _ = _build([_note(str(i)) for i in range(CARDS_PER_PAGE * 2)], page=page)
+    _scroll(view, 8900, 9000)
+    list_view = _list(view)
+    _card(list_view.controls[0]).on_long_press(None)
+    before = list(list_view.controls)
+
+    _card(before[3]).on_click(None)
+
+    # Same list control, so it stays where the user had scrolled it.
+    assert _list(view) is list_view
+    assert len(list_view.controls) == CARDS_PER_PAGE * 2
+    changed = [i for i, card in enumerate(list_view.controls) if card is not before[i]]
+    assert changed == [3]
+    # And only the bar and the list are sent, not the whole page.
+    assert len(page.updated) == 2
+
+
+def test_an_edited_note_gets_a_new_card():
+    page = FakePage()
+    view, service = _build([_note("1"), _note("2")], page=page)
+    before = list(_list(view).controls)
+    menu = _card(before[0]).content.controls[-1]
+    next(i for i in menu.items if i.content.value == "Color").on_click(None)
+    service._notes[1]["content"] = "otro texto"
+
+    page.dialogs[-1].content.controls[1].on_click(None)
+
+    after = _list(view).controls
+    assert after[0] is not before[0]
+    assert _card(after[1]).content.controls[0].controls[-1].value == "otro texto"
 
 
 def test_changes_wait_while_note_conflicts_are_pending():

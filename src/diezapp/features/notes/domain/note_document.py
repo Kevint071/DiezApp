@@ -12,6 +12,7 @@ Embeds (the dated table) are objects in the Delta; their text goes into
 """
 
 import json
+from functools import lru_cache
 
 from diezapp.features.notes.domain import note_table
 
@@ -76,12 +77,22 @@ def to_delta(content: str | None, fmt: str | None) -> list[dict]:
     return _plain_delta(content)
 
 
+@lru_cache(maxsize=128)
+def _ledger_text(raw: str) -> str:
+    """Cached: the editor saves on every key, and typing around a table
+    would otherwise parse and add up all its rows again each time."""
+    return "\n".join(note_table.text_lines(raw))
+
+
 def _text(insert) -> str:
     """An op's text; embeds we know become their lines, the rest vanish."""
     if isinstance(insert, str):
         return insert
     if isinstance(insert, dict) and note_table.LEDGER in insert:
-        return "\n".join(note_table.text_lines(insert[note_table.LEDGER]))
+        raw = insert[note_table.LEDGER]
+        if isinstance(raw, str):
+            return _ledger_text(raw)
+        return "\n".join(note_table.text_lines(raw))
     return ""
 
 

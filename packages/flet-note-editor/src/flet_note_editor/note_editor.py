@@ -4,17 +4,6 @@ import flet as ft
 
 
 @dataclass
-class NoteEditorChangeEvent(ft.Event["NoteEditor"]):
-    """Fired on every edit of the title or the body."""
-
-    title: str
-    """Current title text."""
-
-    delta: str
-    """Body as a Quill Delta, JSON-encoded."""
-
-
-@dataclass
 class NoteEditorHistoryEvent(ft.Event["NoteEditor"]):
     """Fired when undo/redo become (un)available."""
 
@@ -22,7 +11,10 @@ class NoteEditorHistoryEvent(ft.Event["NoteEditor"]):
     can_redo: bool
 
 
-@ft.control("NoteEditor")
+# Isolated: after each event Flet diffs from the nearest isolated ancestor.
+# Without this that is the whole page, so every key pressed also walked the
+# notes list that sits behind the editor.
+@ft.control("NoteEditor", isolated=True)
 class NoteEditor(ft.LayoutControl):
     """
     A title plus a rich text body (flutter_quill) with its own format bar.
@@ -52,7 +44,9 @@ class NoteEditor(ft.LayoutControl):
     toolbar_color: ft.ColorValue | None = None
     divider_color: ft.ColorValue | None = None
 
-    on_change: ft.EventHandler[NoteEditorChangeEvent] | None = None
+    on_change: ft.ControlEventHandler[NoteEditor] | None = None
+    """Fired on every edit; `title` and `value` are already up to date."""
+
     on_history_change: ft.EventHandler[NoteEditorHistoryEvent] | None = None
 
     async def undo(self):

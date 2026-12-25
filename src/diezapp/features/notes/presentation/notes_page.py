@@ -1,4 +1,5 @@
 import json
+from functools import lru_cache
 
 import flet as ft
 from flet_note_editor import NoteEditor
@@ -22,6 +23,21 @@ from diezapp.shared.presentation.input_border import outline_input_border
 from diezapp.shared.presentation.theme import is_light
 
 PREVIEW_LIMIT = 100
+
+# Cards built at once; scrolling near the end adds as many again. Enough to
+# fill a tall desktop window, so there is always something to scroll.
+CARDS_PER_PAGE = 30
+# How close to the end of the list (in pixels) the next cards are added.
+LOAD_MORE_WITHIN = 1500
+
+
+@ft.control(isolated=True)
+class _Island(ft.Container):
+    """A container that page updates skip; it changes only when updated itself.
+
+    Flet diffs the whole page on every update, and each card is some twenty
+    controls. Islands keep the cost of an update to what actually changed.
+    """
 
 
 def _format_date(date_str: str) -> str:
@@ -50,6 +66,11 @@ def _truncate(text: str) -> str:
     return truncated.rstrip() + "…"
 
 
+@lru_cache(maxsize=256)
+def _card_text(content: str | None, fmt: str | None) -> str:
+    return _truncate(_preview({"content": content, "format": fmt}))
+
+
 def build_notes_view(
     page: ft.Page,
     colors_fn,
@@ -67,11 +88,16 @@ def build_notes_view(
     starts selecting: checkboxes appear on the left and the bar above the
     list paints or deletes every selected note at once. "Reordenar" turns
     the list into a drag-and-drop one until "Listo".
+
+    Cards are built a page at a time and reused while they look the same, so
+    searching or selecting does not depend on how many notes there are.
     """
     c = colors_fn(page)
     light = is_light(page)
     notes = notes_service.list()
     state = {"query": "", "selected": [], "reordering": False}
+    # note id -> (what the card shows, the card)
+    cards: dict[str, tuple[tuple, ft.Control]] = {}
 
     add_btn = ft.FloatingActionButton(
         icon=ft.Icon(ft.Icons.ADD_ROUNDED, size=30, color=c["on_button"]),
@@ -102,6 +128,8 @@ def build_notes_view(
         notes[:] = notes_service.list()
         ids = {n["id"] for n in notes}
         state["selected"] = [i for i in state["selected"] if i in ids]
+        for stale in cards.keys() - ids:
+            del cards[stale]
 
     def _blocked() -> bool:
         """Changing notes while note conflicts wait would muddle them."""
@@ -141,12 +169,13 @@ def build_notes_view(
     def _start_reordering(e=None):
         if _blocked():
             return
+        filtered = bool(state["query"])
         state["reordering"] = True
         state["selected"] = []
         state["query"] = ""
         search_field.value = ""
         _set_clear_btn_active(False)
-        _render()
+        _render(from_top=filtered)
 
     def _stop_reordering(e=None):
         state["reordering"] = False
@@ -316,7 +345,7 @@ def build_notes_view(
             )
         content_controls.append(
             ft.Text(
-                _truncate(_preview(note)),
+                _card_text(note.get("content"), note.get("format")),
                 size=14,
                 weight=ft.FontWeight.W_400,
                 color=note_preview(light) if title else c["on_surface"],
@@ -378,11 +407,43 @@ def build_notes_view(
                     on_change=lambda e, i=note_id: _toggle(i),
                 ),
             )
-        return ft.Container(
-            key=note_id,
+        # No `key`: Flet would pair a rebuilt card with the old one and compare
+        # only the island itself, so the new contents would never be sent.
+        return _Island(
+            data=note_id,
             margin=ft.Margin.only(left=12 if selecting else 24, right=24, bottom=12),
             content=ft.Row(spacing=0, controls=controls),
         )
+
+    def _card(note: dict) -> ft.Control:
+        """The note's card, built again only if it would look different."""
+        note_id = note["id"]
+        looks = (
+            state["reordering"],
+            bool(state["selected"]),
+            note_id in state["selected"],
+            note.get("title"),
+            note.get("content"),
+            note.get("format"),
+            note.get("color"),
+            note.get("updated_at") or note.get("created_at"),
+        )
+        known = cards.get(note_id)
+        if known is not None and known[0] == looks:
+            return known[1]
+        card = _build_item(note)
+        cards[note_id] = (looks, card)
+        return card
+
+    def _on_scroll(e: ft.OnScrollEvent):
+        list_view = e.control
+        if e.max_scroll_extent - e.pixels > LOAD_MORE_WITHIN:
+            return
+        shown = len(list_view.controls)
+        more = _visible_notes()[shown : shown + CARDS_PER_PAGE]
+        if more:
+            list_view.controls.extend(_card(n) for n in more)
+            page.update(list_view)
 
     def _build_empty_state(icon, message: str):
         return ft.Container(
@@ -405,7 +466,9 @@ def build_notes_view(
             ),
         )
 
-    def _build_list_content():
+    def _build_list_content(from_top: bool = True):
+        """The list, or a message when it is empty. ``from_top=False`` keeps
+        the list on screen where it is scrolled and only swaps its cards."""
         if not notes:
             return _build_empty_state(
                 ft.Icons.STICKY_NOTE_2_OUTLINED, "No hay notas guardadas"
@@ -415,6 +478,11 @@ def build_notes_view(
             return _build_empty_state(
                 ft.Icons.SEARCH_OFF_ROUNDED, "No se encontraron notas"
             )
+        current = results_container.content
+        if not from_top and isinstance(current, ft.ReorderableListView):
+            shown = max(len(current.controls), CARDS_PER_PAGE)
+            current.controls = [_card(n) for n in visible[:shown]]
+            return current
         return ft.ReorderableListView(
             expand=True,
             spacing=0,
@@ -422,7 +490,9 @@ def build_notes_view(
             padding=ft.Padding.only(bottom=88),
             show_default_drag_handles=False,
             on_reorder=_on_reorder,
-            controls=[_build_item(n) for n in visible],
+            on_scroll=_on_scroll,
+            scroll_interval=100,
+            controls=[_card(n) for n in visible[:CARDS_PER_PAGE]],
         )
 
     # ── Bar above the list ─────────────────────────────────
@@ -435,12 +505,12 @@ def build_notes_view(
         search_field.value = ""
         state["query"] = ""
         _set_clear_btn_active(False)
-        _render()
+        _render(from_top=True)
 
     def _on_search_change(e):
         state["query"] = search_field.value or ""
         _set_clear_btn_active(bool(state["query"]))
-        _render()
+        _render(from_top=True)
 
     clear_btn = ft.IconButton(
         icon=ft.Icons.CLOSE_ROUNDED,
@@ -566,13 +636,14 @@ def build_notes_view(
         content=_build_bar(),
         visible=bool(notes),
     )
-    results_container = ft.Container(expand=True, content=_build_list_content())
+    results_container = _Island(expand=True)
+    results_container.content = _build_list_content()
 
-    def _render():
+    def _render(from_top: bool = False):
         bar_container.content = _build_bar()
         bar_container.visible = bool(notes)
-        results_container.content = _build_list_content()
-        page.update()
+        results_container.content = _build_list_content(from_top)
+        page.update(bar_container, results_container)
 
     if set_header_actions is not None:
         set_header_actions([])
@@ -619,7 +690,7 @@ def build_note_editor_view(
     completely empty is discarded on the way out (like Keep does).
     """
     c = colors_fn(page)
-    state = {"note": note, "actions": None}
+    state = {"note": note, "actions": None, "saved": None}
     read_only = conflicts_service.count(kind="notes") > 0
 
     def _persist(title: str, delta: list):
@@ -636,7 +707,13 @@ def build_note_editor_view(
         _refresh_actions()
 
     def _on_change(e):
-        _persist(e.title, json.loads(e.delta))
+        # Keys pressed while the previous ones were being saved arrive
+        # together, and the first event already sees the latest text.
+        latest = (editor.title, editor.value)
+        if latest == state["saved"]:
+            return
+        _persist(editor.title, json.loads(editor.value))
+        state["saved"] = latest
 
     def _build_actions():
         if state["note"] is None:

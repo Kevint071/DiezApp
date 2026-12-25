@@ -8,6 +8,9 @@ class InMemoryNoteRepository:
     def list(self):
         return list(self.notes)
 
+    def get(self, note_id):
+        return next((dict(n) for n in self.notes if n["id"] == note_id), None)
+
     def replace_all(self, notes):
         self.notes = list(notes)
 

@@ -24,6 +24,15 @@ class SqliteNoteRepository:
         ).fetchall()
         return [dict(zip(self._columns, row, strict=True)) for row in rows]
 
+    def get(self, note_id: str) -> Note | None:
+        conn = get_connection()
+        row = conn.execute(
+            "SELECT id, title, content, created_at, updated_at, format, color "
+            "FROM notes WHERE id = ?",
+            (note_id,),
+        ).fetchone()
+        return dict(zip(self._columns, row, strict=True)) if row else None
+
     def replace_all(self, notes: list[Note]) -> None:
         conn = get_connection()
         conn.execute("DELETE FROM notes")

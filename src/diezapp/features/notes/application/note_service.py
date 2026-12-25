@@ -16,6 +16,9 @@ class NoteService:
         """In the order the user arranged them; new notes go first."""
         return self.repository.list()
 
+    def get(self, note_id: str) -> Note | None:
+        return self.repository.get(note_id)
+
     def replace_all(self, notes: list[Note]) -> None:
         self.repository.replace_all(notes)
 
@@ -41,18 +44,17 @@ class NoteService:
         title: str | None = None,
         fmt: str | None | object = _KEEP,
     ) -> Note | None:
-        for note in self.repository.list():
-            if note["id"] != note_id:
-                continue
-            note["content"] = content
-            if title is not None:
-                note["title"] = title
-            if fmt is not _KEEP:
-                note["format"] = fmt
-            note["updated_at"] = to_local_iso(local_now())
-            self.repository.save(note)
-            return note
-        return None
+        note = self.repository.get(note_id)
+        if note is None:
+            return None
+        note["content"] = content
+        if title is not None:
+            note["title"] = title
+        if fmt is not _KEEP:
+            note["format"] = fmt
+        note["updated_at"] = to_local_iso(local_now())
+        self.repository.save(note)
+        return note
 
     def delete(self, note_id: str) -> bool:
         return self.delete_many([note_id]) > 0

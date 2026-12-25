@@ -16,6 +16,69 @@ part of 'note_editor.dart';
 
 const _ledgerType = 'ledger';
 
+bool _isLedger(Operation op) {
+  final data = op.data;
+  return data is Map && data.containsKey(_ledgerType);
+}
+
+/// [content] with the line breaks it needs so that every table in it ends up
+/// alone on its line, once inserted into a line of a note.
+///
+/// [atLineStart] and [atLineEnd] say whether the line has nothing before and
+/// after that point; [lineAttributes] is its block format (list, heading).
+Delta _tablesOnOwnLines(
+  Delta content, {
+  required bool atLineStart,
+  required bool atLineEnd,
+  Map<String, dynamic>? lineAttributes,
+}) {
+  final block =
+      lineAttributes == null || lineAttributes.isEmpty ? null : lineAttributes;
+  final out = Delta();
+  var lineIsEmpty = atLineStart;
+  var afterTable = false;
+  var firstBreak = true;
+  for (final op in content.toList()) {
+    final data = op.data;
+    if (_isLedger(op)) {
+      if (!lineIsEmpty) {
+        // The first break ends the line being split, which keeps its format.
+        out.insert('\n', firstBreak ? block : null);
+        firstBreak = false;
+      }
+      out.push(op);
+      lineIsEmpty = false;
+      afterTable = true;
+      continue;
+    }
+    if (afterTable && !(data is String && data.startsWith('\n'))) {
+      out.insert('\n');
+    }
+    afterTable = false;
+    out.push(op);
+    if (data is String) {
+      if (data.contains('\n')) firstBreak = false;
+      lineIsEmpty = data.endsWith('\n');
+    } else {
+      lineIsEmpty = false;
+    }
+  }
+  if (afterTable) {
+    if (!atLineEnd) {
+      out.insert('\n');
+    } else if (block != null) {
+      // Reusing an empty list item or heading: drop its block format.
+      out.retain(1, {for (final key in block.keys) key: null});
+    }
+  }
+  return out;
+}
+
+/// How much longer a note gets with [delta]'s insertions.
+int _insertedLength(Delta delta) => delta
+    .toList()
+    .fold(0, (sum, op) => sum + (op.isInsert ? op.length ?? 0 : 0));
+
 class _LedgerRow {
   _LedgerRow([this.description = '', this.value = '']) : date = null;
 
@@ -180,8 +243,17 @@ class _DateFormatter extends TextInputFormatter {
   }
 }
 
+/// The table widget last built for an embed, and what it was built from.
+typedef _BuiltLedger = ({
+  Object? raw,
+  _Palette colors,
+  bool editable,
+  Widget view,
+});
+
 class _LedgerEmbedBuilder extends EmbedBuilder {
   const _LedgerEmbedBuilder({
+    required this.built,
     required this.colors,
     required this.onOpen,
     required this.onDragStart,
@@ -190,6 +262,10 @@ class _LedgerEmbedBuilder extends EmbedBuilder {
     required this.onDragCancel,
   });
 
+  /// Quill rebuilds every line of the note on each key and caret move.
+  /// Handing back the same widget lets Flutter skip a table that did not
+  /// change instead of decoding, building and laying out all its rows.
+  final Expando<_BuiltLedger> built;
   final _Palette colors;
   final void Function(Embed node) onOpen;
   final void Function(Embed node) onDragStart;
@@ -204,8 +280,19 @@ class _LedgerEmbedBuilder extends EmbedBuilder {
   Widget build(BuildContext context, EmbedContext embedContext) {
     final node = embedContext.node;
     final editable = !embedContext.readOnly;
-    return _LedgerView(
-      data: _LedgerData.decode(node.value.data),
+    final raw = node.value.data;
+    final last = built[node];
+    if (last != null &&
+        last.raw == raw &&
+        last.colors == colors &&
+        last.editable == editable) {
+      return last.view;
+    }
+    final view = _LedgerView(
+      // Lines have no keys, so adding one above would otherwise tear down
+      // every table below it; with this they are moved.
+      key: GlobalObjectKey(node),
+      data: _LedgerData.decode(raw),
       colors: colors,
       onTap: editable ? () => onOpen(node) : null,
       drag: editable
@@ -217,6 +304,8 @@ class _LedgerEmbedBuilder extends EmbedBuilder {
             )
           : null,
     );
+    built[node] = (raw: raw, colors: colors, editable: editable, view: view);
+    return view;
   }
 }
 
@@ -238,6 +327,7 @@ class _LedgerDragCallbacks {
 /// six dots in its top-left corner drag it to another line of the note.
 class _LedgerView extends StatefulWidget {
   const _LedgerView({
+    super.key,
     required this.data,
     required this.colors,
     this.onTap,
@@ -458,20 +548,24 @@ class _LedgerTable extends StatelessWidget {
               style: style, textAlign: end ? TextAlign.end : TextAlign.start),
         );
 
-    // Flutter's Table cannot merge cells, so rows are built by hand.
-    Widget pair(Widget left, Widget right, {Color? color}) => Container(
-          color: color,
-          child: IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Expanded(flex: 3, child: left),
-                VerticalDivider(width: 1, thickness: 1, color: colors.divider),
-                Expanded(flex: 2, child: right),
-              ],
-            ),
-          ),
-        );
+    // Flutter's Table cannot merge cells, so rows are built by hand. The
+    // line between the columns is painted behind the cells: as a widget it
+    // would need an IntrinsicHeight, which lays out every text twice.
+    final columnLine = _ColumnLine(colors.divider);
+    Widget pair(Widget left, Widget right, {Color? color}) {
+      final row = CustomPaint(
+        painter: columnLine,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(flex: 3, child: left),
+            const SizedBox(width: 1),
+            Expanded(flex: 2, child: right),
+          ],
+        ),
+      );
+      return color == null ? row : ColoredBox(color: color, child: row);
+    }
 
     // A cell across both columns: the header and each date separator.
     Widget dateCell(String date) {
@@ -552,6 +646,23 @@ class _LedgerTable extends StatelessWidget {
   }
 }
 
+/// The 1px line between "Descripción" and "Valor", as tall as the row.
+class _ColumnLine extends CustomPainter {
+  const _ColumnLine(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final x = (size.width - 1) * 3 / 5;
+    canvas.drawRect(
+        Rect.fromLTWH(x, 0, 1, size.height), Paint()..color = color);
+  }
+
+  @override
+  bool shouldRepaint(_ColumnLine oldDelegate) => oldDelegate.color != color;
+}
+
 /// Edits a table in a bottom sheet. Pops `true` to delete it; any other way
 /// out keeps what was typed (it is written into [draft] as it changes).
 class _LedgerSheet extends StatefulWidget {
@@ -597,7 +708,12 @@ class _RowFields {
 class _LedgerSheetState extends State<_LedgerSheet> {
   late final TextEditingController _date;
   final List<_RowFields> _rows = [];
+
+  /// The row just added, which takes the focus when it first shows up.
   _RowFields? _added;
+
+  /// What the footer shows; the rest of the sheet does not change on a key.
+  final _total = ValueNotifier<int>(0);
 
   _LedgerData get _draft => widget.draft;
 
@@ -612,6 +728,7 @@ class _LedgerSheetState extends State<_LedgerSheet> {
 
   @override
   void dispose() {
+    _total.dispose();
     _date.dispose();
     for (final row in _rows) {
       row.dispose();
@@ -623,21 +740,26 @@ class _LedgerSheetState extends State<_LedgerSheet> {
     _draft
       ..date = _date.text
       ..rows = [for (final row in _rows) row.toRow()];
+    _total.value = _draft.totalCents;
   }
 
-  void _changed() => setState(_sync);
+  void _rowsChanged() {
+    setState(_sync);
+    // Rows are built as they scroll into view; only the first time counts.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _added = null);
+  }
 
   void _today(TextEditingController field) {
     final now = DateTime.now();
     field.text = '${_twoDigits(now.day)}/${_twoDigits(now.month)}/${now.year}';
-    _changed();
+    _sync();
   }
 
   void _addRow() {
     final row = _RowFields(_LedgerRow());
     _rows.add(row);
     _added = row;
-    _changed();
+    _rowsChanged();
   }
 
   /// A date separator plus an empty row to write under it.
@@ -647,13 +769,13 @@ class _LedgerSheetState extends State<_LedgerSheet> {
       ..add(separator)
       ..add(_RowFields(_LedgerRow()));
     _added = separator;
-    _changed();
+    _rowsChanged();
   }
 
   void _removeRow(_RowFields row) {
     _rows.remove(row);
     if (_rows.isEmpty) _rows.add(_RowFields(_LedgerRow()));
-    _changed();
+    _rowsChanged();
     // The fields may still be in this frame's tree.
     WidgetsBinding.instance.addPostFrameCallback((_) => row.dispose());
   }
@@ -694,7 +816,7 @@ class _LedgerSheetState extends State<_LedgerSheet> {
           child: const Text('Hoy'),
         ),
       ),
-      onChanged: (_) => _changed(),
+      onChanged: (_) => _sync(),
     );
   }
 
@@ -728,7 +850,7 @@ class _LedgerSheetState extends State<_LedgerSheet> {
                 cursorColor: c.accent,
                 style: text,
                 decoration: _decoration('Descripción'),
-                onChanged: (_) => _changed(),
+                onChanged: (_) => _sync(),
               ),
             ),
             const SizedBox(width: 8),
@@ -743,7 +865,7 @@ class _LedgerSheetState extends State<_LedgerSheet> {
                 cursorColor: c.accent,
                 style: text,
                 decoration: _decoration('0'),
-                onChanged: (_) => _changed(),
+                onChanged: (_) => _sync(),
               ),
             ),
             _removeButton(row, 'Quitar fila'),
@@ -759,7 +881,7 @@ class _LedgerSheetState extends State<_LedgerSheet> {
           ],
         );
 
-    final fields = Column(
+    final head = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _dateField(_date, autofocus: widget.isNew),
@@ -774,29 +896,48 @@ class _LedgerSheetState extends State<_LedgerSheet> {
             const SizedBox(width: 40),
           ],
         ),
-        for (final row in _rows)
-          Padding(
-            key: ObjectKey(row),
-            padding: EdgeInsets.only(top: row.isDate ? 16 : 8),
-            child: row.isDate ? dateRow(row) : valueRow(row),
-          ),
-        Wrap(
-          spacing: 4,
-          children: [
-            TextButton.icon(
-              onPressed: _addRow,
-              style: TextButton.styleFrom(foregroundColor: c.accent),
-              icon: const Icon(Icons.add_rounded),
-              label: const Text('Agregar fila'),
-            ),
-            TextButton.icon(
-              onPressed: _addDate,
-              style: TextButton.styleFrom(foregroundColor: c.accent),
-              icon: const Icon(Icons.event_rounded),
-              label: const Text('Agregar fecha'),
-            ),
-          ],
+      ],
+    );
+
+    final addButtons = Wrap(
+      spacing: 4,
+      children: [
+        TextButton.icon(
+          onPressed: _addRow,
+          style: TextButton.styleFrom(foregroundColor: c.accent),
+          icon: const Icon(Icons.add_rounded),
+          label: const Text('Agregar fila'),
         ),
+        TextButton.icon(
+          onPressed: _addDate,
+          style: TextButton.styleFrom(foregroundColor: c.accent),
+          icon: const Icon(Icons.event_rounded),
+          label: const Text('Agregar fecha'),
+        ),
+      ],
+    );
+
+    // Text fields are heavy: only the rows in view are built.
+    final fields = CustomScrollView(
+      shrinkWrap: true,
+      slivers: [
+        SliverToBoxAdapter(child: head),
+        SliverList.builder(
+          itemCount: _rows.length,
+          findChildIndexCallback: (key) {
+            final index = _rows.indexWhere((row) => ObjectKey(row) == key);
+            return index < 0 ? null : index;
+          },
+          itemBuilder: (context, index) {
+            final row = _rows[index];
+            return Padding(
+              key: ObjectKey(row),
+              padding: EdgeInsets.only(top: row.isDate ? 16 : 8),
+              child: row.isDate ? dateRow(row) : valueRow(row),
+            );
+          },
+        ),
+        SliverToBoxAdapter(child: addButtons),
       ],
     );
 
@@ -831,7 +972,7 @@ class _LedgerSheetState extends State<_LedgerSheet> {
               ),
             ),
             Flexible(
-              child: SingleChildScrollView(
+              child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: fields,
               ),
@@ -844,11 +985,14 @@ class _LedgerSheetState extends State<_LedgerSheet> {
                   Text('Total',
                       style: text.copyWith(fontWeight: FontWeight.w700)),
                   const Spacer(),
-                  Text(_formatCents(_draft.totalCents),
-                      style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w700,
-                          color: c.accent)),
+                  ValueListenableBuilder<int>(
+                    valueListenable: _total,
+                    builder: (context, cents, _) => Text(_formatCents(cents),
+                        style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w700,
+                            color: c.accent)),
+                  ),
                 ],
               ),
             ),

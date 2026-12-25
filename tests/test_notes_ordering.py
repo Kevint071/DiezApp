@@ -33,6 +33,15 @@ def test_editing_a_note_keeps_its_place(notes_service):
     assert _ids(notes_service) == [second["id"], first["id"]]
 
 
+def test_getting_one_note(notes_service):
+    note = notes_service.add("contenido", "Nota", fmt='{"v":2,"delta":[]}')
+    notes_service.add("otra")
+
+    assert notes_service.get(note["id"]) == note
+    assert notes_service.get("missing") is None
+    assert notes_service.get(None) is None
+
+
 def test_moving_and_painting_survive_a_reload(notes_service):
     first = notes_service.add("contenido 1", "Nota 1")
     second = notes_service.add("contenido 2", "Nota 2")

@@ -3,10 +3,7 @@ import inspect
 import json
 
 import flet as ft
-from flet_note_editor import (
-    NoteEditor,
-    NoteEditorChangeEvent,
-)
+from flet_note_editor import NoteEditor
 
 from diezapp.features.notes.application.note_service import NoteService
 from diezapp.features.notes.presentation.notes_page import (
@@ -32,14 +29,19 @@ class FakePage:
 class InMemoryNoteRepository:
     def __init__(self):
         self.notes = []
+        self.saves = 0
 
     def list(self):
         return [dict(note) for note in self.notes]
+
+    def get(self, note_id):
+        return next((dict(n) for n in self.notes if n["id"] == note_id), None)
 
     def replace_all(self, notes):
         self.notes = [dict(note) for note in notes]
 
     def save(self, note):
+        self.saves += 1
         self.notes = [dict(note) if n["id"] == note["id"] else n for n in self.notes]
 
 
@@ -83,11 +85,10 @@ def _fire(handler, event=None):
 
 
 def _type(editor, title, delta):
-    """What the Dart side sends on every keystroke."""
-    event = NoteEditorChangeEvent(
-        name="change", control=editor, title=title, delta=json.dumps(delta)
-    )
-    _fire(editor.on_change, event)
+    """What the Dart side does on every keystroke: sync, then notify."""
+    editor.title = title
+    editor.value = json.dumps(delta)
+    _fire(editor.on_change, ft.Event(name="change", control=editor))
 
 
 def test_editor_loads_the_note_as_a_delta():
@@ -118,6 +119,29 @@ def test_new_note_is_created_on_first_text_and_then_updated():
     assert notes[0]["title"] == "Compra"
     assert notes[0]["content"] == "pan"
     assert json.loads(notes[0]["format"])["delta"] == bold
+
+
+def test_events_that_bring_nothing_new_are_not_saved_again():
+    repository = InMemoryNoteRepository()
+    service = NoteService(repository)
+    note = service.add("Hola", "Título")
+    editor, _ = _build(service, note)
+
+    # Two keys pressed quickly: both events see the text after the second.
+    _type(editor, "Título", [{"insert": "Hola a todos\n"}])
+    _type(editor, "Título", [{"insert": "Hola a todos\n"}])
+    assert repository.saves == 1
+
+    _type(editor, "Otro", [{"insert": "Hola a todos\n"}])
+    assert repository.saves == 2
+    assert service.get(note["id"])["title"] == "Otro"
+
+
+def test_editor_events_do_not_refresh_the_rest_of_the_page():
+    # The whole notes list sits behind the editor; diffing it per key is slow.
+    editor, _ = _build(NoteService(InMemoryNoteRepository()))
+
+    assert editor.is_isolated()
 
 
 def test_leaving_an_emptied_note_discards_it():

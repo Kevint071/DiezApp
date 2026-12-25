@@ -89,6 +89,20 @@ Widget? _listMarker(Node node, LeadingConfig config) {
   );
 }
 
+/// What the format bar shows; it is only rebuilt when this changes.
+typedef _BarState = ({
+  Object? header,
+  Object? list,
+  String? font,
+  bool bold,
+  bool italic,
+  bool underline,
+  bool strike,
+  bool canUndo,
+  bool canRedo,
+  bool panelOpen,
+});
+
 class NoteEditorControl extends StatefulWidget {
   final Control control;
 
@@ -112,8 +126,15 @@ class _NoteEditorControlState extends State<NoteEditorControl> {
   String _titleValue = "";
   bool _canUndo = false;
   bool _canRedo = false;
-  bool _stylePanelOpen = false;
   _Palette? _colors;
+
+  /// Sends the note to Python once the current edit is done.
+  Timer? _publishing;
+
+  late final ValueNotifier<_BarState> _bar;
+
+  /// The tables on screen, so the ones that did not change are not rebuilt.
+  final _builtLedgers = Expando<_BuiltLedger>();
 
   /// Where the caret was last seen, to tell which way it was moving.
   int _lastCaret = 0;
@@ -136,9 +157,15 @@ class _NoteEditorControlState extends State<NoteEditorControl> {
       document: _documentFrom(control.getString("value", "")!),
       selection: const TextSelection.collapsed(offset: 0),
       readOnly: control.getBool("read_only", false)!,
+      config: QuillControllerConfig(
+        // ignore: experimental_member_use
+        clipboardConfig: QuillClipboardConfig(onClipboardPaste: _pasteCopied),
+      ),
     );
     _value = _encode();
     _listenToDocument();
+    _bar = ValueNotifier(_barState(panelOpen: false));
+    _quill.addListener(_syncBar);
     _quill.addListener(_syncHistory);
     _quill.addListener(_keepCaretOffTables);
     control.addInvokeMethodListener(_invokeMethod);
@@ -169,8 +196,10 @@ class _NoteEditorControlState extends State<NoteEditorControl> {
   @override
   void dispose() {
     control.removeInvokeMethodListener(_invokeMethod);
+    if (_publishing?.isActive ?? false) _publish();
     _changes?.cancel();
     _drag?.ticker.cancel();
+    _quill.removeListener(_syncBar);
     _quill.removeListener(_syncHistory);
     _quill.removeListener(_keepCaretOffTables);
     _quill.dispose();
@@ -178,6 +207,7 @@ class _NoteEditorControlState extends State<NoteEditorControl> {
     _scroll.dispose();
     _title.dispose();
     _dropLine.dispose();
+    _bar.dispose();
     super.dispose();
   }
 
@@ -198,11 +228,15 @@ class _NoteEditorControlState extends State<NoteEditorControl> {
   void _listenToDocument() {
     _changes?.cancel();
     _changes = _quill.document.changes.listen((change) {
-      if (change.source == ChangeSource.local) _publish();
+      if (change.source != ChangeSource.local) return;
+      // One action can be several changes; encode and send the note once.
+      if (_publishing?.isActive ?? false) return;
+      _publishing = Timer(Duration.zero, _publish);
     });
   }
 
   void _publish() {
+    _publishing?.cancel();
     final value = _encode();
     if (value == _value) return;
     _value = value;
@@ -210,9 +244,8 @@ class _NoteEditorControlState extends State<NoteEditorControl> {
     _sendChange();
   }
 
-  void _sendChange() {
-    control.triggerEvent("change", {"title": _titleValue, "delta": _value});
-  }
+  /// Python already has the new title and value: no need to send them again.
+  void _sendChange() => control.triggerEvent("change");
 
   void _onTitleChanged(String title) {
     _titleValue = title;
@@ -229,6 +262,25 @@ class _NoteEditorControlState extends State<NoteEditorControl> {
     control.triggerEvent(
         "history_change", {"can_undo": canUndo, "can_redo": canRedo});
   }
+
+  _BarState _barState({required bool panelOpen}) {
+    final attrs = _quill.getSelectionStyle().attributes;
+    bool has(Attribute a) => attrs.containsKey(a.key);
+    return (
+      header: attrs[Attribute.header.key]?.value,
+      list: attrs[Attribute.list.key]?.value,
+      font: attrs[Attribute.font.key]?.value as String?,
+      bold: has(Attribute.bold),
+      italic: has(Attribute.italic),
+      underline: has(Attribute.underline),
+      strike: has(Attribute.strikeThrough),
+      canUndo: _quill.hasUndo,
+      canRedo: _quill.hasRedo,
+      panelOpen: panelOpen,
+    );
+  }
+
+  void _syncBar() => _bar.value = _barState(panelOpen: _bar.value.panelOpen);
 
   Future<dynamic> _invokeMethod(String name, dynamic args) async {
     switch (name) {
@@ -325,6 +377,42 @@ class _NoteEditorControlState extends State<NoteEditorControl> {
 
   void _keepEditing() {
     if (!_editorFocus.hasFocus) _editorFocus.requestFocus();
+  }
+
+  // ── Copy and paste ────────────────────────────────────
+
+  /// Pastes what was copied from a note, keeping each table on a line of its
+  /// own. Returns false to let Quill paste anything that came from elsewhere.
+  ///
+  /// Quill would insert the copied piece as is, and a table dropped into a
+  /// line with text (or next to another table) becomes part of that text.
+  Future<bool> _pasteCopied() async {
+    final copied = _quill.pasteDelta;
+    if (!copied.toList().any(_isLedger)) return false;
+    final clipboard = await Clipboard.getData(Clipboard.kTextPlain);
+    if (!mounted || clipboard?.text != _quill.pastePlainText) return false;
+
+    final selection = _quill.selection;
+    final document = _quill.document;
+    final plain = document.toPlainText();
+    final start = selection.start;
+    final end = math.min(selection.end, plain.length - 1);
+    final line = document.queryChild(start).node;
+    final piece = _tablesOnOwnLines(
+      copied,
+      atLineStart: start == 0 || plain[start - 1] == '\n',
+      // The document's last line break stays below, to keep writing on.
+      atLineEnd: plain[end] == '\n' && end < plain.length - 1,
+      lineAttributes: line?.style.toJson(),
+    );
+    final delta = Delta()..retain(start);
+    if (end > start) delta.delete(end - start);
+    final change = delta.concat(piece);
+    document.compose(change, ChangeSource.local);
+    _quill.updateSelection(
+        TextSelection.collapsed(offset: start + _insertedLength(piece)),
+        ChangeSource.local);
+    return true;
   }
 
   // ── Dated table ───────────────────────────────────────
@@ -711,6 +799,7 @@ class _NoteEditorControlState extends State<NoteEditorControl> {
         customStyles: _styles(colors),
         embedBuilders: [
           _LedgerEmbedBuilder(
+            built: _builtLedgers,
             colors: colors,
             onOpen: _openLedger,
             onDragStart: _onTableDragStart,
@@ -823,14 +912,10 @@ class _NoteEditorControlState extends State<NoteEditorControl> {
   }
 
   Widget _buildToolbar(_Palette colors) {
-    return ListenableBuilder(
-      listenable: _quill,
-      builder: (context, _) {
-        final attrs = _quill.getSelectionStyle().attributes;
-        final headerLevel = attrs[Attribute.header.key]?.value;
-        final list = attrs[Attribute.list.key]?.value;
-        final font = attrs[Attribute.font.key]?.value as String?;
-        bool has(Attribute a) => attrs.containsKey(a.key);
+    return ValueListenableBuilder<_BarState>(
+      valueListenable: _bar,
+      builder: (context, bar, _) {
+        final list = bar.list;
         final isCheck = list == "checked" || list == "unchecked";
 
         return DecoratedBox(
@@ -853,14 +938,14 @@ class _NoteEditorControlState extends State<NoteEditorControl> {
                       _HistoryButton(
                         icon: Icons.undo_rounded,
                         label: "Deshacer",
-                        enabled: _quill.hasUndo,
+                        enabled: bar.canUndo,
                         colors: colors,
                         onTap: _undo,
                       ),
                       _HistoryButton(
                         icon: Icons.redo_rounded,
                         label: "Rehacer",
-                        enabled: _quill.hasRedo,
+                        enabled: bar.canRedo,
                         colors: colors,
                         onTap: _redo,
                         iconAfter: true,
@@ -874,8 +959,8 @@ class _NoteEditorControlState extends State<NoteEditorControl> {
                 duration: const Duration(milliseconds: 180),
                 curve: Curves.easeOutCubic,
                 alignment: Alignment.bottomCenter,
-                child: _stylePanelOpen
-                    ? _buildStylePanel(colors, headerLevel, font)
+                child: bar.panelOpen
+                    ? _buildStylePanel(colors, bar.header, bar.font)
                     : const SizedBox(width: double.infinity),
               ),
               SizedBox(
@@ -887,10 +972,10 @@ class _NoteEditorControlState extends State<NoteEditorControl> {
                     _ToolButton(
                       tooltip: "Estilo y tipo de letra",
                       width: 60,
-                      active: _stylePanelOpen,
+                      active: bar.panelOpen,
                       colors: colors,
                       onTap: () =>
-                          setState(() => _stylePanelOpen = !_stylePanelOpen),
+                          _bar.value = _barState(panelOpen: !bar.panelOpen),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
@@ -900,7 +985,7 @@ class _NoteEditorControlState extends State<NoteEditorControl> {
                                   fontWeight: FontWeight.w700,
                                   color: colors.text)),
                           Icon(
-                              _stylePanelOpen
+                              bar.panelOpen
                                   ? Icons.keyboard_arrow_down_rounded
                                   : Icons.keyboard_arrow_up_rounded,
                               size: 16,
@@ -910,24 +995,24 @@ class _NoteEditorControlState extends State<NoteEditorControl> {
                     ),
                     _separator(colors),
                     _icon(colors, Icons.format_bold_rounded, "Negrita",
-                        has(Attribute.bold), () => _toggleInline(Attribute.bold)),
+                        bar.bold, () => _toggleInline(Attribute.bold)),
                     _icon(
                         colors,
                         Icons.format_italic_rounded,
                         "Cursiva",
-                        has(Attribute.italic),
+                        bar.italic,
                         () => _toggleInline(Attribute.italic)),
                     _icon(
                         colors,
                         Icons.format_underlined_rounded,
                         "Subrayado",
-                        has(Attribute.underline),
+                        bar.underline,
                         () => _toggleInline(Attribute.underline)),
                     _icon(
                         colors,
                         Icons.format_strikethrough_rounded,
                         "Tachado",
-                        has(Attribute.strikeThrough),
+                        bar.strike,
                         () => _toggleInline(Attribute.strikeThrough)),
                     _separator(colors),
                     _icon(
@@ -1110,6 +1195,7 @@ class _DropLine extends StatelessWidget {
   }
 }
 
+@immutable
 class _Palette {
   const _Palette({
     required this.text,
@@ -1126,6 +1212,20 @@ class _Palette {
   final Color accentContainer;
   final Color bar;
   final Color divider;
+
+  @override
+  bool operator ==(Object other) =>
+      other is _Palette &&
+      other.text == text &&
+      other.muted == muted &&
+      other.accent == accent &&
+      other.accentContainer == accentContainer &&
+      other.bar == bar &&
+      other.divider == divider;
+
+  @override
+  int get hashCode =>
+      Object.hash(text, muted, accent, accentContainer, bar, divider);
 }
 
 class _HistoryButton extends StatelessWidget {

@@ -356,8 +356,7 @@ def build_app(page: ft.Page, dependencies: AppDependencies, state: AppSettings):
         return _build_note_editor_view(routes.NOTES_NEW, None)
 
     def _build_note_detail_view() -> ft.View:
-        note_id = page.session.store.get("note_id")
-        note = next((n for n in dependencies.notes.list() if n["id"] == note_id), None)
+        note = dependencies.notes.get(page.session.store.get("note_id"))
         if note is None:
             return _build_notes_view()
         return _build_note_editor_view(routes.NOTES_DETAIL, note)
@@ -477,6 +476,10 @@ def build_app(page: ft.Page, dependencies: AppDependencies, state: AppSettings):
         ):
             return 4, _build_google_drive_view()
         elif route.startswith(routes.NOTES):
+            # A note opens over the list, and coming back builds it again;
+            # rebuilding it now would only delay the editor.
+            if route != routes.NOTES and root_view.route == routes.NOTES:
+                return 3, root_view
             return 3, _build_notes_view()
         elif route.startswith(routes.SETTINGS):
             return 4, _build_settings_view()
