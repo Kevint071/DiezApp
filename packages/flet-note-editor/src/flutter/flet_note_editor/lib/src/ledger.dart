@@ -944,71 +944,76 @@ class _LedgerSheetState extends State<_LedgerSheet> {
     return Padding(
       padding:
           EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-      child: ConstrainedBox(
-        constraints: BoxConstraints(
-            maxHeight: MediaQuery.sizeOf(context).height * 0.85),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 0, 8, 8),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text('Tabla',
-                        style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.w700,
-                            color: c.text)),
-                  ),
-                  TextButton.icon(
-                    onPressed: () => Navigator.of(context).pop(true),
-                    style: TextButton.styleFrom(foregroundColor: scheme.error),
-                    icon: const Icon(Icons.delete_outline_rounded),
-                    label: const Text('Eliminar tabla'),
-                  ),
-                ],
-              ),
-            ),
-            Flexible(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: fields,
-              ),
-            ),
-            Divider(height: 1, color: c.divider),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
-              child: Row(
-                children: [
-                  Text('Total',
-                      style: text.copyWith(fontWeight: FontWeight.w700)),
-                  const Spacer(),
-                  ValueListenableBuilder<int>(
-                    valueListenable: _total,
-                    builder: (context, cents, _) => Text(_formatCents(cents),
-                        style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.w700,
-                            color: c.accent)),
-                  ),
-                ],
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-              child: FilledButton(
-                onPressed: () => Navigator.of(context).pop(false),
-                style: FilledButton.styleFrom(
-                  backgroundColor: c.accent,
-                  foregroundColor: scheme.onPrimary,
-                  minimumSize: const Size.fromHeight(48),
+      // `useSafeArea` leaves the bottom edge to the sheet: without this the
+      // system navigation bar covers "Listo". Adds nothing over the keyboard.
+      child: SafeArea(
+        top: false,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+              maxHeight: MediaQuery.sizeOf(context).height * 0.85),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 0, 8, 8),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text('Tabla',
+                          style: TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.w700,
+                              color: c.text)),
+                    ),
+                    TextButton.icon(
+                      onPressed: () => Navigator.of(context).pop(true),
+                      style: TextButton.styleFrom(foregroundColor: scheme.error),
+                      icon: const Icon(Icons.delete_outline_rounded),
+                      label: const Text('Eliminar tabla'),
+                    ),
+                  ],
                 ),
-                child: const Text('Listo'),
               ),
-            ),
-          ],
+              Flexible(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: fields,
+                ),
+              ),
+              Divider(height: 1, color: c.divider),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
+                child: Row(
+                  children: [
+                    Text('Total',
+                        style: text.copyWith(fontWeight: FontWeight.w700)),
+                    const Spacer(),
+                    ValueListenableBuilder<int>(
+                      valueListenable: _total,
+                      builder: (context, cents, _) => Text(_formatCents(cents),
+                          style: TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.w700,
+                              color: c.accent)),
+                    ),
+                  ],
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                child: FilledButton(
+                  onPressed: () => Navigator.of(context).pop(false),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: c.accent,
+                    foregroundColor: scheme.onPrimary,
+                    minimumSize: const Size.fromHeight(48),
+                  ),
+                  child: const Text('Listo'),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

@@ -93,33 +93,38 @@ class DateSheet:
             ),
         )
         self.sheet = ft.BottomSheet(
-            content=ft.Container(
-                padding=ft.Padding.only(left=20, right=20, top=0, bottom=16),
-                content=ft.Column(
-                    tight=True,
-                    spacing=0,
-                    controls=[
-                        ft.Row(
-                            vertical_alignment=ft.CrossAxisAlignment.CENTER,
-                            controls=[self.heading, self.shortcuts],
-                        ),
-                        ft.Container(height=8),
-                        ft.Row(
-                            spacing=0,
-                            vertical_alignment=ft.CrossAxisAlignment.CENTER,
-                            controls=[
-                                self.title_btn,
-                                ft.Container(expand=True),
-                                self.prev_btn,
-                                self.next_btn,
-                            ],
-                        ),
-                        ft.Container(
-                            height=BODY_HEIGHT,
-                            clip_behavior=ft.ClipBehavior.HARD_EDGE,
-                            content=self.body,
-                        ),
-                    ],
+            # `use_safe_area` leaves the bottom edge to the content: without this
+            # the system navigation bar covers the last row.
+            content=ft.SafeArea(
+                avoid_intrusions_top=False,
+                content=ft.Container(
+                    padding=ft.Padding.only(left=20, right=20, top=0, bottom=16),
+                    content=ft.Column(
+                        tight=True,
+                        spacing=0,
+                        controls=[
+                            ft.Row(
+                                vertical_alignment=ft.CrossAxisAlignment.CENTER,
+                                controls=[self.heading, self.shortcuts],
+                            ),
+                            ft.Container(height=8),
+                            ft.Row(
+                                spacing=0,
+                                vertical_alignment=ft.CrossAxisAlignment.CENTER,
+                                controls=[
+                                    self.title_btn,
+                                    ft.Container(expand=True),
+                                    self.prev_btn,
+                                    self.next_btn,
+                                ],
+                            ),
+                            ft.Container(
+                                height=BODY_HEIGHT,
+                                clip_behavior=ft.ClipBehavior.HARD_EDGE,
+                                content=self.body,
+                            ),
+                        ],
+                    ),
                 ),
             ),
             # Without this the sheet is capped at 9/16 of the screen height and

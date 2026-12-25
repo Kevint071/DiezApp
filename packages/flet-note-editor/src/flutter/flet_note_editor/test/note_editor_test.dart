@@ -342,6 +342,34 @@ void main() {
       await _close(tester);
     });
 
+    testWidgets('keeps its button above the system navigation bar',
+        (tester) async {
+      final view = tester.view;
+      final ratio = view.devicePixelRatio;
+      addTearDown(view.reset);
+      view.padding = FakeViewPadding(bottom: 48 * ratio);
+      view.viewPadding = FakeViewPadding(bottom: 48 * ratio);
+      final screen = view.physicalSize.height / ratio;
+
+      // A long table makes the sheet as tall as it gets.
+      await openSheet(tester, 60);
+      expect(tester.getBottomLeft(find.byType(FilledButton)).dy,
+          lessThanOrEqualTo(screen - 48));
+
+      // Over the keyboard there is no navigation bar to stay clear of.
+      view.viewInsets = FakeViewPadding(bottom: 300 * ratio);
+      view.padding = FakeViewPadding.zero;
+      await tester.pumpAndSettle();
+      final button = tester.getBottomLeft(find.byType(FilledButton)).dy;
+      expect(button, lessThanOrEqualTo(screen - 300));
+      expect(button, greaterThan(screen - 300 - 48));
+      expect(tester.takeException(), isNull);
+
+      await tester.tap(find.text('Listo'));
+      await tester.pumpAndSettle();
+      await _close(tester);
+    });
+
     testWidgets('adds a row to a long table, ready to write', (tester) async {
       await openSheet(tester, 60);
       // Only the rows in view are built.
