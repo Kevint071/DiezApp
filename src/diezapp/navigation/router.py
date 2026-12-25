@@ -7,7 +7,7 @@ from diezapp.navigation.navigation_state import NavigationState
 
 RootBuilder = Callable[[str], tuple[int, ft.View]]
 NestedBuilder = Callable[[str], list[ft.View]]
-CallbackHandler = Callable[[ft.ControlEvent | None], None]
+CallbackHandler = Callable[[ft.RouteChangeEvent | None], None]
 NavigationGuard = Callable[[Callable[[], None], Callable[[], None]], None]
 
 

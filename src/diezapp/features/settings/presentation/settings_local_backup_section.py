@@ -14,6 +14,8 @@ from diezapp.features.local_backup.application.local_backup_service import (
     LocalBackupService,
 )
 from diezapp.features.notes.application.note_service import NoteService
+from diezapp.navigation import routes
+from diezapp.navigation.resume_route import ResumeRoute
 from diezapp.shared.datetime_utils import local_now
 from diezapp.shared.presentation.dialogs import (
     OPTION_CONTENT_PADDING,
@@ -36,6 +38,7 @@ def build_local_backup_section(
     backup_service: LocalBackupService,
     calculations_service: CalculationService,
     notes_service: NoteService,
+    resume_route: ResumeRoute,
 ):
     """Build export, import and conflict controls for the local SQLite backup."""
 
@@ -127,13 +130,14 @@ def build_local_backup_section(
             backup_service.export_notes(output_path, notes)
         if method == "save":
             backup_bytes = await asyncio.to_thread(Path(output_path).read_bytes)
-            saved_path = await file_picker.save_file(
-                dialog_title="Guardar copia de seguridad",
-                file_name=file_name,
-                file_type=ft.FilePickerFileType.CUSTOM,
-                allowed_extensions=["db"],
-                src_bytes=backup_bytes,
-            )
+            with resume_route.hold(routes.SETTINGS):
+                saved_path = await file_picker.save_file(
+                    dialog_title="Guardar copia de seguridad",
+                    file_name=file_name,
+                    file_type=ft.FilePickerFileType.CUSTOM,
+                    allowed_extensions=["db"],
+                    src_bytes=backup_bytes,
+                )
             if saved_path:
                 show_snack(
                     "Copia guardada correctamente", keep_open=False, kind="success"
@@ -242,11 +246,12 @@ def build_local_backup_section(
             if not source_path:
                 return
         else:
-            files = await file_picker.pick_files(
-                dialog_title="Seleccionar archivo SQLite",
-                allowed_extensions=["db"],
-                allow_multiple=False,
-            )
+            with resume_route.hold(routes.SETTINGS):
+                files = await file_picker.pick_files(
+                    dialog_title="Seleccionar archivo SQLite",
+                    allowed_extensions=["db"],
+                    allow_multiple=False,
+                )
             if not files:
                 return
             picked = files[0]

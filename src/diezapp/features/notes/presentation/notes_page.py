@@ -7,6 +7,7 @@ from flet_note_editor import NoteEditor
 from diezapp.features.conflicts.application.conflict_service import ConflictService
 from diezapp.features.notes.application.note_service import NoteService
 from diezapp.features.notes.domain import note_document
+from diezapp.features.notes.domain.models import Note
 from diezapp.features.notes.presentation.note_colors import (
     NOTE_COLORS,
     note_bgcolor,
@@ -672,7 +673,7 @@ def build_notes_view(
 def build_note_editor_view(
     page: ft.Page,
     colors_fn,
-    note: dict | None,
+    note: Note | None,
     *,
     notes_service: NoteService,
     conflicts_service: ConflictService,

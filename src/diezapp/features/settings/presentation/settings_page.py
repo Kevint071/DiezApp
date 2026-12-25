@@ -8,6 +8,7 @@ from diezapp.features.local_backup.application.local_backup_service import (
     LocalBackupService,
 )
 from diezapp.features.notes.application.note_service import NoteService
+from diezapp.features.settings.domain.models import AppSettings
 from diezapp.features.settings.presentation.settings_components import (
     build_settings_cell as _settings_cell,
 )
@@ -17,6 +18,7 @@ from diezapp.features.settings.presentation.settings_local_backup_section import
 from diezapp.features.settings.presentation.settings_preferences_section import (
     build_preferences_section,
 )
+from diezapp.navigation.resume_route import ResumeRoute
 from diezapp.shared.presentation.scroll_divider import (
     build_scroll_divider,
     make_scroll_divider_handler,
@@ -35,7 +37,7 @@ def _is_desktop(page: ft.Page) -> bool:
 
 def build_settings_view(
     page: ft.Page,
-    state: dict,
+    state: AppSettings,
     save_settings,
     navigate_to_settings,
     colors_fn,
@@ -44,6 +46,7 @@ def build_settings_view(
     backup_service: LocalBackupService,
     calculations_service: CalculationService,
     notes_service: NoteService,
+    resume_route: ResumeRoute,
 ):
     """Build the settings view."""
     c = colors_fn(page)
@@ -67,6 +70,7 @@ def build_settings_view(
         backup_service=backup_service,
         calculations_service=calculations_service,
         notes_service=notes_service,
+        resume_route=resume_route,
     )
 
     google_drive_cell = _settings_cell(

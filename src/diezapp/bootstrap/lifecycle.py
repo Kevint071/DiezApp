@@ -9,6 +9,10 @@ from diezapp.features.google_drive.application.run_backup import (
     GoogleDriveBackupService,
 )
 
+# A backup that is already due waits for this, so it doesn't compete with the
+# first screen while the app is opening.
+STARTUP_DELAY_SECONDS = 5
+
 
 async def run_google_drive_scheduler(
     scheduler: BackupScheduler,
@@ -17,6 +21,7 @@ async def run_google_drive_scheduler(
     sleep: Callable[[float], Awaitable[None]] = asyncio.sleep,
 ) -> None:
     """Run startup catch-up and the recurring in-app backup loop."""
+    await sleep(STARTUP_DELAY_SECONDS)
     if scheduler.is_due():
         await backup_service.run(refresh_access_token.execute)
     while True:

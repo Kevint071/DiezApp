@@ -1,9 +1,12 @@
+from functools import cache
+from typing import cast
+
 import flet as ft
 
 from diezapp.bootstrap.dependencies import AppDependencies
 from diezapp.bootstrap.lifecycle import run_google_drive_scheduler
-from diezapp.features.calculator.presentation.calculator_page import CalculatorView
 from diezapp.features.home.presentation.home_page import build_home_view
+from diezapp.features.notes.domain.models import Note
 from diezapp.features.settings.domain.models import AppSettings
 from diezapp.navigation import routes
 from diezapp.navigation.navigation_state import NavigationState
@@ -14,10 +17,9 @@ from diezapp.shared.presentation.theme import (
     get_colors,
     get_navigation_bar_style,
 )
-from diezapp.shared.presentation.toast import show_toast
 
-# settings_view and other secondary views are lazy-imported on first use to
-# speed up startup.
+# Everything but the home screen is lazy-imported on first use to speed up
+# startup.
 
 # History list route -> (its detail route, session key holding its page).
 _CALCULATION_LISTS = {
@@ -29,6 +31,8 @@ _CALCULATION_LISTS = {
 def build_app(page: ft.Page, dependencies: AppDependencies, state: AppSettings):
 
     def _show_snack(message: str, keep_open: bool = True, **toast):
+        from diezapp.shared.presentation.toast import show_toast
+
         show_toast(page, message, update=keep_open, **toast)
 
     # ── Leave guard (unsaved-changes protection) ─────────
@@ -47,14 +51,20 @@ def build_app(page: ft.Page, dependencies: AppDependencies, state: AppSettings):
     def _guard_navigate(route):
         _guard_navigation(lambda: page.navigate(route))
 
-    calculator = CalculatorView(
-        page,
-        state,
-        get_colors,
-        dependencies.create_calculation,
-        dependencies.calculate_distribution,
-        dependencies.conflicts,
-    )
+    @cache
+    def _calculator():
+        from diezapp.features.calculator.presentation.calculator_page import (
+            CalculatorView,
+        )
+
+        return CalculatorView(
+            page,
+            state,
+            get_colors,
+            dependencies.create_calculation,
+            dependencies.calculate_distribution,
+            dependencies.conflicts,
+        )
 
     def _build_appbar(title="Inicio", show_back=False, back_route=None, actions=None):
         c = get_colors(page)
@@ -244,7 +254,6 @@ def build_app(page: ft.Page, dependencies: AppDependencies, state: AppSettings):
             build_settings_view,
         )
 
-        calculator.reset()
         content = build_settings_view(
             page,
             state,
@@ -256,6 +265,7 @@ def build_app(page: ft.Page, dependencies: AppDependencies, state: AppSettings):
             dependencies.local_backup,
             dependencies.calculations,
             dependencies.notes,
+            dependencies.resume_route,
         )
         return _apply_root(routes.SETTINGS, _build_appbar("Configuración"), content)
 
@@ -289,8 +299,8 @@ def build_app(page: ft.Page, dependencies: AppDependencies, state: AppSettings):
 
     # ── Nested (drill-down) views ─────────────────────────
     def _build_pdf_preview_view() -> ft.View:
-        start, end = page.session.store.get("pdf_export_range")
-        content = _build_saved_list(routes.PDF_PREVIEW, date_range=(start, end))
+        date_range = page.session.store.get("pdf_export_range")
+        content = _build_saved_list(routes.PDF_PREVIEW, date_range=date_range)
         return ft.View(
             route=routes.PDF_PREVIEW,
             padding=0,
@@ -356,12 +366,13 @@ def build_app(page: ft.Page, dependencies: AppDependencies, state: AppSettings):
         return _build_note_editor_view(routes.NOTES_NEW, None)
 
     def _build_note_detail_view() -> ft.View:
-        note = dependencies.notes.get(page.session.store.get("note_id"))
+        note_id = page.session.store.get("note_id")
+        note = dependencies.notes.get(note_id) if note_id else None
         if note is None:
             return _build_notes_view()
         return _build_note_editor_view(routes.NOTES_DETAIL, note)
 
-    def _build_note_editor_view(route: str, note: dict | None) -> ft.View:
+    def _build_note_editor_view(route: str, note: Note | None) -> ft.View:
         from diezapp.features.notes.presentation.notes_page import (
             build_note_editor_view,
         )
@@ -402,6 +413,7 @@ def build_app(page: ft.Page, dependencies: AppDependencies, state: AppSettings):
         return view
 
     def _build_calc_view() -> ft.View:
+        calculator = _calculator()
         calculator.reset()
         calculator.prepare_for_show()
         content = calculator.build_content()
@@ -446,7 +458,7 @@ def build_app(page: ft.Page, dependencies: AppDependencies, state: AppSettings):
         )
 
         def _on_indicator_change(label):
-            appbar.title.value = f"Desglose de {label}"
+            cast(ft.Text, appbar.title).value = f"Desglose de {label}"
 
         content, indicator_navigation = build_breakdown_view(
             page,
@@ -540,8 +552,8 @@ def build_app(page: ft.Page, dependencies: AppDependencies, state: AppSettings):
                     dependencies.notes,
                 )
             ]
-            if route == routes.SETTINGS_CONFLICT_DETAIL:
-                idx = page.session.store.get("conflict_index")
+            idx = page.session.store.get("conflict_index")
+            if route == routes.SETTINGS_CONFLICT_DETAIL and idx is not None:
                 views.append(
                     build_conflict_detail_view_route(
                         page,
@@ -578,6 +590,9 @@ def build_app(page: ft.Page, dependencies: AppDependencies, state: AppSettings):
     page.on_view_pop = router.handle_view_pop
 
     route_change()
+    resume_route = dependencies.resume_route.take()
+    if resume_route and page.route == routes.HOME:
+        page.navigate(resume_route)
 
     async def start_google_drive_scheduler():
         await run_google_drive_scheduler(
@@ -586,4 +601,7 @@ def build_app(page: ft.Page, dependencies: AppDependencies, state: AppSettings):
             dependencies.google_drive_refresh_token,
         )
 
-    page.run_task(start_google_drive_scheduler)
+    scheduler = page.run_task(start_google_drive_scheduler)
+    # Android can restart the screen while Python keeps running; the new session
+    # brings its own scheduler, and two of them would upload every backup twice.
+    page.on_close = lambda e: scheduler.cancel()

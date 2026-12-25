@@ -1,5 +1,6 @@
 import flet as ft
 
+from diezapp.features.settings.domain.models import AppSettings
 from diezapp.shared.presentation.dialogs import (
     OPTION_CONTENT_PADDING,
     build_dialog,
@@ -18,7 +19,7 @@ from diezapp.shared.presentation.theme import (
 
 def build_preferences_section(
     page: ft.Page,
-    state: dict,
+    state: AppSettings,
     save_settings,
     navigate_to_settings,
     colors: dict,

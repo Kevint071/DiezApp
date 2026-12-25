@@ -21,6 +21,7 @@ from diezapp.features.calculator.presentation.distribution_breakdown import (
     build_distribution_breakdown,
 )
 from diezapp.features.conflicts.application.conflict_service import ConflictService
+from diezapp.features.settings.domain.models import AppSettings
 from diezapp.shared.datetime_utils import local_now
 from diezapp.shared.presentation.date_labels import MONTHS_SHORT, WEEKDAYS_SHORT
 from diezapp.shared.presentation.scroll_divider import (
@@ -56,7 +57,7 @@ class CalculatorView:
     def __init__(
         self,
         page: ft.Page,
-        state: dict,
+        state: AppSettings,
         colors_fn,
         create_calculation: CreateCalculation,
         calculate_distribution: CalculateDistribution,

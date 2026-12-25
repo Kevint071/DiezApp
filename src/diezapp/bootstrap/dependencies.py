@@ -45,6 +45,7 @@ from diezapp.features.monthly_summary.domain.monthly_summary_service import (
 from diezapp.features.notes.application.note_service import NoteService
 from diezapp.features.pdf_export.application.pdf_export_service import PdfExportService
 from diezapp.features.settings.application.settings_service import SettingsService
+from diezapp.infrastructure.database.connection import get_setting, set_setting
 from diezapp.infrastructure.files.sqlite_backup_adapter import SqliteBackupAdapter
 from diezapp.infrastructure.files.sqlite_snapshot_adapter import SqliteSnapshotAdapter
 from diezapp.infrastructure.google.drive_client import upload_backup_file
@@ -73,6 +74,7 @@ from diezapp.infrastructure.persistence.sqlite_note_repository import (
 from diezapp.infrastructure.persistence.sqlite_settings_repository import (
     SqliteSettingsRepository,
 )
+from diezapp.navigation.resume_route import ResumeRoute
 
 
 @dataclass(frozen=True)
@@ -97,6 +99,7 @@ class AppDependencies:
     monthly_summary: MonthlySummaryService
     notes: NoteService
     pdf_export: PdfExportService
+    resume_route: ResumeRoute
     settings: SettingsService
 
 
@@ -152,5 +155,6 @@ def create_dependencies() -> AppDependencies:
         monthly_summary=monthly_summary,
         notes=NoteService(note_repository),
         pdf_export=PdfExportService(pdf_generator),
+        resume_route=ResumeRoute(get_setting, set_setting),
         settings=SettingsService(settings_repository),
     )

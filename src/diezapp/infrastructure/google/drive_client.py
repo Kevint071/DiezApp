@@ -2,15 +2,16 @@
 
 import asyncio
 import json
-import ssl
+from typing import TYPE_CHECKING
 
-import httpx
-import truststore
+from diezapp.infrastructure.google.http_client import open_client
+
+if TYPE_CHECKING:
+    import httpx
 
 DRIVE_FILES_ENDPOINT = "https://www.googleapis.com/drive/v3/files"
 DRIVE_UPLOAD_ENDPOINT = "https://www.googleapis.com/upload/drive/v3/files"
 FOLDER_MIME_TYPE = "application/vnd.google-apps.folder"
-DRIVE_SSL_CONTEXT = truststore.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
 
 
 class DriveApiError(Exception):
@@ -45,7 +46,7 @@ async def create_backup_folder(access_token: str, folder_name: str) -> str:
 
 async def get_authenticated_email(access_token: str) -> str:
     """Return the Google account email associated with an access token."""
-    async with httpx.AsyncClient(timeout=20, verify=DRIVE_SSL_CONTEXT) as client:
+    async with open_client(timeout=20) as client:
         resp = await client.get(
             "https://www.googleapis.com/drive/v3/about",
             headers={"Authorization": f"Bearer {access_token}"},
@@ -57,7 +58,7 @@ async def get_authenticated_email(access_token: str) -> str:
 
 async def create_folder(access_token: str, folder_name: str, parent_id: str) -> str:
     """Create a new Drive folder below ``parent_id`` and return its file ID."""
-    async with httpx.AsyncClient(timeout=20, verify=DRIVE_SSL_CONTEXT) as client:
+    async with open_client(timeout=20) as client:
         resp = await client.post(
             DRIVE_FILES_ENDPOINT,
             headers={"Authorization": f"Bearer {access_token}"},
@@ -73,7 +74,7 @@ async def create_folder(access_token: str, folder_name: str, parent_id: str) -> 
 
 async def delete_folder(access_token: str, folder_id: str) -> None:
     """Delete a folder selected by the user from Google Drive."""
-    async with httpx.AsyncClient(timeout=20, verify=DRIVE_SSL_CONTEXT) as client:
+    async with open_client(timeout=20) as client:
         resp = await client.delete(
             f"{DRIVE_FILES_ENDPOINT}/{folder_id}",
             headers={"Authorization": f"Bearer {access_token}"},
@@ -83,7 +84,7 @@ async def delete_folder(access_token: str, folder_id: str) -> None:
 
 async def get_folder(access_token: str, folder_id: str) -> dict[str, str]:
     """Return metadata for a Drive folder selected by the user."""
-    async with httpx.AsyncClient(timeout=20, verify=DRIVE_SSL_CONTEXT) as client:
+    async with open_client(timeout=20) as client:
         resp = await client.get(
             f"{DRIVE_FILES_ENDPOINT}/{folder_id}",
             headers={"Authorization": f"Bearer {access_token}"},
@@ -99,7 +100,7 @@ async def list_folders(
     """List folders directly below ``parent_id`` visible to the app."""
     folders = []
     page_token = None
-    async with httpx.AsyncClient(timeout=20, verify=DRIVE_SSL_CONTEXT) as client:
+    async with open_client(timeout=20) as client:
         while True:
             params = {
                 "q": (
@@ -129,7 +130,7 @@ async def list_backup_files(access_token: str, parent_id: str) -> list[dict[str,
     """List SQLite backups directly inside a Drive folder."""
     files = []
     page_token = None
-    async with httpx.AsyncClient(timeout=20, verify=DRIVE_SSL_CONTEXT) as client:
+    async with open_client(timeout=20) as client:
         while True:
             params = {
                 "q": (
@@ -157,7 +158,7 @@ async def list_backup_files(access_token: str, parent_id: str) -> list[dict[str,
 
 async def delete_file(access_token: str, file_id: str) -> None:
     """Move a Drive backup to trash."""
-    async with httpx.AsyncClient(timeout=20, verify=DRIVE_SSL_CONTEXT) as client:
+    async with open_client(timeout=20) as client:
         resp = await client.delete(
             f"{DRIVE_FILES_ENDPOINT}/{file_id}",
             headers={"Authorization": f"Bearer {access_token}"},
@@ -168,7 +169,7 @@ async def delete_file(access_token: str, file_id: str) -> None:
 async def download_file(access_token: str, file_id: str, destination: str) -> None:
     """Download a Drive file to a local path."""
     async with (
-        httpx.AsyncClient(timeout=60, verify=DRIVE_SSL_CONTEXT) as client,
+        open_client(timeout=60) as client,
         client.stream(
             "GET",
             f"{DRIVE_FILES_ENDPOINT}/{file_id}",
@@ -201,7 +202,7 @@ async def upload_backup_file(
         + f"\r\n--{boundary}--".encode()
     )
 
-    async with httpx.AsyncClient(timeout=60, verify=DRIVE_SSL_CONTEXT) as client:
+    async with open_client(timeout=60) as client:
         resp = await client.post(
             f"{DRIVE_UPLOAD_ENDPOINT}?uploadType=multipart",
             headers={
