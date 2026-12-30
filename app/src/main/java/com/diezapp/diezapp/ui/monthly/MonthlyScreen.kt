@@ -21,14 +21,6 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AccountBalanceWallet
-import androidx.compose.material.icons.filled.Percent
-import androidx.compose.material.icons.filled.Savings
-import androidx.compose.material.icons.filled.VolunteerActivism
-import androidx.compose.material.icons.outlined.AccountBalanceWallet
-import androidx.compose.material.icons.outlined.Percent
-import androidx.compose.material.icons.outlined.Savings
-import androidx.compose.material.icons.outlined.VolunteerActivism
 import androidx.compose.material.icons.rounded.ChevronLeft
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material3.MaterialTheme
@@ -62,6 +54,7 @@ import com.diezapp.diezapp.ui.kit.BottomTab
 import com.diezapp.diezapp.ui.kit.Diez
 import com.diezapp.diezapp.ui.kit.DiezButton
 import com.diezapp.diezapp.ui.kit.DiezIconButton
+import com.diezapp.diezapp.ui.kit.LineIcons
 import com.diezapp.diezapp.ui.kit.MonthHeader
 import com.diezapp.diezapp.ui.kit.ScrollDivider
 import com.diezapp.diezapp.ui.kit.ScrollPage
@@ -82,10 +75,10 @@ private enum class Indicator(
 }
 
 private val IndicatorTabs = listOf(
-    BottomTab("Cantidad neta", Icons.Outlined.AccountBalanceWallet, Icons.Filled.AccountBalanceWallet),
-    BottomTab("Sostenimiento", Icons.Outlined.VolunteerActivism, Icons.Filled.VolunteerActivism),
-    BottomTab("21%", Icons.Outlined.Percent, Icons.Filled.Percent),
-    BottomTab("Fondo local", Icons.Outlined.Savings, Icons.Filled.Savings),
+    BottomTab("Cantidad neta", LineIcons.Wallet),
+    BottomTab("Sostenimiento", LineIcons.HandHeart),
+    BottomTab("21%", LineIcons.Percent),
+    BottomTab("Fondo local", LineIcons.PiggyBank),
 )
 
 /** «Detalle Balances» (`build_monthly_summary_view`). La selección se recuerda. */

@@ -15,13 +15,17 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.diezapp.diezapp.domain.formatCurrency
 
-/** El mes y su total. Se queda fija mientras pasan sus filas: por eso lleva el fondo de la página. */
+/**
+ * El mes y su total. Se queda fija mientras pasan sus filas: por eso lleva el fondo de la página,
+ * y [modifier] va encima de él.
+ */
 @Composable
-fun MonthHeader(title: String, count: Int, total: Double, totalLabel: String) {
+fun MonthHeader(title: String, count: Int, total: Double, totalLabel: String, modifier: Modifier = Modifier) {
     val colors = Diez.colors
     Row(
         Modifier.fillMaxWidth()
             .background(colors.background)
+            .then(modifier)
             .padding(start = 4.dp, end = 4.dp, top = 16.dp, bottom = 10.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {

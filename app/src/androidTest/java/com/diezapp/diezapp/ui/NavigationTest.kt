@@ -7,6 +7,7 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasStateDescription
@@ -185,6 +186,36 @@ class NavigationTest {
         compose.onNodeWithContentDescription("Atrás").performClick()
         assertEquals(Routes.SAVED, current)
         compose.onNodeWithText("$1.002").assertIsDisplayed()
+    }
+
+    /** Recoger un mes a mitad de sus filas deja su cabecera arriba, y sigue recogido al volver del detalle. */
+    @Test
+    fun tappingAMonthFoldsAndUnfoldsItsRows() {
+        fun calc(id: String, date: String, amount: Double) =
+            Calculation(id, "${date}T12:00:00Z", amount, 0.0, 0.0, 0.0, 0.0, 1)
+        val stored = (28 downTo 1).map { calc("d$it", "2025-12-%02d".format(it), 1000.0 + it) } +
+            calc("a", "2025-04-02", 5000.0)
+        compose.runOnIdle {
+            container.database.importBackup(BackupContent(stored, emptyList()), ImportMode.REPLACE)
+        }
+        go(Routes.SAVED)
+        compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText("$1.010"))
+        val top = compose.onNodeWithText("Diciembre 2025").getBoundsInRoot().top
+        compose.onNodeWithText("Diciembre 2025").performClick()
+        compose.onNodeWithText("$1.010").assertDoesNotExist()
+        assertEquals(top, compose.onNodeWithText("Diciembre 2025").getBoundsInRoot().top)
+
+        compose.onNodeWithText("Fondo 1%", substring = true).performClick()
+        assertEquals(Routes.SAVED_DETAIL, current)
+        compose.onNodeWithContentDescription("Atrás").performClick()
+        compose.onNodeWithText("Abril 2025").assertIsDisplayed()
+        compose.onNodeWithText("$1.028").assertDoesNotExist()
+
+        compose.onNodeWithText("Diciembre 2025").performClick()
+        compose.onNodeWithText("$1.028").assertIsDisplayed()
+        assertEquals(top, compose.onNodeWithText("Diciembre 2025").getBoundsInRoot().top)
+        compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText("Abril 2025"))
+        compose.onNodeWithText("$1.001").assertIsDisplayed()
     }
 
     /** Todas las copias en una sola lista, que no salta al volver del detalle. */

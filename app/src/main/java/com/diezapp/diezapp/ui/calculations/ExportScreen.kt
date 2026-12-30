@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -71,7 +72,7 @@ import java.time.YearMonth
 import java.time.ZoneOffset
 import java.time.temporal.ChronoUnit
 
-private val CellHeight = 48.dp
+private val CellHeight = 54.dp
 private val Badge = 40.dp
 private val WeekdayRowHeight = 28.dp
 private val DAY_NAMES = listOf("Lu", "Ma", "Mi", "Ju", "Vi", "Sá", "Do")
@@ -119,7 +120,10 @@ fun ExportScreen() {
             }
             Column {
                 ScrollPage(top = 4.dp, modifier = Modifier.weight(1f)) {
+                    // Los huecos iguales centran el contenido; si no cabe, se quedan en nada y se desplaza.
+                    Spacer(Modifier.weight(1f))
                     RangeHeader(first, last)
+                    Spacer(Modifier.weight(1f))
                     val shownMonth = if (picking) YearMonth.of(pickerYear, month.monthValue) else month
                     val periods = listOf(
                         "Mes entero" to (shownMonth.atDay(1) to shownMonth.atEndOfMonth()),
@@ -129,8 +133,9 @@ fun ExportScreen() {
                         first = it.first
                         last = it.second
                     }
+                    Spacer(Modifier.weight(1f))
                     Row(
-                        Modifier.padding(start = 14.dp, end = 16.dp, top = 20.dp, bottom = 4.dp),
+                        Modifier.padding(start = 14.dp, end = 16.dp, top = 12.dp, bottom = 4.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Row(
@@ -180,8 +185,8 @@ fun ExportScreen() {
                     }
                     AnimatedContent(
                         picking to shownMonth,
-                        // Seis semanas de alto siempre: nada salta al cambiar de mes.
-                        Modifier.padding(horizontal = 16.dp).height(WeekdayRowHeight + CellHeight * 6),
+                        // El mismo alto en todos los meses: si hay seis semanas, se aprietan un poco.
+                        Modifier.padding(horizontal = 16.dp).height(WeekdayRowHeight + CellHeight * 5),
                         transitionSpec = { fadeIn(tween(200)) togetherWith fadeOut(tween(120)) },
                         label = "calendario",
                     ) { (months, shown) ->
@@ -203,6 +208,7 @@ fun ExportScreen() {
                             DayGrid(shown, first, last, withData, today, ::tap)
                         }
                     }
+                    Spacer(Modifier.weight(1f))
                     if (!pinned) footer()
                 }
                 if (pinned) footer()
@@ -229,7 +235,7 @@ private fun RangeHeader(first: LocalDate?, last: LocalDate?) {
     val colors = Diez.colors
     AnimatedContent(
         first to last,
-        Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 12.dp),
+        Modifier.fillMaxWidth().padding(horizontal = 24.dp),
         transitionSpec = { fadeIn(tween(200)) togetherWith fadeOut(tween(120)) },
         label = "rango",
     ) { (start, end) ->
@@ -246,7 +252,10 @@ private fun RangeHeader(first: LocalDate?, last: LocalDate?) {
                     start == null -> "y después el último"
                     end == null -> "Ahora toca el último día"
                     start == end -> WEEKDAYS[start.dayOfWeek.value - 1].replaceFirstChar(Char::uppercaseChar)
-                    else -> "De ${WEEKDAYS[start.dayOfWeek.value - 1]} a ${WEEKDAYS[end.dayOfWeek.value - 1]}"
+                    else -> {
+                        val days = ChronoUnit.DAYS.between(start, end) + 1
+                        "De ${WEEKDAYS[start.dayOfWeek.value - 1]} a ${WEEKDAYS[end.dayOfWeek.value - 1]}, $days días"
+                    }
                 },
                 color = if (start != null && end == null) colors.primary else colors.onSurfaceVariant,
                 textAlign = TextAlign.Center,
@@ -265,7 +274,7 @@ private fun PeriodSelector(
     val colors = Diez.colors
     Row(
         Modifier
-            .padding(start = 24.dp, end = 24.dp, top = 20.dp)
+            .padding(start = 24.dp, end = 24.dp, top = 12.dp)
             .fillMaxWidth()
             .height(44.dp)
             .clip(CircleShape)
@@ -295,7 +304,7 @@ private fun PeriodSelector(
     }
 }
 
-/** Lo que saldrá en el PDF. Fijo abajo; sin rango completo explica los puntos del calendario. */
+/** Lo que saldrá en el PDF: un solo botón con cuántos cálculos son y cuánto suman. */
 @Composable
 private fun ExportFooter(first: LocalDate?, last: LocalDate?, onExport: (LocalDate, LocalDate) -> Unit) {
     val colors = Diez.colors
@@ -304,51 +313,30 @@ private fun ExportFooter(first: LocalDate?, last: LocalDate?, onExport: (LocalDa
         if (first != null && last != null) calculations.summary(first, last) else 0 to 0.0
     }
     val enabled = count > 0
-    Column(
-        Modifier.padding(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+    val container by animateColorAsState(if (enabled) colors.button else colors.divider, tween(220), label = "c")
+    DiezButton(
+        onClick = { if (first != null && last != null) onExport(first, last) },
+        container = container,
+        content = if (enabled) colors.onButton else colors.onSurfaceVariant,
+        modifier = Modifier
+            .padding(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 16.dp)
+            .fillMaxWidth()
+            .heightIn(min = 52.dp),
+        radius = 14.dp,
+        enabled = enabled,
     ) {
-        Row(
-            Modifier.fillMaxWidth().heightIn(min = 32.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            if (first == null || last == null) {
-                Box(Modifier.size(5.dp).background(colors.primary, CircleShape))
-            }
-            Text(
-                if (first == null || last == null) {
-                    "Días con cálculos"
-                } else {
-                    val days = ChronoUnit.DAYS.between(first, last) + 1
-                    val span = if (days == 1L) "1 día" else "$days días"
-                    if (enabled) "Total en $span" else "Sin cálculos en $span"
-                },
-                Modifier.weight(1f),
-                color = colors.onSurfaceVariant,
-                fontSize = 13.sp,
-            )
-            if (enabled) Text(formatCurrency(total), fontSize = 22.sp, fontWeight = FontWeight.Bold)
-        }
-        val container by animateColorAsState(if (enabled) colors.button else colors.divider, tween(220), label = "c")
-        DiezButton(
-            onClick = { if (first != null && last != null) onExport(first, last) },
-            container = container,
-            content = if (enabled) colors.onButton else colors.onSurfaceVariant,
-            modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
-            radius = 14.dp,
-            enabled = enabled,
-        ) {
-            Text(
-                when (count) {
-                    0 -> "Ver cálculos"
-                    1 -> "Ver 1 cálculo"
-                    else -> "Ver $count cálculos"
-                },
-                fontSize = 15.sp,
-                fontWeight = FontWeight.SemiBold,
-            )
-        }
+        Text(
+            when {
+                count == 1 -> "Ver 1 cálculo"
+                enabled -> "Ver $count cálculos"
+                first != null && last != null -> "Sin cálculos"
+                else -> "Ver cálculos"
+            },
+            if (enabled) Modifier.weight(1f) else Modifier,
+            fontSize = 15.sp,
+            fontWeight = FontWeight.SemiBold,
+        )
+        if (enabled) Text(formatCurrency(total), fontSize = 18.sp, fontWeight = FontWeight.Bold, maxLines = 1)
     }
 }
 
@@ -361,7 +349,7 @@ private fun DayGrid(
     today: LocalDate,
     onTap: (LocalDate) -> Unit,
 ) {
-    Column(Modifier.fillMaxWidth()) {
+    Column(Modifier.fillMaxSize()) {
         Row {
             DAY_NAMES.forEach {
                 Box(Modifier.weight(1f).height(WeekdayRowHeight), contentAlignment = Alignment.Center) {
@@ -369,11 +357,11 @@ private fun DayGrid(
                 }
             }
         }
-        monthWeeks(month).forEach { week ->
-            Row {
+        monthWeeks(month).filter { week -> week.any { it != null } }.forEach { week ->
+            Row(Modifier.weight(1f, fill = false).height(CellHeight)) {
                 week.forEach { day ->
                     if (day == null) {
-                        Spacer(Modifier.weight(1f).height(CellHeight))
+                        Spacer(Modifier.weight(1f))
                     } else {
                         DayCell(day, first, last, day in withData, today, Modifier.weight(1f)) { onTap(day) }
                     }
@@ -404,11 +392,12 @@ private fun DayCell(
     }
     Box(
         modifier
-            .height(CellHeight)
+            .fillMaxHeight()
             .clickable(interactionSource = null, indication = null, role = Role.Button, onClick = onTap)
             .semantics {
                 selected = marked || inRange
-                contentDescription = fullDate(day.atStartOfDay().atOffset(ZoneOffset.UTC))
+                contentDescription =
+                    fullDate(day.atStartOfDay().atOffset(ZoneOffset.UTC)) + if (hasData) ", con cálculos" else ""
             },
         contentAlignment = Alignment.Center,
     ) {
@@ -461,8 +450,8 @@ private fun MonthPanel(
 ) {
     val colors = Diez.colors
     Column(
-        Modifier.padding(horizontal = 8.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        Modifier.fillMaxSize().padding(horizontal = 8.dp),
+        verticalArrangement = Arrangement.SpaceEvenly,
     ) {
         (1..12).chunked(3).forEach { row ->
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

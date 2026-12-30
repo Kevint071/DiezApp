@@ -1,5 +1,7 @@
 package com.diezapp.diezapp.ui.calculations
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -29,14 +31,20 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -50,6 +58,7 @@ import com.diezapp.diezapp.domain.inLocalZone
 import com.diezapp.diezapp.domain.parseDateTime
 import com.diezapp.diezapp.ui.AppScreen
 import com.diezapp.diezapp.ui.LocalApp
+import com.diezapp.diezapp.ui.calculator.EaseOutCubic
 import com.diezapp.diezapp.ui.calculator.MONTH_NAMES
 import com.diezapp.diezapp.ui.kit.Diez
 import com.diezapp.diezapp.ui.kit.DiezButton
@@ -64,10 +73,12 @@ import com.diezapp.diezapp.ui.shareFile
 import java.io.IOException
 import java.time.LocalDate
 import java.time.OffsetDateTime
+import java.time.YearMonth
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlin.math.roundToInt
 
 private val Tile = 44.dp
 /** El mismo margen que la cabecera del mes, para que todo caiga a plomo. */
@@ -91,6 +102,14 @@ private class MonthRows(private val calculations: CalculationRepository, val mon
     operator fun get(index: Int): Entry? = pages.getOrPut(index / PAGE_SIZE) {
         calculations.ofMonth(month, index / PAGE_SIZE * PAGE_SIZE, PAGE_SIZE).map(::Entry)
     }.getOrNull(index % PAGE_SIZE)
+}
+
+/**
+ * Un mes a medio recoger o abrir. Solo lleva las filas que se ven ([shown]), porque puede tener miles:
+ * [hidden] es lo que la cabecera tapa de la primera y [room], el hueco que queda bajo ella.
+ */
+private class Fold(val rows: MonthRows, val shown: IntRange, val hidden: Int, val room: Int, opening: Boolean) {
+    val open = Animatable(if (opening) 0f else 1f)
 }
 
 @Composable
@@ -120,6 +139,50 @@ private fun CalculationList(detail: String, range: Pair<LocalDate, LocalDate>?) 
         return
     }
     val scroll = rememberLazyListState()
+    // Se guarda igual que la posición de la lista, que depende de qué meses estén recogidos.
+    var folded by rememberSaveable { mutableStateOf(emptySet<YearMonth?>()) }
+    var fold by remember { mutableStateOf<Fold?>(null) }
+    val scope = rememberCoroutineScope()
+    val shortestRow = with(LocalDensity.current) { Tile.roundToPx() }
+
+    fun toggle(rows: MonthRows) {
+        if (fold != null) return
+        val month = rows.month
+        val header = months.takeWhile { it !== rows }
+            .sumOf { 1 + if (it.month.month in folded) 0 else it.month.count }
+        val visible = scroll.layoutInfo.visibleItemsInfo
+        val top = visible.firstOrNull { it.index == header }?.let { it.offset + it.size } ?: return
+        val room = (scroll.layoutInfo.viewportEndOffset - top).coerceAtLeast(0)
+        val opening = month.month in folded
+        val next = if (opening) {
+            Fold(rows, 0 until minOf(month.count, room / shortestRow + 1), hidden = 0, room, opening)
+        } else {
+            val seen = visible.filter { it.index in header + 1..header + month.count && it.offset + it.size > top }
+            val shown = if (seen.isEmpty()) IntRange.EMPTY else seen.first().index - header - 1..seen.last().index - header - 1
+            Fold(rows, shown, seen.firstOrNull()?.let { top - it.offset }?.coerceAtLeast(0) ?: 0, room, opening)
+        }
+        // Con la cabecera fija arriba, la lista se quedaría en una fila que ya no va a existir.
+        if (scroll.firstVisibleItemIndex >= header) scroll.requestScrollToItem(header)
+        folded = if (opening) folded - month.month else folded + month.month
+        fold = next
+        scope.launch {
+            next.open.animateTo(if (opening) 1f else 0f, tween(320, easing = EaseOutCubic))
+            fold = null
+        }
+    }
+
+    @Composable
+    fun MonthRow(rows: MonthRows, index: Int) {
+        val entry = rows[index] ?: return
+        CalculationRow(
+            entry,
+            showDate = index == 0 || rows[index - 1]?.day != entry.day,
+            first = index == 0,
+        ) {
+            app.calculationId = entry.calculation.id
+            app.go(detail)
+        }
+    }
 
     Column(Modifier.padding(top = 4.dp)) {
         ScrollDivider(scroll)
@@ -137,18 +200,19 @@ private fun CalculationList(detail: String, range: Pair<LocalDate, LocalDate>?) 
                         month.count,
                         month.total,
                         if (month.month != null && range == null) "Total del mes" else "Total",
+                        Modifier
+                            .clip(RoundedCornerShape(12.dp))
+                            .semantics { stateDescription = if (month.month in folded) "Recogido" else "Abierto" }
+                            .ink(Diez.colors.primary) { toggle(rows) },
                     )
                 }
-                items(month.count) { index ->
-                    val entry = rows[index] ?: return@items
-                    CalculationRow(
-                        entry,
-                        showDate = index == 0 || rows[index - 1]?.day != entry.day,
-                        first = index == 0,
-                    ) {
-                        app.calculationId = entry.calculation.id
-                        app.go(detail)
+                val moving = fold?.takeIf { it.rows === rows }
+                if (moving != null) {
+                    item {
+                        Column(Modifier.folding(moving)) { moving.shown.forEach { MonthRow(rows, it) } }
                     }
+                } else if (month.month !in folded) {
+                    items(month.count) { MonthRow(rows, it) }
                 }
             }
         }
@@ -160,6 +224,14 @@ private fun CalculationList(detail: String, range: Pair<LocalDate, LocalDate>?) 
             }
         }
     }
+}
+
+/** Las filas se meten bajo la cabecera, y lo que venga detrás sube con ellas. */
+private fun Modifier.folding(fold: Fold) = clipToBounds().layout { measurable, constraints ->
+    val content = measurable.measure(constraints)
+    val full = (content.height - fold.hidden).coerceIn(0, fold.room)
+    val height = (full * fold.open.value).roundToInt()
+    layout(content.width, height) { content.place(0, height - full - fold.hidden) }
 }
 
 @Composable

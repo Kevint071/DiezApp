@@ -23,21 +23,8 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.StickyNote2
-import androidx.compose.material.icons.automirrored.rounded.StickyNote2
-import androidx.compose.material.icons.outlined.History
-import androidx.compose.material.icons.outlined.Home
-import androidx.compose.material.icons.outlined.PictureAsPdf
-import androidx.compose.material.icons.outlined.Settings
-import androidx.compose.material.icons.rounded.History
-import androidx.compose.material.icons.rounded.Home
-import androidx.compose.material.icons.rounded.PictureAsPdf
-import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -48,11 +35,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -61,14 +52,14 @@ import com.diezapp.diezapp.R
 
 val NavigationBarHeight = 80.dp
 
-class BottomTab(val label: String, val icon: ImageVector, val selectedIcon: ImageVector)
+class BottomTab(val label: String, val icon: LineIcon)
 
 val Tabs = listOf(
-    BottomTab("Inicio", Icons.Outlined.Home, Icons.Rounded.Home),
-    BottomTab("Historial", Icons.Outlined.History, Icons.Rounded.History),
-    BottomTab("Exportar", Icons.Outlined.PictureAsPdf, Icons.Rounded.PictureAsPdf),
-    BottomTab("Notas", Icons.AutoMirrored.Outlined.StickyNote2, Icons.AutoMirrored.Rounded.StickyNote2),
-    BottomTab("Ajustes", Icons.Outlined.Settings, Icons.Rounded.Settings),
+    BottomTab("Inicio", LineIcons.Home),
+    BottomTab("Historial", LineIcons.History),
+    BottomTab("Exportar", LineIcons.Export),
+    BottomTab("Notas", LineIcons.Note),
+    BottomTab("Ajustes", LineIcons.Settings),
 )
 
 /**
@@ -149,12 +140,12 @@ private fun TopBar(
 
 /**
  * Barra de 5 pestañas sin etiquetas. Cada pantalla trae la suya, así que [previous] dice desde
- * cuál se venía para animar el indicador.
+ * cuál se venía para animar el relevo: el icono activo toma el color y se rellena por dentro.
  */
 @Composable
 fun BottomBar(selected: Int, previous: Int, tabs: List<BottomTab> = Tabs, onSelect: (Int) -> Unit) {
     val colors = Diez.colors
-    // El indicador sale de donde estaba, se haya cambiado de pantalla o solo de selección.
+    // El relevo sale de donde estaba, se haya cambiado de pantalla o solo de selección.
     var last by remember { mutableIntStateOf(previous) }
     val from = remember(selected) { last }
     val progress = remember(selected) { Animatable(if (from == selected) 1f else 0f) }
@@ -164,13 +155,14 @@ fun BottomBar(selected: Int, previous: Int, tabs: List<BottomTab> = Tabs, onSele
     }
     Row(Modifier.fillMaxWidth().height(NavigationBarHeight)) {
         tabs.forEachIndexed { index, tab ->
-            val isSelected = index == selected
+            val line = rememberVectorPainter(tab.icon.line)
+            val fill = rememberVectorPainter(tab.icon.fill)
             Box(
                 Modifier
                     .weight(1f)
                     .height(NavigationBarHeight)
                     .selectable(
-                        selected = isSelected,
+                        selected = index == selected,
                         interactionSource = null,
                         indication = null,
                         role = Role.Tab,
@@ -179,25 +171,20 @@ fun BottomBar(selected: Int, previous: Int, tabs: List<BottomTab> = Tabs, onSele
             ) {
                 Box(
                     Modifier
-                        .width(64.dp)
-                        .height(32.dp)
-                        .graphicsLayer {
+                        .size(24.dp)
+                        .semantics { contentDescription = tab.label }
+                        .drawBehind {
                             val shown = when (index) {
                                 selected -> progress.value
                                 from -> 1f - progress.value
                                 else -> 0f
                             }
-                            alpha = shown
-                            scaleX = 0.4f + 0.6f * shown
-                        }
-                        .clip(RoundedCornerShape(16.dp))
-                        .background(colors.navigationIndicator),
-                )
-                Icon(
-                    if (isSelected) tab.selectedIcon else tab.icon,
-                    contentDescription = tab.label,
-                    Modifier.size(24.dp),
-                    tint = if (isSelected) colors.navigationSelectedIcon else colors.onSurfaceVariant,
+                            scale(0.4f + 0.6f * shown) {
+                                with(fill) { draw(size, 0.3f * shown, ColorFilter.tint(colors.primary)) }
+                            }
+                            val tint = lerp(colors.onSurfaceVariant, colors.primary, shown)
+                            with(line) { draw(size, colorFilter = ColorFilter.tint(tint)) }
+                        },
                 )
             }
         }
