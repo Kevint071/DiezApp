@@ -1,0 +1,542 @@
+{
+ "zone": "-05:00",
+ "cases": [
+  {
+   "content": "Negrita\nCursiva\nSubrayado\nTachado\nTodo junto\nRedondeada\nSerif\nMonoespaciada\nManuscrita",
+   "format": "{\"v\":2,\"delta\":[{\"insert\":\"Negrita\",\"attributes\":{\"bold\":true}},{\"insert\":\"\\n\"},{\"insert\":\"Cursiva\",\"attributes\":{\"italic\":true}},{\"insert\":\"\\n\"},{\"insert\":\"Subrayado\",\"attributes\":{\"underline\":true}},{\"insert\":\"\\n\"},{\"insert\":\"Tachado\",\"attributes\":{\"strike\":true}},{\"insert\":\"\\n\"},{\"insert\":\"Todo junto\",\"attributes\":{\"bold\":true,\"italic\":true,\"underline\":true,\"strike\":true}},{\"insert\":\"\\n\"},{\"insert\":\"Redondeada\",\"attributes\":{\"font\":\"Nunito\"}},{\"insert\":\"\\n\"},{\"insert\":\"Serif\",\"attributes\":{\"font\":\"Lora\"}},{\"insert\":\"\\n\"},{\"insert\":\"Monoespaciada\",\"attributes\":{\"font\":\"JetBrains Mono\"}},{\"insert\":\"\\n\"},{\"insert\":\"Manuscrita\",\"attributes\":{\"font\":\"Caveat\"}},{\"insert\":\"\\n\"}]}",
+   "delta": [
+    {
+     "insert": "Negrita",
+     "attributes": {
+      "bold": true
+     }
+    },
+    {
+     "insert": "\n"
+    },
+    {
+     "insert": "Cursiva",
+     "attributes": {
+      "italic": true
+     }
+    },
+    {
+     "insert": "\n"
+    },
+    {
+     "insert": "Subrayado",
+     "attributes": {
+      "underline": true
+     }
+    },
+    {
+     "insert": "\n"
+    },
+    {
+     "insert": "Tachado",
+     "attributes": {
+      "strike": true
+     }
+    },
+    {
+     "insert": "\n"
+    },
+    {
+     "insert": "Todo junto",
+     "attributes": {
+      "bold": true,
+      "italic": true,
+      "underline": true,
+      "strike": true
+     }
+    },
+    {
+     "insert": "\n"
+    },
+    {
+     "insert": "Redondeada",
+     "attributes": {
+      "font": "Nunito"
+     }
+    },
+    {
+     "insert": "\n"
+    },
+    {
+     "insert": "Serif",
+     "attributes": {
+      "font": "Lora"
+     }
+    },
+    {
+     "insert": "\n"
+    },
+    {
+     "insert": "Monoespaciada",
+     "attributes": {
+      "font": "JetBrains Mono"
+     }
+    },
+    {
+     "insert": "\n"
+    },
+    {
+     "insert": "Manuscrita",
+     "attributes": {
+      "font": "Caveat"
+     }
+    },
+    {
+     "insert": "\n"
+    }
+   ],
+   "preview": "Negrita\nCursiva\nSubrayado\nTachado\nTodo junto\nRedondeada\nSerif\nMonoespaciada\nManuscrita",
+   "serialized": {
+    "content": "Negrita\nCursiva\nSubrayado\nTachado\nTodo junto\nRedondeada\nSerif\nMonoespaciada\nManuscrita",
+    "format": "{\"v\":2,\"delta\":[{\"insert\":\"Negrita\",\"attributes\":{\"bold\":true}},{\"insert\":\"\\n\"},{\"insert\":\"Cursiva\",\"attributes\":{\"italic\":true}},{\"insert\":\"\\n\"},{\"insert\":\"Subrayado\",\"attributes\":{\"underline\":true}},{\"insert\":\"\\n\"},{\"insert\":\"Tachado\",\"attributes\":{\"strike\":true}},{\"insert\":\"\\n\"},{\"insert\":\"Todo junto\",\"attributes\":{\"bold\":true,\"italic\":true,\"underline\":true,\"strike\":true}},{\"insert\":\"\\n\"},{\"insert\":\"Redondeada\",\"attributes\":{\"font\":\"Nunito\"}},{\"insert\":\"\\n\"},{\"insert\":\"Serif\",\"attributes\":{\"font\":\"Lora\"}},{\"insert\":\"\\n\"},{\"insert\":\"Monoespaciada\",\"attributes\":{\"font\":\"JetBrains Mono\"}},{\"insert\":\"\\n\"},{\"insert\":\"Manuscrita\",\"attributes\":{\"font\":\"Caveat\"}},{\"insert\":\"\\n\"}]}"
+   }
+  },
+  {
+   "content": "Encabezado uno\nEncabezado dos\nTexto normal con tildes: ñandú, camión, ¿qué? 🙏\nViñeta\nViñeta con sangría\nPrimero\nSegundo\nCasilla marcada\nCasilla sin marcar\nCita\ncódigo = 1",
+   "format": "{\"v\":2,\"delta\":[{\"insert\":\"Encabezado uno\"},{\"insert\":\"\\n\",\"attributes\":{\"header\":1}},{\"insert\":\"Encabezado dos\"},{\"insert\":\"\\n\",\"attributes\":{\"header\":2}},{\"insert\":\"Texto normal con tildes: \\u00f1and\\u00fa, cami\\u00f3n, \\u00bfqu\\u00e9? \\ud83d\\ude4f\"},{\"insert\":\"\\n\"},{\"insert\":\"Vi\\u00f1eta\"},{\"insert\":\"\\n\",\"attributes\":{\"list\":\"bullet\"}},{\"insert\":\"Vi\\u00f1eta con sangr\\u00eda\"},{\"insert\":\"\\n\",\"attributes\":{\"list\":\"bullet\",\"indent\":1}},{\"insert\":\"Primero\"},{\"insert\":\"\\n\",\"attributes\":{\"list\":\"ordered\"}},{\"insert\":\"Segundo\"},{\"insert\":\"\\n\",\"attributes\":{\"list\":\"ordered\"}},{\"insert\":\"Casilla marcada\"},{\"insert\":\"\\n\",\"attributes\":{\"list\":\"checked\"}},{\"insert\":\"Casilla sin marcar\"},{\"insert\":\"\\n\",\"attributes\":{\"list\":\"unchecked\"}},{\"insert\":\"Cita\"},{\"insert\":\"\\n\",\"attributes\":{\"blockquote\":true}},{\"insert\":\"c\\u00f3digo = 1\"},{\"insert\":\"\\n\",\"attributes\":{\"code-block\":true}}]}",
+   "delta": [
+    {
+     "insert": "Encabezado uno"
+    },
+    {
+     "insert": "\n",
+     "attributes": {
+      "header": 1
+     }
+    },
+    {
+     "insert": "Encabezado dos"
+    },
+    {
+     "insert": "\n",
+     "attributes": {
+      "header": 2
+     }
+    },
+    {
+     "insert": "Texto normal con tildes: ñandú, camión, ¿qué? 🙏"
+    },
+    {
+     "insert": "\n"
+    },
+    {
+     "insert": "Viñeta"
+    },
+    {
+     "insert": "\n",
+     "attributes": {
+      "list": "bullet"
+     }
+    },
+    {
+     "insert": "Viñeta con sangría"
+    },
+    {
+     "insert": "\n",
+     "attributes": {
+      "list": "bullet",
+      "indent": 1
+     }
+    },
+    {
+     "insert": "Primero"
+    },
+    {
+     "insert": "\n",
+     "attributes": {
+      "list": "ordered"
+     }
+    },
+    {
+     "insert": "Segundo"
+    },
+    {
+     "insert": "\n",
+     "attributes": {
+      "list": "ordered"
+     }
+    },
+    {
+     "insert": "Casilla marcada"
+    },
+    {
+     "insert": "\n",
+     "attributes": {
+      "list": "checked"
+     }
+    },
+    {
+     "insert": "Casilla sin marcar"
+    },
+    {
+     "insert": "\n",
+     "attributes": {
+      "list": "unchecked"
+     }
+    },
+    {
+     "insert": "Cita"
+    },
+    {
+     "insert": "\n",
+     "attributes": {
+      "blockquote": true
+     }
+    },
+    {
+     "insert": "código = 1"
+    },
+    {
+     "insert": "\n",
+     "attributes": {
+      "code-block": true
+     }
+    }
+   ],
+   "preview": "Encabezado uno\nEncabezado dos\nTexto normal con tildes: ñandú, camión, ¿qué? 🙏\n• Viñeta\n• Viñeta con sangría\n1. Primero\n2. Segundo\n☑ Casilla marcada\n☐ Casilla sin marcar\nCita\ncódigo = 1",
+   "serialized": {
+    "content": "Encabezado uno\nEncabezado dos\nTexto normal con tildes: ñandú, camión, ¿qué? 🙏\nViñeta\nViñeta con sangría\nPrimero\nSegundo\nCasilla marcada\nCasilla sin marcar\nCita\ncódigo = 1",
+    "format": "{\"v\":2,\"delta\":[{\"insert\":\"Encabezado uno\"},{\"insert\":\"\\n\",\"attributes\":{\"header\":1}},{\"insert\":\"Encabezado dos\"},{\"insert\":\"\\n\",\"attributes\":{\"header\":2}},{\"insert\":\"Texto normal con tildes: \\u00f1and\\u00fa, cami\\u00f3n, \\u00bfqu\\u00e9? \\ud83d\\ude4f\"},{\"insert\":\"\\n\"},{\"insert\":\"Vi\\u00f1eta\"},{\"insert\":\"\\n\",\"attributes\":{\"list\":\"bullet\"}},{\"insert\":\"Vi\\u00f1eta con sangr\\u00eda\"},{\"insert\":\"\\n\",\"attributes\":{\"list\":\"bullet\",\"indent\":1}},{\"insert\":\"Primero\"},{\"insert\":\"\\n\",\"attributes\":{\"list\":\"ordered\"}},{\"insert\":\"Segundo\"},{\"insert\":\"\\n\",\"attributes\":{\"list\":\"ordered\"}},{\"insert\":\"Casilla marcada\"},{\"insert\":\"\\n\",\"attributes\":{\"list\":\"checked\"}},{\"insert\":\"Casilla sin marcar\"},{\"insert\":\"\\n\",\"attributes\":{\"list\":\"unchecked\"}},{\"insert\":\"Cita\"},{\"insert\":\"\\n\",\"attributes\":{\"blockquote\":true}},{\"insert\":\"c\\u00f3digo = 1\"},{\"insert\":\"\\n\",\"attributes\":{\"code-block\":true}}]}"
+   }
+  },
+  {
+   "content": "Ofrendas de la semana\nTabla · 15/11/2026\nCulto de domingo — 1.200.000\nGastos — -50.000\n18/11/2026\nCulto de jóvenes — 12,5\nSin valor\n300.000\nTotal: $1.450.012,50\nTexto después de la tabla",
+   "format": "{\"v\":2,\"delta\":[{\"insert\":\"Ofrendas de la semana\"},{\"insert\":\"\\n\"},{\"insert\":{\"ledger\":\"{\\\"date\\\":\\\"15/11/2026\\\",\\\"rows\\\":[{\\\"description\\\":\\\"Culto de domingo\\\",\\\"value\\\":\\\"1.200.000\\\"},{\\\"description\\\":\\\"Gastos\\\",\\\"value\\\":\\\"-50.000\\\"},{\\\"date\\\":\\\"18/11/2026\\\"},{\\\"description\\\":\\\"Culto de j\\u00f3venes\\\",\\\"value\\\":\\\"12,5\\\"},{\\\"description\\\":\\\"Sin valor\\\",\\\"value\\\":\\\"\\\"},{\\\"description\\\":\\\"\\\",\\\"value\\\":\\\"300.000\\\"}]}\"}},{\"insert\":\"\\n\"},{\"insert\":\"Texto despu\\u00e9s de la tabla\"},{\"insert\":\"\\n\"}]}",
+   "delta": [
+    {
+     "insert": "Ofrendas de la semana"
+    },
+    {
+     "insert": "\n"
+    },
+    {
+     "insert": {
+      "ledger": "{\"date\":\"15/11/2026\",\"rows\":[{\"description\":\"Culto de domingo\",\"value\":\"1.200.000\"},{\"description\":\"Gastos\",\"value\":\"-50.000\"},{\"date\":\"18/11/2026\"},{\"description\":\"Culto de jóvenes\",\"value\":\"12,5\"},{\"description\":\"Sin valor\",\"value\":\"\"},{\"description\":\"\",\"value\":\"300.000\"}]}"
+     }
+    },
+    {
+     "insert": "\n"
+    },
+    {
+     "insert": "Texto después de la tabla"
+    },
+    {
+     "insert": "\n"
+    }
+   ],
+   "preview": "Ofrendas de la semana\nTabla · 15/11/2026\nCulto de domingo — 1.200.000\nGastos — -50.000\n18/11/2026\nCulto de jóvenes — 12,5\nSin valor\n300.000\nTotal: $1.450.012,50\nTexto después de la tabla",
+   "serialized": {
+    "content": "Ofrendas de la semana\nTabla · 15/11/2026\nCulto de domingo — 1.200.000\nGastos — -50.000\n18/11/2026\nCulto de jóvenes — 12,5\nSin valor\n300.000\nTotal: $1.450.012,50\nTexto después de la tabla",
+    "format": "{\"v\":2,\"delta\":[{\"insert\":\"Ofrendas de la semana\"},{\"insert\":\"\\n\"},{\"insert\":{\"ledger\":\"{\\\"date\\\":\\\"15/11/2026\\\",\\\"rows\\\":[{\\\"description\\\":\\\"Culto de domingo\\\",\\\"value\\\":\\\"1.200.000\\\"},{\\\"description\\\":\\\"Gastos\\\",\\\"value\\\":\\\"-50.000\\\"},{\\\"date\\\":\\\"18/11/2026\\\"},{\\\"description\\\":\\\"Culto de j\\u00f3venes\\\",\\\"value\\\":\\\"12,5\\\"},{\\\"description\\\":\\\"Sin valor\\\",\\\"value\\\":\\\"\\\"},{\\\"description\\\":\\\"\\\",\\\"value\\\":\\\"300.000\\\"}]}\"}},{\"insert\":\"\\n\"},{\"insert\":\"Texto despu\\u00e9s de la tabla\"},{\"insert\":\"\\n\"}]}"
+   }
+  },
+  {
+   "content": "Tabla\nUno — 1.000\nTotal: $1.000",
+   "format": "{\"v\":2,\"delta\":[{\"insert\":{\"ledger\":\"{\\\"date\\\":\\\"\\\",\\\"rows\\\":[{\\\"description\\\":\\\"Uno\\\",\\\"value\\\":\\\"1.000\\\"}]}\"}},{\"insert\":\"\\n\"}]}",
+   "delta": [
+    {
+     "insert": {
+      "ledger": "{\"date\":\"\",\"rows\":[{\"description\":\"Uno\",\"value\":\"1.000\"}]}"
+     }
+    },
+    {
+     "insert": "\n"
+    }
+   ],
+   "preview": "Tabla\nUno — 1.000\nTotal: $1.000",
+   "serialized": {
+    "content": "Tabla\nUno — 1.000\nTotal: $1.000",
+    "format": "{\"v\":2,\"delta\":[{\"insert\":{\"ledger\":\"{\\\"date\\\":\\\"\\\",\\\"rows\\\":[{\\\"description\\\":\\\"Uno\\\",\\\"value\\\":\\\"1.000\\\"}]}\"}},{\"insert\":\"\\n\"}]}"
+   }
+  },
+  {
+   "content": "Título viejo\nnegrita y cursiva\nviñeta\nnúmero\nhecho\npendiente\nletra manuscrita",
+   "format": "[{\"k\":\"h1\"},{\"b\":true,\"i\":true},{\"k\":\"bullet\"},{\"k\":\"number\"},{\"k\":\"check\",\"c\":true},{\"k\":\"check\"},{\"f\":\"hand\",\"u\":true}]",
+   "delta": [
+    {
+     "insert": "Título viejo"
+    },
+    {
+     "insert": "\n",
+     "attributes": {
+      "header": 1
+     }
+    },
+    {
+     "insert": "negrita y cursiva",
+     "attributes": {
+      "bold": true,
+      "italic": true
+     }
+    },
+    {
+     "insert": "\n"
+    },
+    {
+     "insert": "viñeta"
+    },
+    {
+     "insert": "\n",
+     "attributes": {
+      "list": "bullet"
+     }
+    },
+    {
+     "insert": "número"
+    },
+    {
+     "insert": "\n",
+     "attributes": {
+      "list": "ordered"
+     }
+    },
+    {
+     "insert": "hecho"
+    },
+    {
+     "insert": "\n",
+     "attributes": {
+      "list": "checked"
+     }
+    },
+    {
+     "insert": "pendiente"
+    },
+    {
+     "insert": "\n",
+     "attributes": {
+      "list": "unchecked"
+     }
+    },
+    {
+     "insert": "letra manuscrita",
+     "attributes": {
+      "underline": true,
+      "font": "Caveat"
+     }
+    },
+    {
+     "insert": "\n"
+    }
+   ],
+   "preview": "Título viejo\nnegrita y cursiva\n• viñeta\n1. número\n☑ hecho\n☐ pendiente\nletra manuscrita",
+   "serialized": {
+    "content": "Título viejo\nnegrita y cursiva\nviñeta\nnúmero\nhecho\npendiente\nletra manuscrita",
+    "format": "{\"v\":2,\"delta\":[{\"insert\":\"T\\u00edtulo viejo\"},{\"insert\":\"\\n\",\"attributes\":{\"header\":1}},{\"insert\":\"negrita y cursiva\",\"attributes\":{\"bold\":true,\"italic\":true}},{\"insert\":\"\\n\"},{\"insert\":\"vi\\u00f1eta\"},{\"insert\":\"\\n\",\"attributes\":{\"list\":\"bullet\"}},{\"insert\":\"n\\u00famero\"},{\"insert\":\"\\n\",\"attributes\":{\"list\":\"ordered\"}},{\"insert\":\"hecho\"},{\"insert\":\"\\n\",\"attributes\":{\"list\":\"checked\"}},{\"insert\":\"pendiente\"},{\"insert\":\"\\n\",\"attributes\":{\"list\":\"unchecked\"}},{\"insert\":\"letra manuscrita\",\"attributes\":{\"underline\":true,\"font\":\"Caveat\"}},{\"insert\":\"\\n\"}]}"
+   }
+  },
+  {
+   "content": "Línea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.",
+   "format": null,
+   "delta": [
+    {
+     "insert": "Línea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\n"
+    }
+   ],
+   "preview": "Línea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.",
+   "serialized": {
+    "content": "Línea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.\nLínea de relleno para probar el scroll.",
+    "format": null
+   }
+  },
+  {
+   "content": "Solo texto,\nsin formato.",
+   "format": null,
+   "delta": [
+    {
+     "insert": "Solo texto,\nsin formato.\n"
+    }
+   ],
+   "preview": "Solo texto,\nsin formato.",
+   "serialized": {
+    "content": "Solo texto,\nsin formato.",
+    "format": null
+   }
+  },
+  {
+   "content": "Cuerpo.",
+   "format": null,
+   "delta": [
+    {
+     "insert": "Cuerpo.\n"
+    }
+   ],
+   "preview": "Cuerpo.",
+   "serialized": {
+    "content": "Cuerpo.",
+    "format": null
+   }
+  },
+  {
+   "content": "Color rosa.",
+   "format": null,
+   "delta": [
+    {
+     "insert": "Color rosa.\n"
+    }
+   ],
+   "preview": "Color rosa.",
+   "serialized": {
+    "content": "Color rosa.",
+    "format": null
+   }
+  },
+  {
+   "content": "Nota sin título y sin color.",
+   "format": null,
+   "delta": [
+    {
+     "insert": "Nota sin título y sin color.\n"
+    }
+   ],
+   "preview": "Nota sin título y sin color.",
+   "serialized": {
+    "content": "Nota sin título y sin color.",
+    "format": null
+   }
+  },
+  {
+   "content": "",
+   "format": null,
+   "delta": [
+    {
+     "insert": "\n"
+    }
+   ],
+   "preview": "",
+   "serialized": {
+    "content": "",
+    "format": null
+   }
+  },
+  {
+   "content": null,
+   "format": null,
+   "delta": [
+    {
+     "insert": "\n"
+    }
+   ],
+   "preview": "",
+   "serialized": {
+    "content": "",
+    "format": null
+   }
+  },
+  {
+   "content": "a\nb\n",
+   "format": null,
+   "delta": [
+    {
+     "insert": "a\nb\n\n"
+    }
+   ],
+   "preview": "a\nb\n",
+   "serialized": {
+    "content": "a\nb\n",
+    "format": null
+   }
+  },
+  {
+   "content": "roto",
+   "format": "{no json",
+   "delta": [
+    {
+     "insert": "roto\n"
+    }
+   ],
+   "preview": "roto",
+   "serialized": {
+    "content": "roto",
+    "format": null
+   }
+  },
+  {
+   "content": "otro",
+   "format": "{\"v\":2}",
+   "delta": [
+    {
+     "insert": "otro\n"
+    }
+   ],
+   "preview": "otro",
+   "serialized": {
+    "content": "otro",
+    "format": null
+   }
+  },
+  {
+   "content": "otro",
+   "format": "3",
+   "delta": [
+    {
+     "insert": "otro\n"
+    }
+   ],
+   "preview": "otro",
+   "serialized": {
+    "content": "otro",
+    "format": null
+   }
+  },
+  {
+   "content": "uno\ndos\ntres",
+   "format": "[{\"k\":\"h1\",\"b\":true},\"x\",{\"f\":\"nope\",\"k\":\"??\"}]",
+   "delta": [
+    {
+     "insert": "uno",
+     "attributes": {
+      "bold": true
+     }
+    },
+    {
+     "insert": "\n",
+     "attributes": {
+      "header": 1
+     }
+    },
+    {
+     "insert": "dos"
+    },
+    {
+     "insert": "\n"
+    },
+    {
+     "insert": "tres"
+    },
+    {
+     "insert": "\n"
+    }
+   ],
+   "preview": "uno\ndos\ntres",
+   "serialized": {
+    "content": "uno\ndos\ntres",
+    "format": "{\"v\":2,\"delta\":[{\"insert\":\"uno\",\"attributes\":{\"bold\":true}},{\"insert\":\"\\n\",\"attributes\":{\"header\":1}},{\"insert\":\"dos\"},{\"insert\":\"\\n\"},{\"insert\":\"tres\"},{\"insert\":\"\\n\"}]}"
+   }
+  },
+  {
+   "content": "x",
+   "format": "{\"v\":2,\"delta\":[{\"insert\":{\"image\":\"a\"}},{\"insert\":\"x\\n\"}]}",
+   "delta": [
+    {
+     "insert": {
+      "image": "a"
+     }
+    },
+    {
+     "insert": "x\n"
+    }
+   ],
+   "preview": "x",
+   "serialized": {
+    "content": "x",
+    "format": "{\"v\":2,\"delta\":[{\"insert\":{\"image\":\"a\"}},{\"insert\":\"x\\n\"}]}"
+   }
+  }
+ ]
+}

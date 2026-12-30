@@ -1,0 +1,6757 @@
+{
+ "zone": "-05:00",
+ "cases": [
+  {
+   "amount": 0.0,
+   "percentage": 1,
+   "envio_21": 0.0,
+   "restante": 0.0,
+   "fondo_local": 0.0,
+   "sostenimiento": 0.0
+  },
+  {
+   "amount": 0.0,
+   "percentage": 7,
+   "envio_21": 0.0,
+   "restante": 0.0,
+   "fondo_local": 0.0,
+   "sostenimiento": 0.0
+  },
+  {
+   "amount": 0.0,
+   "percentage": 10,
+   "envio_21": 0.0,
+   "restante": 0.0,
+   "fondo_local": 0.0,
+   "sostenimiento": 0.0
+  },
+  {
+   "amount": 0.0,
+   "percentage": 15,
+   "envio_21": 0.0,
+   "restante": 0.0,
+   "fondo_local": 0.0,
+   "sostenimiento": 0.0
+  },
+  {
+   "amount": 0.0,
+   "percentage": 30,
+   "envio_21": 0.0,
+   "restante": 0.0,
+   "fondo_local": 0.0,
+   "sostenimiento": 0.0
+  },
+  {
+   "amount": 1.0,
+   "percentage": 1,
+   "envio_21": 0.0,
+   "restante": 1.0,
+   "fondo_local": 0.0,
+   "sostenimiento": 1.0
+  },
+  {
+   "amount": 1.0,
+   "percentage": 10,
+   "envio_21": 0.0,
+   "restante": 1.0,
+   "fondo_local": 0.0,
+   "sostenimiento": 1.0
+  },
+  {
+   "amount": 1.0,
+   "percentage": 15,
+   "envio_21": 0.0,
+   "restante": 1.0,
+   "fondo_local": 0.0,
+   "sostenimiento": 1.0
+  },
+  {
+   "amount": 1.0,
+   "percentage": 19,
+   "envio_21": 0.0,
+   "restante": 1.0,
+   "fondo_local": 0.0,
+   "sostenimiento": 1.0
+  },
+  {
+   "amount": 1.0,
+   "percentage": 30,
+   "envio_21": 0.0,
+   "restante": 1.0,
+   "fondo_local": 0.0,
+   "sostenimiento": 1.0
+  },
+  {
+   "amount": 2.0,
+   "percentage": 1,
+   "envio_21": 0.0,
+   "restante": 2.0,
+   "fondo_local": 0.0,
+   "sostenimiento": 2.0
+  },
+  {
+   "amount": 2.0,
+   "percentage": 10,
+   "envio_21": 0.0,
+   "restante": 2.0,
+   "fondo_local": 0.0,
+   "sostenimiento": 2.0
+  },
+  {
+   "amount": 2.0,
+   "percentage": 15,
+   "envio_21": 0.0,
+   "restante": 2.0,
+   "fondo_local": 0.0,
+   "sostenimiento": 2.0
+  },
+  {
+   "amount": 2.0,
+   "percentage": 16,
+   "envio_21": 0.0,
+   "restante": 2.0,
+   "fondo_local": 0.0,
+   "sostenimiento": 2.0
+  },
+  {
+   "amount": 2.0,
+   "percentage": 30,
+   "envio_21": 0.0,
+   "restante": 2.0,
+   "fondo_local": 1.0,
+   "sostenimiento": 1.0
+  },
+  {
+   "amount": 3.0,
+   "percentage": 1,
+   "envio_21": 1.0,
+   "restante": 2.0,
+   "fondo_local": 0.0,
+   "sostenimiento": 2.0
+  },
+  {
+   "amount": 3.0,
+   "percentage": 5,
+   "envio_21": 1.0,
+   "restante": 2.0,
+   "fondo_local": 0.0,
+   "sostenimiento": 2.0
+  },
+  {
+   "amount": 3.0,
+   "percentage": 10,
+   "envio_21": 1.0,
+   "restante": 2.0,
+   "fondo_local": 0.0,
+   "sostenimiento": 2.0
+  },
+  {
+   "amount": 3.0,
+   "percentage": 15,
+   "envio_21": 1.0,
+   "restante": 2.0,
+   "fondo_local": 0.0,
+   "sostenimiento": 2.0
+  },
+  {
+   "amount": 3.0,
+   "percentage": 30,
+   "envio_21": 1.0,
+   "restante": 2.0,
+   "fondo_local": 1.0,
+   "sostenimiento": 1.0
+  },
+  {
+   "amount": 49.0,
+   "percentage": 1,
+   "envio_21": 10.0,
+   "restante": 39.0,
+   "fondo_local": 0.0,
+   "sostenimiento": 39.0
+  },
+  {
+   "amount": 49.0,
+   "percentage": 10,
+   "envio_21": 10.0,
+   "restante": 39.0,
+   "fondo_local": 4.0,
+   "sostenimiento": 35.0
+  },
+  {
+   "amount": 49.0,
+   "percentage": 15,
+   "envio_21": 10.0,
+   "restante": 39.0,
+   "fondo_local": 6.0,
+   "sostenimiento": 33.0
+  },
+  {
+   "amount": 49.0,
+   "percentage": 30,
+   "envio_21": 10.0,
+   "restante": 39.0,
+   "fondo_local": 12.0,
+   "sostenimiento": 27.0
+  },
+  {
+   "amount": 50.0,
+   "percentage": 1,
+   "envio_21": 11.0,
+   "restante": 39.0,
+   "fondo_local": 0.0,
+   "sostenimiento": 39.0
+  },
+  {
+   "amount": 50.0,
+   "percentage": 10,
+   "envio_21": 11.0,
+   "restante": 39.0,
+   "fondo_local": 4.0,
+   "sostenimiento": 35.0
+  },
+  {
+   "amount": 50.0,
+   "percentage": 15,
+   "envio_21": 11.0,
+   "restante": 39.0,
+   "fondo_local": 6.0,
+   "sostenimiento": 33.0
+  },
+  {
+   "amount": 50.0,
+   "percentage": 28,
+   "envio_21": 11.0,
+   "restante": 39.0,
+   "fondo_local": 11.0,
+   "sostenimiento": 28.0
+  },
+  {
+   "amount": 50.0,
+   "percentage": 30,
+   "envio_21": 11.0,
+   "restante": 39.0,
+   "fondo_local": 12.0,
+   "sostenimiento": 27.0
+  },
+  {
+   "amount": 99.0,
+   "percentage": 1,
+   "envio_21": 21.0,
+   "restante": 78.0,
+   "fondo_local": 1.0,
+   "sostenimiento": 77.0
+  },
+  {
+   "amount": 99.0,
+   "percentage": 3,
+   "envio_21": 21.0,
+   "restante": 78.0,
+   "fondo_local": 2.0,
+   "sostenimiento": 76.0
+  },
+  {
+   "amount": 99.0,
+   "percentage": 10,
+   "envio_21": 21.0,
+   "restante": 78.0,
+   "fondo_local": 8.0,
+   "sostenimiento": 70.0
+  },
+  {
+   "amount": 99.0,
+   "percentage": 15,
+   "envio_21": 21.0,
+   "restante": 78.0,
+   "fondo_local": 12.0,
+   "sostenimiento": 66.0
+  },
+  {
+   "amount": 99.0,
+   "percentage": 30,
+   "envio_21": 21.0,
+   "restante": 78.0,
+   "fondo_local": 23.0,
+   "sostenimiento": 55.0
+  },
+  {
+   "amount": 100.0,
+   "percentage": 1,
+   "envio_21": 21.0,
+   "restante": 79.0,
+   "fondo_local": 1.0,
+   "sostenimiento": 78.0
+  },
+  {
+   "amount": 100.0,
+   "percentage": 10,
+   "envio_21": 21.0,
+   "restante": 79.0,
+   "fondo_local": 8.0,
+   "sostenimiento": 71.0
+  },
+  {
+   "amount": 100.0,
+   "percentage": 15,
+   "envio_21": 21.0,
+   "restante": 79.0,
+   "fondo_local": 12.0,
+   "sostenimiento": 67.0
+  },
+  {
+   "amount": 100.0,
+   "percentage": 29,
+   "envio_21": 21.0,
+   "restante": 79.0,
+   "fondo_local": 23.0,
+   "sostenimiento": 56.0
+  },
+  {
+   "amount": 100.0,
+   "percentage": 30,
+   "envio_21": 21.0,
+   "restante": 79.0,
+   "fondo_local": 24.0,
+   "sostenimiento": 55.0
+  },
+  {
+   "amount": 150.0,
+   "percentage": 1,
+   "envio_21": 32.0,
+   "restante": 118.0,
+   "fondo_local": 1.0,
+   "sostenimiento": 117.0
+  },
+  {
+   "amount": 150.0,
+   "percentage": 2,
+   "envio_21": 32.0,
+   "restante": 118.0,
+   "fondo_local": 2.0,
+   "sostenimiento": 116.0
+  },
+  {
+   "amount": 150.0,
+   "percentage": 10,
+   "envio_21": 32.0,
+   "restante": 118.0,
+   "fondo_local": 12.0,
+   "sostenimiento": 106.0
+  },
+  {
+   "amount": 150.0,
+   "percentage": 15,
+   "envio_21": 32.0,
+   "restante": 118.0,
+   "fondo_local": 18.0,
+   "sostenimiento": 100.0
+  },
+  {
+   "amount": 150.0,
+   "percentage": 30,
+   "envio_21": 32.0,
+   "restante": 118.0,
+   "fondo_local": 35.0,
+   "sostenimiento": 83.0
+  },
+  {
+   "amount": 250.0,
+   "percentage": 1,
+   "envio_21": 53.0,
+   "restante": 197.0,
+   "fondo_local": 2.0,
+   "sostenimiento": 195.0
+  },
+  {
+   "amount": 250.0,
+   "percentage": 10,
+   "envio_21": 53.0,
+   "restante": 197.0,
+   "fondo_local": 20.0,
+   "sostenimiento": 177.0
+  },
+  {
+   "amount": 250.0,
+   "percentage": 15,
+   "envio_21": 53.0,
+   "restante": 197.0,
+   "fondo_local": 30.0,
+   "sostenimiento": 167.0
+  },
+  {
+   "amount": 250.0,
+   "percentage": 16,
+   "envio_21": 53.0,
+   "restante": 197.0,
+   "fondo_local": 32.0,
+   "sostenimiento": 165.0
+  },
+  {
+   "amount": 250.0,
+   "percentage": 30,
+   "envio_21": 53.0,
+   "restante": 197.0,
+   "fondo_local": 59.0,
+   "sostenimiento": 138.0
+  },
+  {
+   "amount": 999.0,
+   "percentage": 1,
+   "envio_21": 210.0,
+   "restante": 789.0,
+   "fondo_local": 8.0,
+   "sostenimiento": 781.0
+  },
+  {
+   "amount": 999.0,
+   "percentage": 10,
+   "envio_21": 210.0,
+   "restante": 789.0,
+   "fondo_local": 79.0,
+   "sostenimiento": 710.0
+  },
+  {
+   "amount": 999.0,
+   "percentage": 15,
+   "envio_21": 210.0,
+   "restante": 789.0,
+   "fondo_local": 118.0,
+   "sostenimiento": 671.0
+  },
+  {
+   "amount": 999.0,
+   "percentage": 19,
+   "envio_21": 210.0,
+   "restante": 789.0,
+   "fondo_local": 150.0,
+   "sostenimiento": 639.0
+  },
+  {
+   "amount": 999.0,
+   "percentage": 30,
+   "envio_21": 210.0,
+   "restante": 789.0,
+   "fondo_local": 237.0,
+   "sostenimiento": 552.0
+  },
+  {
+   "amount": 1000.0,
+   "percentage": 1,
+   "envio_21": 210.0,
+   "restante": 790.0,
+   "fondo_local": 8.0,
+   "sostenimiento": 782.0
+  },
+  {
+   "amount": 1000.0,
+   "percentage": 4,
+   "envio_21": 210.0,
+   "restante": 790.0,
+   "fondo_local": 32.0,
+   "sostenimiento": 758.0
+  },
+  {
+   "amount": 1000.0,
+   "percentage": 10,
+   "envio_21": 210.0,
+   "restante": 790.0,
+   "fondo_local": 79.0,
+   "sostenimiento": 711.0
+  },
+  {
+   "amount": 1000.0,
+   "percentage": 15,
+   "envio_21": 210.0,
+   "restante": 790.0,
+   "fondo_local": 119.0,
+   "sostenimiento": 671.0
+  },
+  {
+   "amount": 1000.0,
+   "percentage": 30,
+   "envio_21": 210.0,
+   "restante": 790.0,
+   "fondo_local": 237.0,
+   "sostenimiento": 553.0
+  },
+  {
+   "amount": 100000.0,
+   "percentage": 1,
+   "envio_21": 21000.0,
+   "restante": 79000.0,
+   "fondo_local": 790.0,
+   "sostenimiento": 78210.0
+  },
+  {
+   "amount": 100000.0,
+   "percentage": 3,
+   "envio_21": 21000.0,
+   "restante": 79000.0,
+   "fondo_local": 2370.0,
+   "sostenimiento": 76630.0
+  },
+  {
+   "amount": 100000.0,
+   "percentage": 10,
+   "envio_21": 21000.0,
+   "restante": 79000.0,
+   "fondo_local": 7900.0,
+   "sostenimiento": 71100.0
+  },
+  {
+   "amount": 100000.0,
+   "percentage": 15,
+   "envio_21": 21000.0,
+   "restante": 79000.0,
+   "fondo_local": 11850.0,
+   "sostenimiento": 67150.0
+  },
+  {
+   "amount": 100000.0,
+   "percentage": 30,
+   "envio_21": 21000.0,
+   "restante": 79000.0,
+   "fondo_local": 23700.0,
+   "sostenimiento": 55300.0
+  },
+  {
+   "amount": 200000.0,
+   "percentage": 1,
+   "envio_21": 42000.0,
+   "restante": 158000.0,
+   "fondo_local": 1580.0,
+   "sostenimiento": 156420.0
+  },
+  {
+   "amount": 200000.0,
+   "percentage": 10,
+   "envio_21": 42000.0,
+   "restante": 158000.0,
+   "fondo_local": 15800.0,
+   "sostenimiento": 142200.0
+  },
+  {
+   "amount": 200000.0,
+   "percentage": 13,
+   "envio_21": 42000.0,
+   "restante": 158000.0,
+   "fondo_local": 20540.0,
+   "sostenimiento": 137460.0
+  },
+  {
+   "amount": 200000.0,
+   "percentage": 15,
+   "envio_21": 42000.0,
+   "restante": 158000.0,
+   "fondo_local": 23700.0,
+   "sostenimiento": 134300.0
+  },
+  {
+   "amount": 200000.0,
+   "percentage": 30,
+   "envio_21": 42000.0,
+   "restante": 158000.0,
+   "fondo_local": 47400.0,
+   "sostenimiento": 110600.0
+  },
+  {
+   "amount": 1234567.0,
+   "percentage": 1,
+   "envio_21": 259259.0,
+   "restante": 975308.0,
+   "fondo_local": 9753.0,
+   "sostenimiento": 965555.0
+  },
+  {
+   "amount": 1234567.0,
+   "percentage": 4,
+   "envio_21": 259259.0,
+   "restante": 975308.0,
+   "fondo_local": 39012.0,
+   "sostenimiento": 936296.0
+  },
+  {
+   "amount": 1234567.0,
+   "percentage": 10,
+   "envio_21": 259259.0,
+   "restante": 975308.0,
+   "fondo_local": 97531.0,
+   "sostenimiento": 877777.0
+  },
+  {
+   "amount": 1234567.0,
+   "percentage": 15,
+   "envio_21": 259259.0,
+   "restante": 975308.0,
+   "fondo_local": 146296.0,
+   "sostenimiento": 829012.0
+  },
+  {
+   "amount": 1234567.0,
+   "percentage": 30,
+   "envio_21": 259259.0,
+   "restante": 975308.0,
+   "fondo_local": 292592.0,
+   "sostenimiento": 682716.0
+  },
+  {
+   "amount": 999999999.0,
+   "percentage": 1,
+   "envio_21": 210000000.0,
+   "restante": 789999999.0,
+   "fondo_local": 7900000.0,
+   "sostenimiento": 782099999.0
+  },
+  {
+   "amount": 999999999.0,
+   "percentage": 6,
+   "envio_21": 210000000.0,
+   "restante": 789999999.0,
+   "fondo_local": 47400000.0,
+   "sostenimiento": 742599999.0
+  },
+  {
+   "amount": 999999999.0,
+   "percentage": 10,
+   "envio_21": 210000000.0,
+   "restante": 789999999.0,
+   "fondo_local": 79000000.0,
+   "sostenimiento": 710999999.0
+  },
+  {
+   "amount": 999999999.0,
+   "percentage": 15,
+   "envio_21": 210000000.0,
+   "restante": 789999999.0,
+   "fondo_local": 118500000.0,
+   "sostenimiento": 671499999.0
+  },
+  {
+   "amount": 999999999.0,
+   "percentage": 30,
+   "envio_21": 210000000.0,
+   "restante": 789999999.0,
+   "fondo_local": 237000000.0,
+   "sostenimiento": 552999999.0
+  },
+  {
+   "amount": 12345678901.0,
+   "percentage": 1,
+   "envio_21": 2592592569.0,
+   "restante": 9753086332.0,
+   "fondo_local": 97530863.0,
+   "sostenimiento": 9655555469.0
+  },
+  {
+   "amount": 12345678901.0,
+   "percentage": 5,
+   "envio_21": 2592592569.0,
+   "restante": 9753086332.0,
+   "fondo_local": 487654317.0,
+   "sostenimiento": 9265432015.0
+  },
+  {
+   "amount": 12345678901.0,
+   "percentage": 10,
+   "envio_21": 2592592569.0,
+   "restante": 9753086332.0,
+   "fondo_local": 975308633.0,
+   "sostenimiento": 8777777699.0
+  },
+  {
+   "amount": 12345678901.0,
+   "percentage": 15,
+   "envio_21": 2592592569.0,
+   "restante": 9753086332.0,
+   "fondo_local": 1462962950.0,
+   "sostenimiento": 8290123382.0
+  },
+  {
+   "amount": 12345678901.0,
+   "percentage": 30,
+   "envio_21": 2592592569.0,
+   "restante": 9753086332.0,
+   "fondo_local": 2925925900.0,
+   "sostenimiento": 6827160432.0
+  },
+  {
+   "amount": 0.5,
+   "percentage": 1,
+   "envio_21": 0.0,
+   "restante": 0.5,
+   "fondo_local": 0.0,
+   "sostenimiento": 0.5
+  },
+  {
+   "amount": 0.5,
+   "percentage": 10,
+   "envio_21": 0.0,
+   "restante": 0.5,
+   "fondo_local": 0.0,
+   "sostenimiento": 0.5
+  },
+  {
+   "amount": 0.5,
+   "percentage": 15,
+   "envio_21": 0.0,
+   "restante": 0.5,
+   "fondo_local": 0.0,
+   "sostenimiento": 0.5
+  },
+  {
+   "amount": 0.5,
+   "percentage": 21,
+   "envio_21": 0.0,
+   "restante": 0.5,
+   "fondo_local": 0.0,
+   "sostenimiento": 0.5
+  },
+  {
+   "amount": 0.5,
+   "percentage": 30,
+   "envio_21": 0.0,
+   "restante": 0.5,
+   "fondo_local": 0.0,
+   "sostenimiento": 0.5
+  },
+  {
+   "amount": 1.5,
+   "percentage": 1,
+   "envio_21": 0.0,
+   "restante": 1.5,
+   "fondo_local": 0.0,
+   "sostenimiento": 1.5
+  },
+  {
+   "amount": 1.5,
+   "percentage": 10,
+   "envio_21": 0.0,
+   "restante": 1.5,
+   "fondo_local": 0.0,
+   "sostenimiento": 1.5
+  },
+  {
+   "amount": 1.5,
+   "percentage": 15,
+   "envio_21": 0.0,
+   "restante": 1.5,
+   "fondo_local": 0.0,
+   "sostenimiento": 1.5
+  },
+  {
+   "amount": 1.5,
+   "percentage": 16,
+   "envio_21": 0.0,
+   "restante": 1.5,
+   "fondo_local": 0.0,
+   "sostenimiento": 1.5
+  },
+  {
+   "amount": 1.5,
+   "percentage": 30,
+   "envio_21": 0.0,
+   "restante": 1.5,
+   "fondo_local": 0.0,
+   "sostenimiento": 1.5
+  },
+  {
+   "amount": 2.5,
+   "percentage": 1,
+   "envio_21": 1.0,
+   "restante": 1.5,
+   "fondo_local": 0.0,
+   "sostenimiento": 1.5
+  },
+  {
+   "amount": 2.5,
+   "percentage": 10,
+   "envio_21": 1.0,
+   "restante": 1.5,
+   "fondo_local": 0.0,
+   "sostenimiento": 1.5
+  },
+  {
+   "amount": 2.5,
+   "percentage": 15,
+   "envio_21": 1.0,
+   "restante": 1.5,
+   "fondo_local": 0.0,
+   "sostenimiento": 1.5
+  },
+  {
+   "amount": 2.5,
+   "percentage": 28,
+   "envio_21": 1.0,
+   "restante": 1.5,
+   "fondo_local": 0.0,
+   "sostenimiento": 1.5
+  },
+  {
+   "amount": 2.5,
+   "percentage": 30,
+   "envio_21": 1.0,
+   "restante": 1.5,
+   "fondo_local": 0.0,
+   "sostenimiento": 1.5
+  },
+  {
+   "amount": 10.5,
+   "percentage": 1,
+   "envio_21": 2.0,
+   "restante": 8.5,
+   "fondo_local": 0.0,
+   "sostenimiento": 8.5
+  },
+  {
+   "amount": 10.5,
+   "percentage": 10,
+   "envio_21": 2.0,
+   "restante": 8.5,
+   "fondo_local": 1.0,
+   "sostenimiento": 7.5
+  },
+  {
+   "amount": 10.5,
+   "percentage": 15,
+   "envio_21": 2.0,
+   "restante": 8.5,
+   "fondo_local": 1.0,
+   "sostenimiento": 7.5
+  },
+  {
+   "amount": 10.5,
+   "percentage": 27,
+   "envio_21": 2.0,
+   "restante": 8.5,
+   "fondo_local": 2.0,
+   "sostenimiento": 6.5
+  },
+  {
+   "amount": 10.5,
+   "percentage": 30,
+   "envio_21": 2.0,
+   "restante": 8.5,
+   "fondo_local": 3.0,
+   "sostenimiento": 5.5
+  },
+  {
+   "amount": 1234.56,
+   "percentage": 1,
+   "envio_21": 259.0,
+   "restante": 975.56,
+   "fondo_local": 10.0,
+   "sostenimiento": 965.56
+  },
+  {
+   "amount": 1234.56,
+   "percentage": 10,
+   "envio_21": 259.0,
+   "restante": 975.56,
+   "fondo_local": 98.0,
+   "sostenimiento": 877.56
+  },
+  {
+   "amount": 1234.56,
+   "percentage": 15,
+   "envio_21": 259.0,
+   "restante": 975.56,
+   "fondo_local": 146.0,
+   "sostenimiento": 829.56
+  },
+  {
+   "amount": 1234.56,
+   "percentage": 17,
+   "envio_21": 259.0,
+   "restante": 975.56,
+   "fondo_local": 166.0,
+   "sostenimiento": 809.56
+  },
+  {
+   "amount": 1234.56,
+   "percentage": 30,
+   "envio_21": 259.0,
+   "restante": 975.56,
+   "fondo_local": 293.0,
+   "sostenimiento": 682.56
+  },
+  {
+   "amount": 38346180.0,
+   "percentage": 1,
+   "envio_21": 8052698.0,
+   "restante": 30293482.0,
+   "fondo_local": 302935.0,
+   "sostenimiento": 29990547.0
+  },
+  {
+   "amount": 38346180.0,
+   "percentage": 6,
+   "envio_21": 8052698.0,
+   "restante": 30293482.0,
+   "fondo_local": 1817609.0,
+   "sostenimiento": 28475873.0
+  },
+  {
+   "amount": 38346180.0,
+   "percentage": 10,
+   "envio_21": 8052698.0,
+   "restante": 30293482.0,
+   "fondo_local": 3029348.0,
+   "sostenimiento": 27264134.0
+  },
+  {
+   "amount": 38346180.0,
+   "percentage": 15,
+   "envio_21": 8052698.0,
+   "restante": 30293482.0,
+   "fondo_local": 4544022.0,
+   "sostenimiento": 25749460.0
+  },
+  {
+   "amount": 38346180.0,
+   "percentage": 30,
+   "envio_21": 8052698.0,
+   "restante": 30293482.0,
+   "fondo_local": 9088045.0,
+   "sostenimiento": 21205437.0
+  },
+  {
+   "amount": 2186747.0,
+   "percentage": 1,
+   "envio_21": 459217.0,
+   "restante": 1727530.0,
+   "fondo_local": 17275.0,
+   "sostenimiento": 1710255.0
+  },
+  {
+   "amount": 2186747.0,
+   "percentage": 10,
+   "envio_21": 459217.0,
+   "restante": 1727530.0,
+   "fondo_local": 172753.0,
+   "sostenimiento": 1554777.0
+  },
+  {
+   "amount": 2186747.0,
+   "percentage": 15,
+   "envio_21": 459217.0,
+   "restante": 1727530.0,
+   "fondo_local": 259130.0,
+   "sostenimiento": 1468400.0
+  },
+  {
+   "amount": 2186747.0,
+   "percentage": 16,
+   "envio_21": 459217.0,
+   "restante": 1727530.0,
+   "fondo_local": 276405.0,
+   "sostenimiento": 1451125.0
+  },
+  {
+   "amount": 2186747.0,
+   "percentage": 30,
+   "envio_21": 459217.0,
+   "restante": 1727530.0,
+   "fondo_local": 518259.0,
+   "sostenimiento": 1209271.0
+  },
+  {
+   "amount": 28782258.0,
+   "percentage": 1,
+   "envio_21": 6044274.0,
+   "restante": 22737984.0,
+   "fondo_local": 227380.0,
+   "sostenimiento": 22510604.0
+  },
+  {
+   "amount": 28782258.0,
+   "percentage": 10,
+   "envio_21": 6044274.0,
+   "restante": 22737984.0,
+   "fondo_local": 2273798.0,
+   "sostenimiento": 20464186.0
+  },
+  {
+   "amount": 28782258.0,
+   "percentage": 15,
+   "envio_21": 6044274.0,
+   "restante": 22737984.0,
+   "fondo_local": 3410698.0,
+   "sostenimiento": 19327286.0
+  },
+  {
+   "amount": 28782258.0,
+   "percentage": 29,
+   "envio_21": 6044274.0,
+   "restante": 22737984.0,
+   "fondo_local": 6594015.0,
+   "sostenimiento": 16143969.0
+  },
+  {
+   "amount": 28782258.0,
+   "percentage": 30,
+   "envio_21": 6044274.0,
+   "restante": 22737984.0,
+   "fondo_local": 6821395.0,
+   "sostenimiento": 15916589.0
+  },
+  {
+   "amount": 32384166.0,
+   "percentage": 1,
+   "envio_21": 6800675.0,
+   "restante": 25583491.0,
+   "fondo_local": 255835.0,
+   "sostenimiento": 25327656.0
+  },
+  {
+   "amount": 32384166.0,
+   "percentage": 10,
+   "envio_21": 6800675.0,
+   "restante": 25583491.0,
+   "fondo_local": 2558349.0,
+   "sostenimiento": 23025142.0
+  },
+  {
+   "amount": 32384166.0,
+   "percentage": 15,
+   "envio_21": 6800675.0,
+   "restante": 25583491.0,
+   "fondo_local": 3837524.0,
+   "sostenimiento": 21745967.0
+  },
+  {
+   "amount": 32384166.0,
+   "percentage": 30,
+   "envio_21": 6800675.0,
+   "restante": 25583491.0,
+   "fondo_local": 7675047.0,
+   "sostenimiento": 17908444.0
+  },
+  {
+   "amount": 38795051.0,
+   "percentage": 1,
+   "envio_21": 8146961.0,
+   "restante": 30648090.0,
+   "fondo_local": 306481.0,
+   "sostenimiento": 30341609.0
+  },
+  {
+   "amount": 38795051.0,
+   "percentage": 10,
+   "envio_21": 8146961.0,
+   "restante": 30648090.0,
+   "fondo_local": 3064809.0,
+   "sostenimiento": 27583281.0
+  },
+  {
+   "amount": 38795051.0,
+   "percentage": 15,
+   "envio_21": 8146961.0,
+   "restante": 30648090.0,
+   "fondo_local": 4597214.0,
+   "sostenimiento": 26050876.0
+  },
+  {
+   "amount": 38795051.0,
+   "percentage": 26,
+   "envio_21": 8146961.0,
+   "restante": 30648090.0,
+   "fondo_local": 7968503.0,
+   "sostenimiento": 22679587.0
+  },
+  {
+   "amount": 38795051.0,
+   "percentage": 30,
+   "envio_21": 8146961.0,
+   "restante": 30648090.0,
+   "fondo_local": 9194427.0,
+   "sostenimiento": 21453663.0
+  },
+  {
+   "amount": 995389.0,
+   "percentage": 1,
+   "envio_21": 209032.0,
+   "restante": 786357.0,
+   "fondo_local": 7864.0,
+   "sostenimiento": 778493.0
+  },
+  {
+   "amount": 995389.0,
+   "percentage": 10,
+   "envio_21": 209032.0,
+   "restante": 786357.0,
+   "fondo_local": 78636.0,
+   "sostenimiento": 707721.0
+  },
+  {
+   "amount": 995389.0,
+   "percentage": 15,
+   "envio_21": 209032.0,
+   "restante": 786357.0,
+   "fondo_local": 117954.0,
+   "sostenimiento": 668403.0
+  },
+  {
+   "amount": 995389.0,
+   "percentage": 18,
+   "envio_21": 209032.0,
+   "restante": 786357.0,
+   "fondo_local": 141544.0,
+   "sostenimiento": 644813.0
+  },
+  {
+   "amount": 995389.0,
+   "percentage": 30,
+   "envio_21": 209032.0,
+   "restante": 786357.0,
+   "fondo_local": 235907.0,
+   "sostenimiento": 550450.0
+  },
+  {
+   "amount": 13831019.0,
+   "percentage": 1,
+   "envio_21": 2904514.0,
+   "restante": 10926505.0,
+   "fondo_local": 109265.0,
+   "sostenimiento": 10817240.0
+  },
+  {
+   "amount": 13831019.0,
+   "percentage": 10,
+   "envio_21": 2904514.0,
+   "restante": 10926505.0,
+   "fondo_local": 1092651.0,
+   "sostenimiento": 9833854.0
+  },
+  {
+   "amount": 13831019.0,
+   "percentage": 15,
+   "envio_21": 2904514.0,
+   "restante": 10926505.0,
+   "fondo_local": 1638976.0,
+   "sostenimiento": 9287529.0
+  },
+  {
+   "amount": 13831019.0,
+   "percentage": 16,
+   "envio_21": 2904514.0,
+   "restante": 10926505.0,
+   "fondo_local": 1748241.0,
+   "sostenimiento": 9178264.0
+  },
+  {
+   "amount": 13831019.0,
+   "percentage": 30,
+   "envio_21": 2904514.0,
+   "restante": 10926505.0,
+   "fondo_local": 3277952.0,
+   "sostenimiento": 7648553.0
+  },
+  {
+   "amount": 31043253.0,
+   "percentage": 1,
+   "envio_21": 6519083.0,
+   "restante": 24524170.0,
+   "fondo_local": 245242.0,
+   "sostenimiento": 24278928.0
+  },
+  {
+   "amount": 31043253.0,
+   "percentage": 10,
+   "envio_21": 6519083.0,
+   "restante": 24524170.0,
+   "fondo_local": 2452417.0,
+   "sostenimiento": 22071753.0
+  },
+  {
+   "amount": 31043253.0,
+   "percentage": 12,
+   "envio_21": 6519083.0,
+   "restante": 24524170.0,
+   "fondo_local": 2942900.0,
+   "sostenimiento": 21581270.0
+  },
+  {
+   "amount": 31043253.0,
+   "percentage": 15,
+   "envio_21": 6519083.0,
+   "restante": 24524170.0,
+   "fondo_local": 3678626.0,
+   "sostenimiento": 20845544.0
+  },
+  {
+   "amount": 31043253.0,
+   "percentage": 30,
+   "envio_21": 6519083.0,
+   "restante": 24524170.0,
+   "fondo_local": 7357251.0,
+   "sostenimiento": 17166919.0
+  },
+  {
+   "amount": 32970345.0,
+   "percentage": 1,
+   "envio_21": 6923772.0,
+   "restante": 26046573.0,
+   "fondo_local": 260466.0,
+   "sostenimiento": 25786107.0
+  },
+  {
+   "amount": 32970345.0,
+   "percentage": 10,
+   "envio_21": 6923772.0,
+   "restante": 26046573.0,
+   "fondo_local": 2604657.0,
+   "sostenimiento": 23441916.0
+  },
+  {
+   "amount": 32970345.0,
+   "percentage": 15,
+   "envio_21": 6923772.0,
+   "restante": 26046573.0,
+   "fondo_local": 3906986.0,
+   "sostenimiento": 22139587.0
+  },
+  {
+   "amount": 32970345.0,
+   "percentage": 25,
+   "envio_21": 6923772.0,
+   "restante": 26046573.0,
+   "fondo_local": 6511643.0,
+   "sostenimiento": 19534930.0
+  },
+  {
+   "amount": 32970345.0,
+   "percentage": 30,
+   "envio_21": 6923772.0,
+   "restante": 26046573.0,
+   "fondo_local": 7813972.0,
+   "sostenimiento": 18232601.0
+  },
+  {
+   "amount": 18624097.0,
+   "percentage": 1,
+   "envio_21": 3911060.0,
+   "restante": 14713037.0,
+   "fondo_local": 147130.0,
+   "sostenimiento": 14565907.0
+  },
+  {
+   "amount": 18624097.0,
+   "percentage": 10,
+   "envio_21": 3911060.0,
+   "restante": 14713037.0,
+   "fondo_local": 1471304.0,
+   "sostenimiento": 13241733.0
+  },
+  {
+   "amount": 18624097.0,
+   "percentage": 15,
+   "envio_21": 3911060.0,
+   "restante": 14713037.0,
+   "fondo_local": 2206956.0,
+   "sostenimiento": 12506081.0
+  },
+  {
+   "amount": 18624097.0,
+   "percentage": 30,
+   "envio_21": 3911060.0,
+   "restante": 14713037.0,
+   "fondo_local": 4413911.0,
+   "sostenimiento": 10299126.0
+  },
+  {
+   "amount": 43853800.0,
+   "percentage": 1,
+   "envio_21": 9209298.0,
+   "restante": 34644502.0,
+   "fondo_local": 346445.0,
+   "sostenimiento": 34298057.0
+  },
+  {
+   "amount": 43853800.0,
+   "percentage": 10,
+   "envio_21": 9209298.0,
+   "restante": 34644502.0,
+   "fondo_local": 3464450.0,
+   "sostenimiento": 31180052.0
+  },
+  {
+   "amount": 43853800.0,
+   "percentage": 15,
+   "envio_21": 9209298.0,
+   "restante": 34644502.0,
+   "fondo_local": 5196675.0,
+   "sostenimiento": 29447827.0
+  },
+  {
+   "amount": 43853800.0,
+   "percentage": 27,
+   "envio_21": 9209298.0,
+   "restante": 34644502.0,
+   "fondo_local": 9354016.0,
+   "sostenimiento": 25290486.0
+  },
+  {
+   "amount": 43853800.0,
+   "percentage": 30,
+   "envio_21": 9209298.0,
+   "restante": 34644502.0,
+   "fondo_local": 10393351.0,
+   "sostenimiento": 24251151.0
+  },
+  {
+   "amount": 10752824.0,
+   "percentage": 1,
+   "envio_21": 2258093.0,
+   "restante": 8494731.0,
+   "fondo_local": 84947.0,
+   "sostenimiento": 8409784.0
+  },
+  {
+   "amount": 10752824.0,
+   "percentage": 10,
+   "envio_21": 2258093.0,
+   "restante": 8494731.0,
+   "fondo_local": 849473.0,
+   "sostenimiento": 7645258.0
+  },
+  {
+   "amount": 10752824.0,
+   "percentage": 15,
+   "envio_21": 2258093.0,
+   "restante": 8494731.0,
+   "fondo_local": 1274210.0,
+   "sostenimiento": 7220521.0
+  },
+  {
+   "amount": 10752824.0,
+   "percentage": 24,
+   "envio_21": 2258093.0,
+   "restante": 8494731.0,
+   "fondo_local": 2038735.0,
+   "sostenimiento": 6455996.0
+  },
+  {
+   "amount": 10752824.0,
+   "percentage": 30,
+   "envio_21": 2258093.0,
+   "restante": 8494731.0,
+   "fondo_local": 2548419.0,
+   "sostenimiento": 5946312.0
+  },
+  {
+   "amount": 2308785.0,
+   "percentage": 1,
+   "envio_21": 484845.0,
+   "restante": 1823940.0,
+   "fondo_local": 18239.0,
+   "sostenimiento": 1805701.0
+  },
+  {
+   "amount": 2308785.0,
+   "percentage": 10,
+   "envio_21": 484845.0,
+   "restante": 1823940.0,
+   "fondo_local": 182394.0,
+   "sostenimiento": 1641546.0
+  },
+  {
+   "amount": 2308785.0,
+   "percentage": 15,
+   "envio_21": 484845.0,
+   "restante": 1823940.0,
+   "fondo_local": 273591.0,
+   "sostenimiento": 1550349.0
+  },
+  {
+   "amount": 2308785.0,
+   "percentage": 16,
+   "envio_21": 484845.0,
+   "restante": 1823940.0,
+   "fondo_local": 291830.0,
+   "sostenimiento": 1532110.0
+  },
+  {
+   "amount": 2308785.0,
+   "percentage": 30,
+   "envio_21": 484845.0,
+   "restante": 1823940.0,
+   "fondo_local": 547182.0,
+   "sostenimiento": 1276758.0
+  },
+  {
+   "amount": 34941530.0,
+   "percentage": 1,
+   "envio_21": 7337721.0,
+   "restante": 27603809.0,
+   "fondo_local": 276038.0,
+   "sostenimiento": 27327771.0
+  },
+  {
+   "amount": 34941530.0,
+   "percentage": 10,
+   "envio_21": 7337721.0,
+   "restante": 27603809.0,
+   "fondo_local": 2760381.0,
+   "sostenimiento": 24843428.0
+  },
+  {
+   "amount": 34941530.0,
+   "percentage": 15,
+   "envio_21": 7337721.0,
+   "restante": 27603809.0,
+   "fondo_local": 4140571.0,
+   "sostenimiento": 23463238.0
+  },
+  {
+   "amount": 34941530.0,
+   "percentage": 30,
+   "envio_21": 7337721.0,
+   "restante": 27603809.0,
+   "fondo_local": 8281143.0,
+   "sostenimiento": 19322666.0
+  },
+  {
+   "amount": 32889087.0,
+   "percentage": 1,
+   "envio_21": 6906708.0,
+   "restante": 25982379.0,
+   "fondo_local": 259824.0,
+   "sostenimiento": 25722555.0
+  },
+  {
+   "amount": 32889087.0,
+   "percentage": 10,
+   "envio_21": 6906708.0,
+   "restante": 25982379.0,
+   "fondo_local": 2598238.0,
+   "sostenimiento": 23384141.0
+  },
+  {
+   "amount": 32889087.0,
+   "percentage": 12,
+   "envio_21": 6906708.0,
+   "restante": 25982379.0,
+   "fondo_local": 3117885.0,
+   "sostenimiento": 22864494.0
+  },
+  {
+   "amount": 32889087.0,
+   "percentage": 15,
+   "envio_21": 6906708.0,
+   "restante": 25982379.0,
+   "fondo_local": 3897357.0,
+   "sostenimiento": 22085022.0
+  },
+  {
+   "amount": 32889087.0,
+   "percentage": 30,
+   "envio_21": 6906708.0,
+   "restante": 25982379.0,
+   "fondo_local": 7794714.0,
+   "sostenimiento": 18187665.0
+  },
+  {
+   "amount": 21996462.0,
+   "percentage": 1,
+   "envio_21": 4619257.0,
+   "restante": 17377205.0,
+   "fondo_local": 173772.0,
+   "sostenimiento": 17203433.0
+  },
+  {
+   "amount": 21996462.0,
+   "percentage": 10,
+   "envio_21": 4619257.0,
+   "restante": 17377205.0,
+   "fondo_local": 1737721.0,
+   "sostenimiento": 15639484.0
+  },
+  {
+   "amount": 21996462.0,
+   "percentage": 15,
+   "envio_21": 4619257.0,
+   "restante": 17377205.0,
+   "fondo_local": 2606581.0,
+   "sostenimiento": 14770624.0
+  },
+  {
+   "amount": 21996462.0,
+   "percentage": 22,
+   "envio_21": 4619257.0,
+   "restante": 17377205.0,
+   "fondo_local": 3822985.0,
+   "sostenimiento": 13554220.0
+  },
+  {
+   "amount": 21996462.0,
+   "percentage": 30,
+   "envio_21": 4619257.0,
+   "restante": 17377205.0,
+   "fondo_local": 5213162.0,
+   "sostenimiento": 12164043.0
+  },
+  {
+   "amount": 5106270.0,
+   "percentage": 1,
+   "envio_21": 1072317.0,
+   "restante": 4033953.0,
+   "fondo_local": 40340.0,
+   "sostenimiento": 3993613.0
+  },
+  {
+   "amount": 5106270.0,
+   "percentage": 10,
+   "envio_21": 1072317.0,
+   "restante": 4033953.0,
+   "fondo_local": 403395.0,
+   "sostenimiento": 3630558.0
+  },
+  {
+   "amount": 5106270.0,
+   "percentage": 15,
+   "envio_21": 1072317.0,
+   "restante": 4033953.0,
+   "fondo_local": 605093.0,
+   "sostenimiento": 3428860.0
+  },
+  {
+   "amount": 5106270.0,
+   "percentage": 18,
+   "envio_21": 1072317.0,
+   "restante": 4033953.0,
+   "fondo_local": 726112.0,
+   "sostenimiento": 3307841.0
+  },
+  {
+   "amount": 5106270.0,
+   "percentage": 30,
+   "envio_21": 1072317.0,
+   "restante": 4033953.0,
+   "fondo_local": 1210186.0,
+   "sostenimiento": 2823767.0
+  },
+  {
+   "amount": 16776993.0,
+   "percentage": 1,
+   "envio_21": 3523169.0,
+   "restante": 13253824.0,
+   "fondo_local": 132538.0,
+   "sostenimiento": 13121286.0
+  },
+  {
+   "amount": 16776993.0,
+   "percentage": 10,
+   "envio_21": 3523169.0,
+   "restante": 13253824.0,
+   "fondo_local": 1325382.0,
+   "sostenimiento": 11928442.0
+  },
+  {
+   "amount": 16776993.0,
+   "percentage": 15,
+   "envio_21": 3523169.0,
+   "restante": 13253824.0,
+   "fondo_local": 1988074.0,
+   "sostenimiento": 11265750.0
+  },
+  {
+   "amount": 16776993.0,
+   "percentage": 18,
+   "envio_21": 3523169.0,
+   "restante": 13253824.0,
+   "fondo_local": 2385688.0,
+   "sostenimiento": 10868136.0
+  },
+  {
+   "amount": 16776993.0,
+   "percentage": 30,
+   "envio_21": 3523169.0,
+   "restante": 13253824.0,
+   "fondo_local": 3976147.0,
+   "sostenimiento": 9277677.0
+  },
+  {
+   "amount": 24236946.0,
+   "percentage": 1,
+   "envio_21": 5089759.0,
+   "restante": 19147187.0,
+   "fondo_local": 191472.0,
+   "sostenimiento": 18955715.0
+  },
+  {
+   "amount": 24236946.0,
+   "percentage": 6,
+   "envio_21": 5089759.0,
+   "restante": 19147187.0,
+   "fondo_local": 1148831.0,
+   "sostenimiento": 17998356.0
+  },
+  {
+   "amount": 24236946.0,
+   "percentage": 10,
+   "envio_21": 5089759.0,
+   "restante": 19147187.0,
+   "fondo_local": 1914719.0,
+   "sostenimiento": 17232468.0
+  },
+  {
+   "amount": 24236946.0,
+   "percentage": 15,
+   "envio_21": 5089759.0,
+   "restante": 19147187.0,
+   "fondo_local": 2872078.0,
+   "sostenimiento": 16275109.0
+  },
+  {
+   "amount": 24236946.0,
+   "percentage": 30,
+   "envio_21": 5089759.0,
+   "restante": 19147187.0,
+   "fondo_local": 5744156.0,
+   "sostenimiento": 13403031.0
+  },
+  {
+   "amount": 2990129.0,
+   "percentage": 1,
+   "envio_21": 627927.0,
+   "restante": 2362202.0,
+   "fondo_local": 23622.0,
+   "sostenimiento": 2338580.0
+  },
+  {
+   "amount": 2990129.0,
+   "percentage": 10,
+   "envio_21": 627927.0,
+   "restante": 2362202.0,
+   "fondo_local": 236220.0,
+   "sostenimiento": 2125982.0
+  },
+  {
+   "amount": 2990129.0,
+   "percentage": 15,
+   "envio_21": 627927.0,
+   "restante": 2362202.0,
+   "fondo_local": 354330.0,
+   "sostenimiento": 2007872.0
+  },
+  {
+   "amount": 2990129.0,
+   "percentage": 25,
+   "envio_21": 627927.0,
+   "restante": 2362202.0,
+   "fondo_local": 590551.0,
+   "sostenimiento": 1771651.0
+  },
+  {
+   "amount": 2990129.0,
+   "percentage": 30,
+   "envio_21": 627927.0,
+   "restante": 2362202.0,
+   "fondo_local": 708661.0,
+   "sostenimiento": 1653541.0
+  },
+  {
+   "amount": 28212312.0,
+   "percentage": 1,
+   "envio_21": 5924586.0,
+   "restante": 22287726.0,
+   "fondo_local": 222877.0,
+   "sostenimiento": 22064849.0
+  },
+  {
+   "amount": 28212312.0,
+   "percentage": 9,
+   "envio_21": 5924586.0,
+   "restante": 22287726.0,
+   "fondo_local": 2005895.0,
+   "sostenimiento": 20281831.0
+  },
+  {
+   "amount": 28212312.0,
+   "percentage": 10,
+   "envio_21": 5924586.0,
+   "restante": 22287726.0,
+   "fondo_local": 2228773.0,
+   "sostenimiento": 20058953.0
+  },
+  {
+   "amount": 28212312.0,
+   "percentage": 15,
+   "envio_21": 5924586.0,
+   "restante": 22287726.0,
+   "fondo_local": 3343159.0,
+   "sostenimiento": 18944567.0
+  },
+  {
+   "amount": 28212312.0,
+   "percentage": 30,
+   "envio_21": 5924586.0,
+   "restante": 22287726.0,
+   "fondo_local": 6686318.0,
+   "sostenimiento": 15601408.0
+  },
+  {
+   "amount": 9307280.0,
+   "percentage": 1,
+   "envio_21": 1954529.0,
+   "restante": 7352751.0,
+   "fondo_local": 73528.0,
+   "sostenimiento": 7279223.0
+  },
+  {
+   "amount": 9307280.0,
+   "percentage": 10,
+   "envio_21": 1954529.0,
+   "restante": 7352751.0,
+   "fondo_local": 735275.0,
+   "sostenimiento": 6617476.0
+  },
+  {
+   "amount": 9307280.0,
+   "percentage": 12,
+   "envio_21": 1954529.0,
+   "restante": 7352751.0,
+   "fondo_local": 882330.0,
+   "sostenimiento": 6470421.0
+  },
+  {
+   "amount": 9307280.0,
+   "percentage": 15,
+   "envio_21": 1954529.0,
+   "restante": 7352751.0,
+   "fondo_local": 1102913.0,
+   "sostenimiento": 6249838.0
+  },
+  {
+   "amount": 9307280.0,
+   "percentage": 30,
+   "envio_21": 1954529.0,
+   "restante": 7352751.0,
+   "fondo_local": 2205825.0,
+   "sostenimiento": 5146926.0
+  },
+  {
+   "amount": 40479437.0,
+   "percentage": 1,
+   "envio_21": 8500682.0,
+   "restante": 31978755.0,
+   "fondo_local": 319788.0,
+   "sostenimiento": 31658967.0
+  },
+  {
+   "amount": 40479437.0,
+   "percentage": 10,
+   "envio_21": 8500682.0,
+   "restante": 31978755.0,
+   "fondo_local": 3197876.0,
+   "sostenimiento": 28780879.0
+  },
+  {
+   "amount": 40479437.0,
+   "percentage": 15,
+   "envio_21": 8500682.0,
+   "restante": 31978755.0,
+   "fondo_local": 4796813.0,
+   "sostenimiento": 27181942.0
+  },
+  {
+   "amount": 40479437.0,
+   "percentage": 21,
+   "envio_21": 8500682.0,
+   "restante": 31978755.0,
+   "fondo_local": 6715539.0,
+   "sostenimiento": 25263216.0
+  },
+  {
+   "amount": 40479437.0,
+   "percentage": 30,
+   "envio_21": 8500682.0,
+   "restante": 31978755.0,
+   "fondo_local": 9593627.0,
+   "sostenimiento": 22385128.0
+  },
+  {
+   "amount": 23829129.0,
+   "percentage": 1,
+   "envio_21": 5004117.0,
+   "restante": 18825012.0,
+   "fondo_local": 188250.0,
+   "sostenimiento": 18636762.0
+  },
+  {
+   "amount": 23829129.0,
+   "percentage": 3,
+   "envio_21": 5004117.0,
+   "restante": 18825012.0,
+   "fondo_local": 564750.0,
+   "sostenimiento": 18260262.0
+  },
+  {
+   "amount": 23829129.0,
+   "percentage": 10,
+   "envio_21": 5004117.0,
+   "restante": 18825012.0,
+   "fondo_local": 1882501.0,
+   "sostenimiento": 16942511.0
+  },
+  {
+   "amount": 23829129.0,
+   "percentage": 15,
+   "envio_21": 5004117.0,
+   "restante": 18825012.0,
+   "fondo_local": 2823752.0,
+   "sostenimiento": 16001260.0
+  },
+  {
+   "amount": 23829129.0,
+   "percentage": 30,
+   "envio_21": 5004117.0,
+   "restante": 18825012.0,
+   "fondo_local": 5647504.0,
+   "sostenimiento": 13177508.0
+  },
+  {
+   "amount": 25609145.0,
+   "percentage": 1,
+   "envio_21": 5377920.0,
+   "restante": 20231225.0,
+   "fondo_local": 202312.0,
+   "sostenimiento": 20028913.0
+  },
+  {
+   "amount": 25609145.0,
+   "percentage": 10,
+   "envio_21": 5377920.0,
+   "restante": 20231225.0,
+   "fondo_local": 2023123.0,
+   "sostenimiento": 18208102.0
+  },
+  {
+   "amount": 25609145.0,
+   "percentage": 15,
+   "envio_21": 5377920.0,
+   "restante": 20231225.0,
+   "fondo_local": 3034684.0,
+   "sostenimiento": 17196541.0
+  },
+  {
+   "amount": 25609145.0,
+   "percentage": 23,
+   "envio_21": 5377920.0,
+   "restante": 20231225.0,
+   "fondo_local": 4653182.0,
+   "sostenimiento": 15578043.0
+  },
+  {
+   "amount": 25609145.0,
+   "percentage": 30,
+   "envio_21": 5377920.0,
+   "restante": 20231225.0,
+   "fondo_local": 6069368.0,
+   "sostenimiento": 14161857.0
+  },
+  {
+   "amount": 28270549.0,
+   "percentage": 1,
+   "envio_21": 5936815.0,
+   "restante": 22333734.0,
+   "fondo_local": 223337.0,
+   "sostenimiento": 22110397.0
+  },
+  {
+   "amount": 28270549.0,
+   "percentage": 8,
+   "envio_21": 5936815.0,
+   "restante": 22333734.0,
+   "fondo_local": 1786699.0,
+   "sostenimiento": 20547035.0
+  },
+  {
+   "amount": 28270549.0,
+   "percentage": 10,
+   "envio_21": 5936815.0,
+   "restante": 22333734.0,
+   "fondo_local": 2233373.0,
+   "sostenimiento": 20100361.0
+  },
+  {
+   "amount": 28270549.0,
+   "percentage": 15,
+   "envio_21": 5936815.0,
+   "restante": 22333734.0,
+   "fondo_local": 3350060.0,
+   "sostenimiento": 18983674.0
+  },
+  {
+   "amount": 28270549.0,
+   "percentage": 30,
+   "envio_21": 5936815.0,
+   "restante": 22333734.0,
+   "fondo_local": 6700120.0,
+   "sostenimiento": 15633614.0
+  },
+  {
+   "amount": 19033297.0,
+   "percentage": 1,
+   "envio_21": 3996992.0,
+   "restante": 15036305.0,
+   "fondo_local": 150363.0,
+   "sostenimiento": 14885942.0
+  },
+  {
+   "amount": 19033297.0,
+   "percentage": 10,
+   "envio_21": 3996992.0,
+   "restante": 15036305.0,
+   "fondo_local": 1503631.0,
+   "sostenimiento": 13532674.0
+  },
+  {
+   "amount": 19033297.0,
+   "percentage": 15,
+   "envio_21": 3996992.0,
+   "restante": 15036305.0,
+   "fondo_local": 2255446.0,
+   "sostenimiento": 12780859.0
+  },
+  {
+   "amount": 19033297.0,
+   "percentage": 22,
+   "envio_21": 3996992.0,
+   "restante": 15036305.0,
+   "fondo_local": 3307987.0,
+   "sostenimiento": 11728318.0
+  },
+  {
+   "amount": 19033297.0,
+   "percentage": 30,
+   "envio_21": 3996992.0,
+   "restante": 15036305.0,
+   "fondo_local": 4510892.0,
+   "sostenimiento": 10525413.0
+  },
+  {
+   "amount": 45296125.0,
+   "percentage": 1,
+   "envio_21": 9512186.0,
+   "restante": 35783939.0,
+   "fondo_local": 357839.0,
+   "sostenimiento": 35426100.0
+  },
+  {
+   "amount": 45296125.0,
+   "percentage": 10,
+   "envio_21": 9512186.0,
+   "restante": 35783939.0,
+   "fondo_local": 3578394.0,
+   "sostenimiento": 32205545.0
+  },
+  {
+   "amount": 45296125.0,
+   "percentage": 15,
+   "envio_21": 9512186.0,
+   "restante": 35783939.0,
+   "fondo_local": 5367591.0,
+   "sostenimiento": 30416348.0
+  },
+  {
+   "amount": 45296125.0,
+   "percentage": 20,
+   "envio_21": 9512186.0,
+   "restante": 35783939.0,
+   "fondo_local": 7156788.0,
+   "sostenimiento": 28627151.0
+  },
+  {
+   "amount": 45296125.0,
+   "percentage": 30,
+   "envio_21": 9512186.0,
+   "restante": 35783939.0,
+   "fondo_local": 10735182.0,
+   "sostenimiento": 25048757.0
+  },
+  {
+   "amount": 17604072.0,
+   "percentage": 1,
+   "envio_21": 3696855.0,
+   "restante": 13907217.0,
+   "fondo_local": 139072.0,
+   "sostenimiento": 13768145.0
+  },
+  {
+   "amount": 17604072.0,
+   "percentage": 10,
+   "envio_21": 3696855.0,
+   "restante": 13907217.0,
+   "fondo_local": 1390722.0,
+   "sostenimiento": 12516495.0
+  },
+  {
+   "amount": 17604072.0,
+   "percentage": 15,
+   "envio_21": 3696855.0,
+   "restante": 13907217.0,
+   "fondo_local": 2086083.0,
+   "sostenimiento": 11821134.0
+  },
+  {
+   "amount": 17604072.0,
+   "percentage": 20,
+   "envio_21": 3696855.0,
+   "restante": 13907217.0,
+   "fondo_local": 2781443.0,
+   "sostenimiento": 11125774.0
+  },
+  {
+   "amount": 17604072.0,
+   "percentage": 30,
+   "envio_21": 3696855.0,
+   "restante": 13907217.0,
+   "fondo_local": 4172165.0,
+   "sostenimiento": 9735052.0
+  },
+  {
+   "amount": 30657420.0,
+   "percentage": 1,
+   "envio_21": 6438058.0,
+   "restante": 24219362.0,
+   "fondo_local": 242194.0,
+   "sostenimiento": 23977168.0
+  },
+  {
+   "amount": 30657420.0,
+   "percentage": 10,
+   "envio_21": 6438058.0,
+   "restante": 24219362.0,
+   "fondo_local": 2421936.0,
+   "sostenimiento": 21797426.0
+  },
+  {
+   "amount": 30657420.0,
+   "percentage": 15,
+   "envio_21": 6438058.0,
+   "restante": 24219362.0,
+   "fondo_local": 3632904.0,
+   "sostenimiento": 20586458.0
+  },
+  {
+   "amount": 30657420.0,
+   "percentage": 28,
+   "envio_21": 6438058.0,
+   "restante": 24219362.0,
+   "fondo_local": 6781421.0,
+   "sostenimiento": 17437941.0
+  },
+  {
+   "amount": 30657420.0,
+   "percentage": 30,
+   "envio_21": 6438058.0,
+   "restante": 24219362.0,
+   "fondo_local": 7265809.0,
+   "sostenimiento": 16953553.0
+  },
+  {
+   "amount": 11721945.0,
+   "percentage": 1,
+   "envio_21": 2461608.0,
+   "restante": 9260337.0,
+   "fondo_local": 92603.0,
+   "sostenimiento": 9167734.0
+  },
+  {
+   "amount": 11721945.0,
+   "percentage": 10,
+   "envio_21": 2461608.0,
+   "restante": 9260337.0,
+   "fondo_local": 926034.0,
+   "sostenimiento": 8334303.0
+  },
+  {
+   "amount": 11721945.0,
+   "percentage": 15,
+   "envio_21": 2461608.0,
+   "restante": 9260337.0,
+   "fondo_local": 1389051.0,
+   "sostenimiento": 7871286.0
+  },
+  {
+   "amount": 11721945.0,
+   "percentage": 22,
+   "envio_21": 2461608.0,
+   "restante": 9260337.0,
+   "fondo_local": 2037274.0,
+   "sostenimiento": 7223063.0
+  },
+  {
+   "amount": 11721945.0,
+   "percentage": 30,
+   "envio_21": 2461608.0,
+   "restante": 9260337.0,
+   "fondo_local": 2778101.0,
+   "sostenimiento": 6482236.0
+  },
+  {
+   "amount": 46027386.0,
+   "percentage": 1,
+   "envio_21": 9665751.0,
+   "restante": 36361635.0,
+   "fondo_local": 363616.0,
+   "sostenimiento": 35998019.0
+  },
+  {
+   "amount": 46027386.0,
+   "percentage": 10,
+   "envio_21": 9665751.0,
+   "restante": 36361635.0,
+   "fondo_local": 3636164.0,
+   "sostenimiento": 32725471.0
+  },
+  {
+   "amount": 46027386.0,
+   "percentage": 15,
+   "envio_21": 9665751.0,
+   "restante": 36361635.0,
+   "fondo_local": 5454245.0,
+   "sostenimiento": 30907390.0
+  },
+  {
+   "amount": 46027386.0,
+   "percentage": 17,
+   "envio_21": 9665751.0,
+   "restante": 36361635.0,
+   "fondo_local": 6181478.0,
+   "sostenimiento": 30180157.0
+  },
+  {
+   "amount": 46027386.0,
+   "percentage": 30,
+   "envio_21": 9665751.0,
+   "restante": 36361635.0,
+   "fondo_local": 10908491.0,
+   "sostenimiento": 25453144.0
+  },
+  {
+   "amount": 20341040.0,
+   "percentage": 1,
+   "envio_21": 4271618.0,
+   "restante": 16069422.0,
+   "fondo_local": 160694.0,
+   "sostenimiento": 15908728.0
+  },
+  {
+   "amount": 20341040.0,
+   "percentage": 2,
+   "envio_21": 4271618.0,
+   "restante": 16069422.0,
+   "fondo_local": 321388.0,
+   "sostenimiento": 15748034.0
+  },
+  {
+   "amount": 20341040.0,
+   "percentage": 10,
+   "envio_21": 4271618.0,
+   "restante": 16069422.0,
+   "fondo_local": 1606942.0,
+   "sostenimiento": 14462480.0
+  },
+  {
+   "amount": 20341040.0,
+   "percentage": 15,
+   "envio_21": 4271618.0,
+   "restante": 16069422.0,
+   "fondo_local": 2410413.0,
+   "sostenimiento": 13659009.0
+  },
+  {
+   "amount": 20341040.0,
+   "percentage": 30,
+   "envio_21": 4271618.0,
+   "restante": 16069422.0,
+   "fondo_local": 4820827.0,
+   "sostenimiento": 11248595.0
+  },
+  {
+   "amount": 44415755.0,
+   "percentage": 1,
+   "envio_21": 9327309.0,
+   "restante": 35088446.0,
+   "fondo_local": 350884.0,
+   "sostenimiento": 34737562.0
+  },
+  {
+   "amount": 44415755.0,
+   "percentage": 10,
+   "envio_21": 9327309.0,
+   "restante": 35088446.0,
+   "fondo_local": 3508845.0,
+   "sostenimiento": 31579601.0
+  },
+  {
+   "amount": 44415755.0,
+   "percentage": 15,
+   "envio_21": 9327309.0,
+   "restante": 35088446.0,
+   "fondo_local": 5263267.0,
+   "sostenimiento": 29825179.0
+  },
+  {
+   "amount": 44415755.0,
+   "percentage": 27,
+   "envio_21": 9327309.0,
+   "restante": 35088446.0,
+   "fondo_local": 9473880.0,
+   "sostenimiento": 25614566.0
+  },
+  {
+   "amount": 44415755.0,
+   "percentage": 30,
+   "envio_21": 9327309.0,
+   "restante": 35088446.0,
+   "fondo_local": 10526534.0,
+   "sostenimiento": 24561912.0
+  },
+  {
+   "amount": 24332830.0,
+   "percentage": 1,
+   "envio_21": 5109894.0,
+   "restante": 19222936.0,
+   "fondo_local": 192229.0,
+   "sostenimiento": 19030707.0
+  },
+  {
+   "amount": 24332830.0,
+   "percentage": 5,
+   "envio_21": 5109894.0,
+   "restante": 19222936.0,
+   "fondo_local": 961147.0,
+   "sostenimiento": 18261789.0
+  },
+  {
+   "amount": 24332830.0,
+   "percentage": 10,
+   "envio_21": 5109894.0,
+   "restante": 19222936.0,
+   "fondo_local": 1922294.0,
+   "sostenimiento": 17300642.0
+  },
+  {
+   "amount": 24332830.0,
+   "percentage": 15,
+   "envio_21": 5109894.0,
+   "restante": 19222936.0,
+   "fondo_local": 2883440.0,
+   "sostenimiento": 16339496.0
+  },
+  {
+   "amount": 24332830.0,
+   "percentage": 30,
+   "envio_21": 5109894.0,
+   "restante": 19222936.0,
+   "fondo_local": 5766881.0,
+   "sostenimiento": 13456055.0
+  },
+  {
+   "amount": 8924013.0,
+   "percentage": 1,
+   "envio_21": 1874043.0,
+   "restante": 7049970.0,
+   "fondo_local": 70500.0,
+   "sostenimiento": 6979470.0
+  },
+  {
+   "amount": 8924013.0,
+   "percentage": 10,
+   "envio_21": 1874043.0,
+   "restante": 7049970.0,
+   "fondo_local": 704997.0,
+   "sostenimiento": 6344973.0
+  },
+  {
+   "amount": 8924013.0,
+   "percentage": 11,
+   "envio_21": 1874043.0,
+   "restante": 7049970.0,
+   "fondo_local": 775497.0,
+   "sostenimiento": 6274473.0
+  },
+  {
+   "amount": 8924013.0,
+   "percentage": 15,
+   "envio_21": 1874043.0,
+   "restante": 7049970.0,
+   "fondo_local": 1057496.0,
+   "sostenimiento": 5992474.0
+  },
+  {
+   "amount": 8924013.0,
+   "percentage": 30,
+   "envio_21": 1874043.0,
+   "restante": 7049970.0,
+   "fondo_local": 2114991.0,
+   "sostenimiento": 4934979.0
+  },
+  {
+   "amount": 30663948.0,
+   "percentage": 1,
+   "envio_21": 6439429.0,
+   "restante": 24224519.0,
+   "fondo_local": 242245.0,
+   "sostenimiento": 23982274.0
+  },
+  {
+   "amount": 30663948.0,
+   "percentage": 10,
+   "envio_21": 6439429.0,
+   "restante": 24224519.0,
+   "fondo_local": 2422452.0,
+   "sostenimiento": 21802067.0
+  },
+  {
+   "amount": 30663948.0,
+   "percentage": 15,
+   "envio_21": 6439429.0,
+   "restante": 24224519.0,
+   "fondo_local": 3633678.0,
+   "sostenimiento": 20590841.0
+  },
+  {
+   "amount": 30663948.0,
+   "percentage": 30,
+   "envio_21": 6439429.0,
+   "restante": 24224519.0,
+   "fondo_local": 7267356.0,
+   "sostenimiento": 16957163.0
+  },
+  {
+   "amount": 16064540.0,
+   "percentage": 1,
+   "envio_21": 3373553.0,
+   "restante": 12690987.0,
+   "fondo_local": 126910.0,
+   "sostenimiento": 12564077.0
+  },
+  {
+   "amount": 16064540.0,
+   "percentage": 10,
+   "envio_21": 3373553.0,
+   "restante": 12690987.0,
+   "fondo_local": 1269099.0,
+   "sostenimiento": 11421888.0
+  },
+  {
+   "amount": 16064540.0,
+   "percentage": 15,
+   "envio_21": 3373553.0,
+   "restante": 12690987.0,
+   "fondo_local": 1903648.0,
+   "sostenimiento": 10787339.0
+  },
+  {
+   "amount": 16064540.0,
+   "percentage": 29,
+   "envio_21": 3373553.0,
+   "restante": 12690987.0,
+   "fondo_local": 3680386.0,
+   "sostenimiento": 9010601.0
+  },
+  {
+   "amount": 16064540.0,
+   "percentage": 30,
+   "envio_21": 3373553.0,
+   "restante": 12690987.0,
+   "fondo_local": 3807296.0,
+   "sostenimiento": 8883691.0
+  },
+  {
+   "amount": 29504263.0,
+   "percentage": 1,
+   "envio_21": 6195895.0,
+   "restante": 23308368.0,
+   "fondo_local": 233084.0,
+   "sostenimiento": 23075284.0
+  },
+  {
+   "amount": 29504263.0,
+   "percentage": 10,
+   "envio_21": 6195895.0,
+   "restante": 23308368.0,
+   "fondo_local": 2330837.0,
+   "sostenimiento": 20977531.0
+  },
+  {
+   "amount": 29504263.0,
+   "percentage": 15,
+   "envio_21": 6195895.0,
+   "restante": 23308368.0,
+   "fondo_local": 3496255.0,
+   "sostenimiento": 19812113.0
+  },
+  {
+   "amount": 29504263.0,
+   "percentage": 29,
+   "envio_21": 6195895.0,
+   "restante": 23308368.0,
+   "fondo_local": 6759427.0,
+   "sostenimiento": 16548941.0
+  },
+  {
+   "amount": 29504263.0,
+   "percentage": 30,
+   "envio_21": 6195895.0,
+   "restante": 23308368.0,
+   "fondo_local": 6992510.0,
+   "sostenimiento": 16315858.0
+  },
+  {
+   "amount": 41159667.0,
+   "percentage": 1,
+   "envio_21": 8643530.0,
+   "restante": 32516137.0,
+   "fondo_local": 325161.0,
+   "sostenimiento": 32190976.0
+  },
+  {
+   "amount": 41159667.0,
+   "percentage": 9,
+   "envio_21": 8643530.0,
+   "restante": 32516137.0,
+   "fondo_local": 2926452.0,
+   "sostenimiento": 29589685.0
+  },
+  {
+   "amount": 41159667.0,
+   "percentage": 10,
+   "envio_21": 8643530.0,
+   "restante": 32516137.0,
+   "fondo_local": 3251614.0,
+   "sostenimiento": 29264523.0
+  },
+  {
+   "amount": 41159667.0,
+   "percentage": 15,
+   "envio_21": 8643530.0,
+   "restante": 32516137.0,
+   "fondo_local": 4877421.0,
+   "sostenimiento": 27638716.0
+  },
+  {
+   "amount": 41159667.0,
+   "percentage": 30,
+   "envio_21": 8643530.0,
+   "restante": 32516137.0,
+   "fondo_local": 9754841.0,
+   "sostenimiento": 22761296.0
+  },
+  {
+   "amount": 25182132.0,
+   "percentage": 1,
+   "envio_21": 5288248.0,
+   "restante": 19893884.0,
+   "fondo_local": 198939.0,
+   "sostenimiento": 19694945.0
+  },
+  {
+   "amount": 25182132.0,
+   "percentage": 10,
+   "envio_21": 5288248.0,
+   "restante": 19893884.0,
+   "fondo_local": 1989388.0,
+   "sostenimiento": 17904496.0
+  },
+  {
+   "amount": 25182132.0,
+   "percentage": 15,
+   "envio_21": 5288248.0,
+   "restante": 19893884.0,
+   "fondo_local": 2984083.0,
+   "sostenimiento": 16909801.0
+  },
+  {
+   "amount": 25182132.0,
+   "percentage": 24,
+   "envio_21": 5288248.0,
+   "restante": 19893884.0,
+   "fondo_local": 4774532.0,
+   "sostenimiento": 15119352.0
+  },
+  {
+   "amount": 25182132.0,
+   "percentage": 30,
+   "envio_21": 5288248.0,
+   "restante": 19893884.0,
+   "fondo_local": 5968165.0,
+   "sostenimiento": 13925719.0
+  },
+  {
+   "amount": 2970281.0,
+   "percentage": 1,
+   "envio_21": 623759.0,
+   "restante": 2346522.0,
+   "fondo_local": 23465.0,
+   "sostenimiento": 2323057.0
+  },
+  {
+   "amount": 2970281.0,
+   "percentage": 10,
+   "envio_21": 623759.0,
+   "restante": 2346522.0,
+   "fondo_local": 234652.0,
+   "sostenimiento": 2111870.0
+  },
+  {
+   "amount": 2970281.0,
+   "percentage": 11,
+   "envio_21": 623759.0,
+   "restante": 2346522.0,
+   "fondo_local": 258117.0,
+   "sostenimiento": 2088405.0
+  },
+  {
+   "amount": 2970281.0,
+   "percentage": 15,
+   "envio_21": 623759.0,
+   "restante": 2346522.0,
+   "fondo_local": 351978.0,
+   "sostenimiento": 1994544.0
+  },
+  {
+   "amount": 2970281.0,
+   "percentage": 30,
+   "envio_21": 623759.0,
+   "restante": 2346522.0,
+   "fondo_local": 703957.0,
+   "sostenimiento": 1642565.0
+  },
+  {
+   "amount": 39119875.0,
+   "percentage": 1,
+   "envio_21": 8215174.0,
+   "restante": 30904701.0,
+   "fondo_local": 309047.0,
+   "sostenimiento": 30595654.0
+  },
+  {
+   "amount": 39119875.0,
+   "percentage": 4,
+   "envio_21": 8215174.0,
+   "restante": 30904701.0,
+   "fondo_local": 1236188.0,
+   "sostenimiento": 29668513.0
+  },
+  {
+   "amount": 39119875.0,
+   "percentage": 10,
+   "envio_21": 8215174.0,
+   "restante": 30904701.0,
+   "fondo_local": 3090470.0,
+   "sostenimiento": 27814231.0
+  },
+  {
+   "amount": 39119875.0,
+   "percentage": 15,
+   "envio_21": 8215174.0,
+   "restante": 30904701.0,
+   "fondo_local": 4635705.0,
+   "sostenimiento": 26268996.0
+  },
+  {
+   "amount": 39119875.0,
+   "percentage": 30,
+   "envio_21": 8215174.0,
+   "restante": 30904701.0,
+   "fondo_local": 9271410.0,
+   "sostenimiento": 21633291.0
+  },
+  {
+   "amount": 272137.0,
+   "percentage": 1,
+   "envio_21": 57149.0,
+   "restante": 214988.0,
+   "fondo_local": 2150.0,
+   "sostenimiento": 212838.0
+  },
+  {
+   "amount": 272137.0,
+   "percentage": 3,
+   "envio_21": 57149.0,
+   "restante": 214988.0,
+   "fondo_local": 6450.0,
+   "sostenimiento": 208538.0
+  },
+  {
+   "amount": 272137.0,
+   "percentage": 10,
+   "envio_21": 57149.0,
+   "restante": 214988.0,
+   "fondo_local": 21499.0,
+   "sostenimiento": 193489.0
+  },
+  {
+   "amount": 272137.0,
+   "percentage": 15,
+   "envio_21": 57149.0,
+   "restante": 214988.0,
+   "fondo_local": 32248.0,
+   "sostenimiento": 182740.0
+  },
+  {
+   "amount": 272137.0,
+   "percentage": 30,
+   "envio_21": 57149.0,
+   "restante": 214988.0,
+   "fondo_local": 64496.0,
+   "sostenimiento": 150492.0
+  },
+  {
+   "amount": 15814468.0,
+   "percentage": 1,
+   "envio_21": 3321038.0,
+   "restante": 12493430.0,
+   "fondo_local": 124934.0,
+   "sostenimiento": 12368496.0
+  },
+  {
+   "amount": 15814468.0,
+   "percentage": 10,
+   "envio_21": 3321038.0,
+   "restante": 12493430.0,
+   "fondo_local": 1249343.0,
+   "sostenimiento": 11244087.0
+  },
+  {
+   "amount": 15814468.0,
+   "percentage": 15,
+   "envio_21": 3321038.0,
+   "restante": 12493430.0,
+   "fondo_local": 1874015.0,
+   "sostenimiento": 10619415.0
+  },
+  {
+   "amount": 15814468.0,
+   "percentage": 21,
+   "envio_21": 3321038.0,
+   "restante": 12493430.0,
+   "fondo_local": 2623620.0,
+   "sostenimiento": 9869810.0
+  },
+  {
+   "amount": 15814468.0,
+   "percentage": 30,
+   "envio_21": 3321038.0,
+   "restante": 12493430.0,
+   "fondo_local": 3748029.0,
+   "sostenimiento": 8745401.0
+  },
+  {
+   "amount": 8990745.0,
+   "percentage": 1,
+   "envio_21": 1888056.0,
+   "restante": 7102689.0,
+   "fondo_local": 71027.0,
+   "sostenimiento": 7031662.0
+  },
+  {
+   "amount": 8990745.0,
+   "percentage": 10,
+   "envio_21": 1888056.0,
+   "restante": 7102689.0,
+   "fondo_local": 710269.0,
+   "sostenimiento": 6392420.0
+  },
+  {
+   "amount": 8990745.0,
+   "percentage": 15,
+   "envio_21": 1888056.0,
+   "restante": 7102689.0,
+   "fondo_local": 1065403.0,
+   "sostenimiento": 6037286.0
+  },
+  {
+   "amount": 8990745.0,
+   "percentage": 19,
+   "envio_21": 1888056.0,
+   "restante": 7102689.0,
+   "fondo_local": 1349511.0,
+   "sostenimiento": 5753178.0
+  },
+  {
+   "amount": 8990745.0,
+   "percentage": 30,
+   "envio_21": 1888056.0,
+   "restante": 7102689.0,
+   "fondo_local": 2130807.0,
+   "sostenimiento": 4971882.0
+  },
+  {
+   "amount": 13083095.0,
+   "percentage": 1,
+   "envio_21": 2747450.0,
+   "restante": 10335645.0,
+   "fondo_local": 103356.0,
+   "sostenimiento": 10232289.0
+  },
+  {
+   "amount": 13083095.0,
+   "percentage": 10,
+   "envio_21": 2747450.0,
+   "restante": 10335645.0,
+   "fondo_local": 1033565.0,
+   "sostenimiento": 9302080.0
+  },
+  {
+   "amount": 13083095.0,
+   "percentage": 15,
+   "envio_21": 2747450.0,
+   "restante": 10335645.0,
+   "fondo_local": 1550347.0,
+   "sostenimiento": 8785298.0
+  },
+  {
+   "amount": 13083095.0,
+   "percentage": 26,
+   "envio_21": 2747450.0,
+   "restante": 10335645.0,
+   "fondo_local": 2687268.0,
+   "sostenimiento": 7648377.0
+  },
+  {
+   "amount": 13083095.0,
+   "percentage": 30,
+   "envio_21": 2747450.0,
+   "restante": 10335645.0,
+   "fondo_local": 3100694.0,
+   "sostenimiento": 7234951.0
+  },
+  {
+   "amount": 20324629.0,
+   "percentage": 1,
+   "envio_21": 4268172.0,
+   "restante": 16056457.0,
+   "fondo_local": 160565.0,
+   "sostenimiento": 15895892.0
+  },
+  {
+   "amount": 20324629.0,
+   "percentage": 5,
+   "envio_21": 4268172.0,
+   "restante": 16056457.0,
+   "fondo_local": 802823.0,
+   "sostenimiento": 15253634.0
+  },
+  {
+   "amount": 20324629.0,
+   "percentage": 10,
+   "envio_21": 4268172.0,
+   "restante": 16056457.0,
+   "fondo_local": 1605646.0,
+   "sostenimiento": 14450811.0
+  },
+  {
+   "amount": 20324629.0,
+   "percentage": 15,
+   "envio_21": 4268172.0,
+   "restante": 16056457.0,
+   "fondo_local": 2408469.0,
+   "sostenimiento": 13647988.0
+  },
+  {
+   "amount": 20324629.0,
+   "percentage": 30,
+   "envio_21": 4268172.0,
+   "restante": 16056457.0,
+   "fondo_local": 4816937.0,
+   "sostenimiento": 11239520.0
+  },
+  {
+   "amount": 35993515.0,
+   "percentage": 1,
+   "envio_21": 7558638.0,
+   "restante": 28434877.0,
+   "fondo_local": 284349.0,
+   "sostenimiento": 28150528.0
+  },
+  {
+   "amount": 35993515.0,
+   "percentage": 10,
+   "envio_21": 7558638.0,
+   "restante": 28434877.0,
+   "fondo_local": 2843488.0,
+   "sostenimiento": 25591389.0
+  },
+  {
+   "amount": 35993515.0,
+   "percentage": 15,
+   "envio_21": 7558638.0,
+   "restante": 28434877.0,
+   "fondo_local": 4265232.0,
+   "sostenimiento": 24169645.0
+  },
+  {
+   "amount": 35993515.0,
+   "percentage": 28,
+   "envio_21": 7558638.0,
+   "restante": 28434877.0,
+   "fondo_local": 7961766.0,
+   "sostenimiento": 20473111.0
+  },
+  {
+   "amount": 35993515.0,
+   "percentage": 30,
+   "envio_21": 7558638.0,
+   "restante": 28434877.0,
+   "fondo_local": 8530463.0,
+   "sostenimiento": 19904414.0
+  },
+  {
+   "amount": 24571616.0,
+   "percentage": 1,
+   "envio_21": 5160039.0,
+   "restante": 19411577.0,
+   "fondo_local": 194116.0,
+   "sostenimiento": 19217461.0
+  },
+  {
+   "amount": 24571616.0,
+   "percentage": 10,
+   "envio_21": 5160039.0,
+   "restante": 19411577.0,
+   "fondo_local": 1941158.0,
+   "sostenimiento": 17470419.0
+  },
+  {
+   "amount": 24571616.0,
+   "percentage": 11,
+   "envio_21": 5160039.0,
+   "restante": 19411577.0,
+   "fondo_local": 2135273.0,
+   "sostenimiento": 17276304.0
+  },
+  {
+   "amount": 24571616.0,
+   "percentage": 15,
+   "envio_21": 5160039.0,
+   "restante": 19411577.0,
+   "fondo_local": 2911737.0,
+   "sostenimiento": 16499840.0
+  },
+  {
+   "amount": 24571616.0,
+   "percentage": 30,
+   "envio_21": 5160039.0,
+   "restante": 19411577.0,
+   "fondo_local": 5823473.0,
+   "sostenimiento": 13588104.0
+  },
+  {
+   "amount": 16118360.0,
+   "percentage": 1,
+   "envio_21": 3384856.0,
+   "restante": 12733504.0,
+   "fondo_local": 127335.0,
+   "sostenimiento": 12606169.0
+  },
+  {
+   "amount": 16118360.0,
+   "percentage": 7,
+   "envio_21": 3384856.0,
+   "restante": 12733504.0,
+   "fondo_local": 891345.0,
+   "sostenimiento": 11842159.0
+  },
+  {
+   "amount": 16118360.0,
+   "percentage": 10,
+   "envio_21": 3384856.0,
+   "restante": 12733504.0,
+   "fondo_local": 1273350.0,
+   "sostenimiento": 11460154.0
+  },
+  {
+   "amount": 16118360.0,
+   "percentage": 15,
+   "envio_21": 3384856.0,
+   "restante": 12733504.0,
+   "fondo_local": 1910026.0,
+   "sostenimiento": 10823478.0
+  },
+  {
+   "amount": 16118360.0,
+   "percentage": 30,
+   "envio_21": 3384856.0,
+   "restante": 12733504.0,
+   "fondo_local": 3820051.0,
+   "sostenimiento": 8913453.0
+  },
+  {
+   "amount": 21096598.0,
+   "percentage": 1,
+   "envio_21": 4430286.0,
+   "restante": 16666312.0,
+   "fondo_local": 166663.0,
+   "sostenimiento": 16499649.0
+  },
+  {
+   "amount": 21096598.0,
+   "percentage": 10,
+   "envio_21": 4430286.0,
+   "restante": 16666312.0,
+   "fondo_local": 1666631.0,
+   "sostenimiento": 14999681.0
+  },
+  {
+   "amount": 21096598.0,
+   "percentage": 15,
+   "envio_21": 4430286.0,
+   "restante": 16666312.0,
+   "fondo_local": 2499947.0,
+   "sostenimiento": 14166365.0
+  },
+  {
+   "amount": 21096598.0,
+   "percentage": 23,
+   "envio_21": 4430286.0,
+   "restante": 16666312.0,
+   "fondo_local": 3833252.0,
+   "sostenimiento": 12833060.0
+  },
+  {
+   "amount": 21096598.0,
+   "percentage": 30,
+   "envio_21": 4430286.0,
+   "restante": 16666312.0,
+   "fondo_local": 4999894.0,
+   "sostenimiento": 11666418.0
+  },
+  {
+   "amount": 44740806.0,
+   "percentage": 1,
+   "envio_21": 9395569.0,
+   "restante": 35345237.0,
+   "fondo_local": 353452.0,
+   "sostenimiento": 34991785.0
+  },
+  {
+   "amount": 44740806.0,
+   "percentage": 10,
+   "envio_21": 9395569.0,
+   "restante": 35345237.0,
+   "fondo_local": 3534524.0,
+   "sostenimiento": 31810713.0
+  },
+  {
+   "amount": 44740806.0,
+   "percentage": 15,
+   "envio_21": 9395569.0,
+   "restante": 35345237.0,
+   "fondo_local": 5301786.0,
+   "sostenimiento": 30043451.0
+  },
+  {
+   "amount": 44740806.0,
+   "percentage": 17,
+   "envio_21": 9395569.0,
+   "restante": 35345237.0,
+   "fondo_local": 6008690.0,
+   "sostenimiento": 29336547.0
+  },
+  {
+   "amount": 44740806.0,
+   "percentage": 30,
+   "envio_21": 9395569.0,
+   "restante": 35345237.0,
+   "fondo_local": 10603571.0,
+   "sostenimiento": 24741666.0
+  },
+  {
+   "amount": 36841571.0,
+   "percentage": 1,
+   "envio_21": 7736730.0,
+   "restante": 29104841.0,
+   "fondo_local": 291048.0,
+   "sostenimiento": 28813793.0
+  },
+  {
+   "amount": 36841571.0,
+   "percentage": 6,
+   "envio_21": 7736730.0,
+   "restante": 29104841.0,
+   "fondo_local": 1746290.0,
+   "sostenimiento": 27358551.0
+  },
+  {
+   "amount": 36841571.0,
+   "percentage": 10,
+   "envio_21": 7736730.0,
+   "restante": 29104841.0,
+   "fondo_local": 2910484.0,
+   "sostenimiento": 26194357.0
+  },
+  {
+   "amount": 36841571.0,
+   "percentage": 15,
+   "envio_21": 7736730.0,
+   "restante": 29104841.0,
+   "fondo_local": 4365726.0,
+   "sostenimiento": 24739115.0
+  },
+  {
+   "amount": 36841571.0,
+   "percentage": 30,
+   "envio_21": 7736730.0,
+   "restante": 29104841.0,
+   "fondo_local": 8731452.0,
+   "sostenimiento": 20373389.0
+  },
+  {
+   "amount": 30240798.0,
+   "percentage": 1,
+   "envio_21": 6350568.0,
+   "restante": 23890230.0,
+   "fondo_local": 238902.0,
+   "sostenimiento": 23651328.0
+  },
+  {
+   "amount": 30240798.0,
+   "percentage": 10,
+   "envio_21": 6350568.0,
+   "restante": 23890230.0,
+   "fondo_local": 2389023.0,
+   "sostenimiento": 21501207.0
+  },
+  {
+   "amount": 30240798.0,
+   "percentage": 13,
+   "envio_21": 6350568.0,
+   "restante": 23890230.0,
+   "fondo_local": 3105730.0,
+   "sostenimiento": 20784500.0
+  },
+  {
+   "amount": 30240798.0,
+   "percentage": 15,
+   "envio_21": 6350568.0,
+   "restante": 23890230.0,
+   "fondo_local": 3583535.0,
+   "sostenimiento": 20306695.0
+  },
+  {
+   "amount": 30240798.0,
+   "percentage": 30,
+   "envio_21": 6350568.0,
+   "restante": 23890230.0,
+   "fondo_local": 7167069.0,
+   "sostenimiento": 16723161.0
+  },
+  {
+   "amount": 29261543.0,
+   "percentage": 1,
+   "envio_21": 6144924.0,
+   "restante": 23116619.0,
+   "fondo_local": 231166.0,
+   "sostenimiento": 22885453.0
+  },
+  {
+   "amount": 29261543.0,
+   "percentage": 10,
+   "envio_21": 6144924.0,
+   "restante": 23116619.0,
+   "fondo_local": 2311662.0,
+   "sostenimiento": 20804957.0
+  },
+  {
+   "amount": 29261543.0,
+   "percentage": 15,
+   "envio_21": 6144924.0,
+   "restante": 23116619.0,
+   "fondo_local": 3467493.0,
+   "sostenimiento": 19649126.0
+  },
+  {
+   "amount": 29261543.0,
+   "percentage": 21,
+   "envio_21": 6144924.0,
+   "restante": 23116619.0,
+   "fondo_local": 4854490.0,
+   "sostenimiento": 18262129.0
+  },
+  {
+   "amount": 29261543.0,
+   "percentage": 30,
+   "envio_21": 6144924.0,
+   "restante": 23116619.0,
+   "fondo_local": 6934986.0,
+   "sostenimiento": 16181633.0
+  },
+  {
+   "amount": 31539420.0,
+   "percentage": 1,
+   "envio_21": 6623278.0,
+   "restante": 24916142.0,
+   "fondo_local": 249161.0,
+   "sostenimiento": 24666981.0
+  },
+  {
+   "amount": 31539420.0,
+   "percentage": 10,
+   "envio_21": 6623278.0,
+   "restante": 24916142.0,
+   "fondo_local": 2491614.0,
+   "sostenimiento": 22424528.0
+  },
+  {
+   "amount": 31539420.0,
+   "percentage": 14,
+   "envio_21": 6623278.0,
+   "restante": 24916142.0,
+   "fondo_local": 3488260.0,
+   "sostenimiento": 21427882.0
+  },
+  {
+   "amount": 31539420.0,
+   "percentage": 15,
+   "envio_21": 6623278.0,
+   "restante": 24916142.0,
+   "fondo_local": 3737421.0,
+   "sostenimiento": 21178721.0
+  },
+  {
+   "amount": 31539420.0,
+   "percentage": 30,
+   "envio_21": 6623278.0,
+   "restante": 24916142.0,
+   "fondo_local": 7474843.0,
+   "sostenimiento": 17441299.0
+  },
+  {
+   "amount": 4361686.0,
+   "percentage": 1,
+   "envio_21": 915954.0,
+   "restante": 3445732.0,
+   "fondo_local": 34457.0,
+   "sostenimiento": 3411275.0
+  },
+  {
+   "amount": 4361686.0,
+   "percentage": 10,
+   "envio_21": 915954.0,
+   "restante": 3445732.0,
+   "fondo_local": 344573.0,
+   "sostenimiento": 3101159.0
+  },
+  {
+   "amount": 4361686.0,
+   "percentage": 15,
+   "envio_21": 915954.0,
+   "restante": 3445732.0,
+   "fondo_local": 516860.0,
+   "sostenimiento": 2928872.0
+  },
+  {
+   "amount": 4361686.0,
+   "percentage": 27,
+   "envio_21": 915954.0,
+   "restante": 3445732.0,
+   "fondo_local": 930348.0,
+   "sostenimiento": 2515384.0
+  },
+  {
+   "amount": 4361686.0,
+   "percentage": 30,
+   "envio_21": 915954.0,
+   "restante": 3445732.0,
+   "fondo_local": 1033720.0,
+   "sostenimiento": 2412012.0
+  },
+  {
+   "amount": 43820594.0,
+   "percentage": 1,
+   "envio_21": 9202325.0,
+   "restante": 34618269.0,
+   "fondo_local": 346183.0,
+   "sostenimiento": 34272086.0
+  },
+  {
+   "amount": 43820594.0,
+   "percentage": 8,
+   "envio_21": 9202325.0,
+   "restante": 34618269.0,
+   "fondo_local": 2769462.0,
+   "sostenimiento": 31848807.0
+  },
+  {
+   "amount": 43820594.0,
+   "percentage": 10,
+   "envio_21": 9202325.0,
+   "restante": 34618269.0,
+   "fondo_local": 3461827.0,
+   "sostenimiento": 31156442.0
+  },
+  {
+   "amount": 43820594.0,
+   "percentage": 15,
+   "envio_21": 9202325.0,
+   "restante": 34618269.0,
+   "fondo_local": 5192740.0,
+   "sostenimiento": 29425529.0
+  },
+  {
+   "amount": 43820594.0,
+   "percentage": 30,
+   "envio_21": 9202325.0,
+   "restante": 34618269.0,
+   "fondo_local": 10385481.0,
+   "sostenimiento": 24232788.0
+  },
+  {
+   "amount": 39228234.0,
+   "percentage": 1,
+   "envio_21": 8237929.0,
+   "restante": 30990305.0,
+   "fondo_local": 309903.0,
+   "sostenimiento": 30680402.0
+  },
+  {
+   "amount": 39228234.0,
+   "percentage": 10,
+   "envio_21": 8237929.0,
+   "restante": 30990305.0,
+   "fondo_local": 3099031.0,
+   "sostenimiento": 27891274.0
+  },
+  {
+   "amount": 39228234.0,
+   "percentage": 13,
+   "envio_21": 8237929.0,
+   "restante": 30990305.0,
+   "fondo_local": 4028740.0,
+   "sostenimiento": 26961565.0
+  },
+  {
+   "amount": 39228234.0,
+   "percentage": 15,
+   "envio_21": 8237929.0,
+   "restante": 30990305.0,
+   "fondo_local": 4648546.0,
+   "sostenimiento": 26341759.0
+  },
+  {
+   "amount": 39228234.0,
+   "percentage": 30,
+   "envio_21": 8237929.0,
+   "restante": 30990305.0,
+   "fondo_local": 9297092.0,
+   "sostenimiento": 21693213.0
+  },
+  {
+   "amount": 21789462.0,
+   "percentage": 1,
+   "envio_21": 4575787.0,
+   "restante": 17213675.0,
+   "fondo_local": 172137.0,
+   "sostenimiento": 17041538.0
+  },
+  {
+   "amount": 21789462.0,
+   "percentage": 7,
+   "envio_21": 4575787.0,
+   "restante": 17213675.0,
+   "fondo_local": 1204957.0,
+   "sostenimiento": 16008718.0
+  },
+  {
+   "amount": 21789462.0,
+   "percentage": 10,
+   "envio_21": 4575787.0,
+   "restante": 17213675.0,
+   "fondo_local": 1721368.0,
+   "sostenimiento": 15492307.0
+  },
+  {
+   "amount": 21789462.0,
+   "percentage": 15,
+   "envio_21": 4575787.0,
+   "restante": 17213675.0,
+   "fondo_local": 2582051.0,
+   "sostenimiento": 14631624.0
+  },
+  {
+   "amount": 21789462.0,
+   "percentage": 30,
+   "envio_21": 4575787.0,
+   "restante": 17213675.0,
+   "fondo_local": 5164103.0,
+   "sostenimiento": 12049572.0
+  },
+  {
+   "amount": 33683082.0,
+   "percentage": 1,
+   "envio_21": 7073447.0,
+   "restante": 26609635.0,
+   "fondo_local": 266096.0,
+   "sostenimiento": 26343539.0
+  },
+  {
+   "amount": 33683082.0,
+   "percentage": 4,
+   "envio_21": 7073447.0,
+   "restante": 26609635.0,
+   "fondo_local": 1064385.0,
+   "sostenimiento": 25545250.0
+  },
+  {
+   "amount": 33683082.0,
+   "percentage": 10,
+   "envio_21": 7073447.0,
+   "restante": 26609635.0,
+   "fondo_local": 2660964.0,
+   "sostenimiento": 23948671.0
+  },
+  {
+   "amount": 33683082.0,
+   "percentage": 15,
+   "envio_21": 7073447.0,
+   "restante": 26609635.0,
+   "fondo_local": 3991445.0,
+   "sostenimiento": 22618190.0
+  },
+  {
+   "amount": 33683082.0,
+   "percentage": 30,
+   "envio_21": 7073447.0,
+   "restante": 26609635.0,
+   "fondo_local": 7982891.0,
+   "sostenimiento": 18626744.0
+  },
+  {
+   "amount": 10497096.0,
+   "percentage": 1,
+   "envio_21": 2204390.0,
+   "restante": 8292706.0,
+   "fondo_local": 82927.0,
+   "sostenimiento": 8209779.0
+  },
+  {
+   "amount": 10497096.0,
+   "percentage": 10,
+   "envio_21": 2204390.0,
+   "restante": 8292706.0,
+   "fondo_local": 829271.0,
+   "sostenimiento": 7463435.0
+  },
+  {
+   "amount": 10497096.0,
+   "percentage": 15,
+   "envio_21": 2204390.0,
+   "restante": 8292706.0,
+   "fondo_local": 1243906.0,
+   "sostenimiento": 7048800.0
+  },
+  {
+   "amount": 10497096.0,
+   "percentage": 20,
+   "envio_21": 2204390.0,
+   "restante": 8292706.0,
+   "fondo_local": 1658541.0,
+   "sostenimiento": 6634165.0
+  },
+  {
+   "amount": 10497096.0,
+   "percentage": 30,
+   "envio_21": 2204390.0,
+   "restante": 8292706.0,
+   "fondo_local": 2487812.0,
+   "sostenimiento": 5804894.0
+  },
+  {
+   "amount": 15052449.0,
+   "percentage": 1,
+   "envio_21": 3161014.0,
+   "restante": 11891435.0,
+   "fondo_local": 118914.0,
+   "sostenimiento": 11772521.0
+  },
+  {
+   "amount": 15052449.0,
+   "percentage": 8,
+   "envio_21": 3161014.0,
+   "restante": 11891435.0,
+   "fondo_local": 951315.0,
+   "sostenimiento": 10940120.0
+  },
+  {
+   "amount": 15052449.0,
+   "percentage": 10,
+   "envio_21": 3161014.0,
+   "restante": 11891435.0,
+   "fondo_local": 1189144.0,
+   "sostenimiento": 10702291.0
+  },
+  {
+   "amount": 15052449.0,
+   "percentage": 15,
+   "envio_21": 3161014.0,
+   "restante": 11891435.0,
+   "fondo_local": 1783715.0,
+   "sostenimiento": 10107720.0
+  },
+  {
+   "amount": 15052449.0,
+   "percentage": 30,
+   "envio_21": 3161014.0,
+   "restante": 11891435.0,
+   "fondo_local": 3567431.0,
+   "sostenimiento": 8324004.0
+  },
+  {
+   "amount": 27707251.0,
+   "percentage": 1,
+   "envio_21": 5818523.0,
+   "restante": 21888728.0,
+   "fondo_local": 218887.0,
+   "sostenimiento": 21669841.0
+  },
+  {
+   "amount": 27707251.0,
+   "percentage": 10,
+   "envio_21": 5818523.0,
+   "restante": 21888728.0,
+   "fondo_local": 2188873.0,
+   "sostenimiento": 19699855.0
+  },
+  {
+   "amount": 27707251.0,
+   "percentage": 15,
+   "envio_21": 5818523.0,
+   "restante": 21888728.0,
+   "fondo_local": 3283309.0,
+   "sostenimiento": 18605419.0
+  },
+  {
+   "amount": 27707251.0,
+   "percentage": 30,
+   "envio_21": 5818523.0,
+   "restante": 21888728.0,
+   "fondo_local": 6566618.0,
+   "sostenimiento": 15322110.0
+  },
+  {
+   "amount": 15997009.0,
+   "percentage": 1,
+   "envio_21": 3359372.0,
+   "restante": 12637637.0,
+   "fondo_local": 126376.0,
+   "sostenimiento": 12511261.0
+  },
+  {
+   "amount": 15997009.0,
+   "percentage": 8,
+   "envio_21": 3359372.0,
+   "restante": 12637637.0,
+   "fondo_local": 1011011.0,
+   "sostenimiento": 11626626.0
+  },
+  {
+   "amount": 15997009.0,
+   "percentage": 10,
+   "envio_21": 3359372.0,
+   "restante": 12637637.0,
+   "fondo_local": 1263764.0,
+   "sostenimiento": 11373873.0
+  },
+  {
+   "amount": 15997009.0,
+   "percentage": 15,
+   "envio_21": 3359372.0,
+   "restante": 12637637.0,
+   "fondo_local": 1895646.0,
+   "sostenimiento": 10741991.0
+  },
+  {
+   "amount": 15997009.0,
+   "percentage": 30,
+   "envio_21": 3359372.0,
+   "restante": 12637637.0,
+   "fondo_local": 3791291.0,
+   "sostenimiento": 8846346.0
+  },
+  {
+   "amount": 2477987.0,
+   "percentage": 1,
+   "envio_21": 520377.0,
+   "restante": 1957610.0,
+   "fondo_local": 19576.0,
+   "sostenimiento": 1938034.0
+  },
+  {
+   "amount": 2477987.0,
+   "percentage": 5,
+   "envio_21": 520377.0,
+   "restante": 1957610.0,
+   "fondo_local": 97881.0,
+   "sostenimiento": 1859729.0
+  },
+  {
+   "amount": 2477987.0,
+   "percentage": 10,
+   "envio_21": 520377.0,
+   "restante": 1957610.0,
+   "fondo_local": 195761.0,
+   "sostenimiento": 1761849.0
+  },
+  {
+   "amount": 2477987.0,
+   "percentage": 15,
+   "envio_21": 520377.0,
+   "restante": 1957610.0,
+   "fondo_local": 293642.0,
+   "sostenimiento": 1663968.0
+  },
+  {
+   "amount": 2477987.0,
+   "percentage": 30,
+   "envio_21": 520377.0,
+   "restante": 1957610.0,
+   "fondo_local": 587283.0,
+   "sostenimiento": 1370327.0
+  },
+  {
+   "amount": 2130485.0,
+   "percentage": 1,
+   "envio_21": 447402.0,
+   "restante": 1683083.0,
+   "fondo_local": 16831.0,
+   "sostenimiento": 1666252.0
+  },
+  {
+   "amount": 2130485.0,
+   "percentage": 10,
+   "envio_21": 447402.0,
+   "restante": 1683083.0,
+   "fondo_local": 168308.0,
+   "sostenimiento": 1514775.0
+  },
+  {
+   "amount": 2130485.0,
+   "percentage": 15,
+   "envio_21": 447402.0,
+   "restante": 1683083.0,
+   "fondo_local": 252462.0,
+   "sostenimiento": 1430621.0
+  },
+  {
+   "amount": 2130485.0,
+   "percentage": 23,
+   "envio_21": 447402.0,
+   "restante": 1683083.0,
+   "fondo_local": 387109.0,
+   "sostenimiento": 1295974.0
+  },
+  {
+   "amount": 2130485.0,
+   "percentage": 30,
+   "envio_21": 447402.0,
+   "restante": 1683083.0,
+   "fondo_local": 504925.0,
+   "sostenimiento": 1178158.0
+  },
+  {
+   "amount": 33326497.0,
+   "percentage": 1,
+   "envio_21": 6998564.0,
+   "restante": 26327933.0,
+   "fondo_local": 263279.0,
+   "sostenimiento": 26064654.0
+  },
+  {
+   "amount": 33326497.0,
+   "percentage": 10,
+   "envio_21": 6998564.0,
+   "restante": 26327933.0,
+   "fondo_local": 2632793.0,
+   "sostenimiento": 23695140.0
+  },
+  {
+   "amount": 33326497.0,
+   "percentage": 11,
+   "envio_21": 6998564.0,
+   "restante": 26327933.0,
+   "fondo_local": 2896073.0,
+   "sostenimiento": 23431860.0
+  },
+  {
+   "amount": 33326497.0,
+   "percentage": 15,
+   "envio_21": 6998564.0,
+   "restante": 26327933.0,
+   "fondo_local": 3949190.0,
+   "sostenimiento": 22378743.0
+  },
+  {
+   "amount": 33326497.0,
+   "percentage": 30,
+   "envio_21": 6998564.0,
+   "restante": 26327933.0,
+   "fondo_local": 7898380.0,
+   "sostenimiento": 18429553.0
+  },
+  {
+   "amount": 20210791.0,
+   "percentage": 1,
+   "envio_21": 4244266.0,
+   "restante": 15966525.0,
+   "fondo_local": 159665.0,
+   "sostenimiento": 15806860.0
+  },
+  {
+   "amount": 20210791.0,
+   "percentage": 10,
+   "envio_21": 4244266.0,
+   "restante": 15966525.0,
+   "fondo_local": 1596653.0,
+   "sostenimiento": 14369872.0
+  },
+  {
+   "amount": 20210791.0,
+   "percentage": 15,
+   "envio_21": 4244266.0,
+   "restante": 15966525.0,
+   "fondo_local": 2394979.0,
+   "sostenimiento": 13571546.0
+  },
+  {
+   "amount": 20210791.0,
+   "percentage": 16,
+   "envio_21": 4244266.0,
+   "restante": 15966525.0,
+   "fondo_local": 2554644.0,
+   "sostenimiento": 13411881.0
+  },
+  {
+   "amount": 20210791.0,
+   "percentage": 30,
+   "envio_21": 4244266.0,
+   "restante": 15966525.0,
+   "fondo_local": 4789958.0,
+   "sostenimiento": 11176567.0
+  },
+  {
+   "amount": 40713419.0,
+   "percentage": 1,
+   "envio_21": 8549818.0,
+   "restante": 32163601.0,
+   "fondo_local": 321636.0,
+   "sostenimiento": 31841965.0
+  },
+  {
+   "amount": 40713419.0,
+   "percentage": 10,
+   "envio_21": 8549818.0,
+   "restante": 32163601.0,
+   "fondo_local": 3216360.0,
+   "sostenimiento": 28947241.0
+  },
+  {
+   "amount": 40713419.0,
+   "percentage": 15,
+   "envio_21": 8549818.0,
+   "restante": 32163601.0,
+   "fondo_local": 4824540.0,
+   "sostenimiento": 27339061.0
+  },
+  {
+   "amount": 40713419.0,
+   "percentage": 29,
+   "envio_21": 8549818.0,
+   "restante": 32163601.0,
+   "fondo_local": 9327444.0,
+   "sostenimiento": 22836157.0
+  },
+  {
+   "amount": 40713419.0,
+   "percentage": 30,
+   "envio_21": 8549818.0,
+   "restante": 32163601.0,
+   "fondo_local": 9649080.0,
+   "sostenimiento": 22514521.0
+  },
+  {
+   "amount": 44150314.0,
+   "percentage": 1,
+   "envio_21": 9271566.0,
+   "restante": 34878748.0,
+   "fondo_local": 348787.0,
+   "sostenimiento": 34529961.0
+  },
+  {
+   "amount": 44150314.0,
+   "percentage": 10,
+   "envio_21": 9271566.0,
+   "restante": 34878748.0,
+   "fondo_local": 3487875.0,
+   "sostenimiento": 31390873.0
+  },
+  {
+   "amount": 44150314.0,
+   "percentage": 15,
+   "envio_21": 9271566.0,
+   "restante": 34878748.0,
+   "fondo_local": 5231812.0,
+   "sostenimiento": 29646936.0
+  },
+  {
+   "amount": 44150314.0,
+   "percentage": 25,
+   "envio_21": 9271566.0,
+   "restante": 34878748.0,
+   "fondo_local": 8719687.0,
+   "sostenimiento": 26159061.0
+  },
+  {
+   "amount": 44150314.0,
+   "percentage": 30,
+   "envio_21": 9271566.0,
+   "restante": 34878748.0,
+   "fondo_local": 10463624.0,
+   "sostenimiento": 24415124.0
+  },
+  {
+   "amount": 4834172.0,
+   "percentage": 1,
+   "envio_21": 1015176.0,
+   "restante": 3818996.0,
+   "fondo_local": 38190.0,
+   "sostenimiento": 3780806.0
+  },
+  {
+   "amount": 4834172.0,
+   "percentage": 10,
+   "envio_21": 1015176.0,
+   "restante": 3818996.0,
+   "fondo_local": 381900.0,
+   "sostenimiento": 3437096.0
+  },
+  {
+   "amount": 4834172.0,
+   "percentage": 15,
+   "envio_21": 1015176.0,
+   "restante": 3818996.0,
+   "fondo_local": 572849.0,
+   "sostenimiento": 3246147.0
+  },
+  {
+   "amount": 4834172.0,
+   "percentage": 26,
+   "envio_21": 1015176.0,
+   "restante": 3818996.0,
+   "fondo_local": 992939.0,
+   "sostenimiento": 2826057.0
+  },
+  {
+   "amount": 4834172.0,
+   "percentage": 30,
+   "envio_21": 1015176.0,
+   "restante": 3818996.0,
+   "fondo_local": 1145699.0,
+   "sostenimiento": 2673297.0
+  },
+  {
+   "amount": 35801488.0,
+   "percentage": 1,
+   "envio_21": 7518312.0,
+   "restante": 28283176.0,
+   "fondo_local": 282832.0,
+   "sostenimiento": 28000344.0
+  },
+  {
+   "amount": 35801488.0,
+   "percentage": 10,
+   "envio_21": 7518312.0,
+   "restante": 28283176.0,
+   "fondo_local": 2828318.0,
+   "sostenimiento": 25454858.0
+  },
+  {
+   "amount": 35801488.0,
+   "percentage": 15,
+   "envio_21": 7518312.0,
+   "restante": 28283176.0,
+   "fondo_local": 4242476.0,
+   "sostenimiento": 24040700.0
+  },
+  {
+   "amount": 35801488.0,
+   "percentage": 24,
+   "envio_21": 7518312.0,
+   "restante": 28283176.0,
+   "fondo_local": 6787962.0,
+   "sostenimiento": 21495214.0
+  },
+  {
+   "amount": 35801488.0,
+   "percentage": 30,
+   "envio_21": 7518312.0,
+   "restante": 28283176.0,
+   "fondo_local": 8484953.0,
+   "sostenimiento": 19798223.0
+  },
+  {
+   "amount": 5432434.0,
+   "percentage": 1,
+   "envio_21": 1140811.0,
+   "restante": 4291623.0,
+   "fondo_local": 42916.0,
+   "sostenimiento": 4248707.0
+  },
+  {
+   "amount": 5432434.0,
+   "percentage": 10,
+   "envio_21": 1140811.0,
+   "restante": 4291623.0,
+   "fondo_local": 429162.0,
+   "sostenimiento": 3862461.0
+  },
+  {
+   "amount": 5432434.0,
+   "percentage": 15,
+   "envio_21": 1140811.0,
+   "restante": 4291623.0,
+   "fondo_local": 643743.0,
+   "sostenimiento": 3647880.0
+  },
+  {
+   "amount": 5432434.0,
+   "percentage": 28,
+   "envio_21": 1140811.0,
+   "restante": 4291623.0,
+   "fondo_local": 1201654.0,
+   "sostenimiento": 3089969.0
+  },
+  {
+   "amount": 5432434.0,
+   "percentage": 30,
+   "envio_21": 1140811.0,
+   "restante": 4291623.0,
+   "fondo_local": 1287487.0,
+   "sostenimiento": 3004136.0
+  },
+  {
+   "amount": 10045401.0,
+   "percentage": 1,
+   "envio_21": 2109534.0,
+   "restante": 7935867.0,
+   "fondo_local": 79359.0,
+   "sostenimiento": 7856508.0
+  },
+  {
+   "amount": 10045401.0,
+   "percentage": 10,
+   "envio_21": 2109534.0,
+   "restante": 7935867.0,
+   "fondo_local": 793587.0,
+   "sostenimiento": 7142280.0
+  },
+  {
+   "amount": 10045401.0,
+   "percentage": 15,
+   "envio_21": 2109534.0,
+   "restante": 7935867.0,
+   "fondo_local": 1190380.0,
+   "sostenimiento": 6745487.0
+  },
+  {
+   "amount": 10045401.0,
+   "percentage": 18,
+   "envio_21": 2109534.0,
+   "restante": 7935867.0,
+   "fondo_local": 1428456.0,
+   "sostenimiento": 6507411.0
+  },
+  {
+   "amount": 10045401.0,
+   "percentage": 30,
+   "envio_21": 2109534.0,
+   "restante": 7935867.0,
+   "fondo_local": 2380760.0,
+   "sostenimiento": 5555107.0
+  },
+  {
+   "amount": 25797914.0,
+   "percentage": 1,
+   "envio_21": 5417562.0,
+   "restante": 20380352.0,
+   "fondo_local": 203804.0,
+   "sostenimiento": 20176548.0
+  },
+  {
+   "amount": 25797914.0,
+   "percentage": 10,
+   "envio_21": 5417562.0,
+   "restante": 20380352.0,
+   "fondo_local": 2038035.0,
+   "sostenimiento": 18342317.0
+  },
+  {
+   "amount": 25797914.0,
+   "percentage": 15,
+   "envio_21": 5417562.0,
+   "restante": 20380352.0,
+   "fondo_local": 3057053.0,
+   "sostenimiento": 17323299.0
+  },
+  {
+   "amount": 25797914.0,
+   "percentage": 25,
+   "envio_21": 5417562.0,
+   "restante": 20380352.0,
+   "fondo_local": 5095088.0,
+   "sostenimiento": 15285264.0
+  },
+  {
+   "amount": 25797914.0,
+   "percentage": 30,
+   "envio_21": 5417562.0,
+   "restante": 20380352.0,
+   "fondo_local": 6114106.0,
+   "sostenimiento": 14266246.0
+  },
+  {
+   "amount": 38066529.0,
+   "percentage": 1,
+   "envio_21": 7993971.0,
+   "restante": 30072558.0,
+   "fondo_local": 300726.0,
+   "sostenimiento": 29771832.0
+  },
+  {
+   "amount": 38066529.0,
+   "percentage": 10,
+   "envio_21": 7993971.0,
+   "restante": 30072558.0,
+   "fondo_local": 3007256.0,
+   "sostenimiento": 27065302.0
+  },
+  {
+   "amount": 38066529.0,
+   "percentage": 15,
+   "envio_21": 7993971.0,
+   "restante": 30072558.0,
+   "fondo_local": 4510884.0,
+   "sostenimiento": 25561674.0
+  },
+  {
+   "amount": 38066529.0,
+   "percentage": 30,
+   "envio_21": 7993971.0,
+   "restante": 30072558.0,
+   "fondo_local": 9021767.0,
+   "sostenimiento": 21050791.0
+  },
+  {
+   "amount": 25110447.0,
+   "percentage": 1,
+   "envio_21": 5273194.0,
+   "restante": 19837253.0,
+   "fondo_local": 198373.0,
+   "sostenimiento": 19638880.0
+  },
+  {
+   "amount": 25110447.0,
+   "percentage": 10,
+   "envio_21": 5273194.0,
+   "restante": 19837253.0,
+   "fondo_local": 1983725.0,
+   "sostenimiento": 17853528.0
+  },
+  {
+   "amount": 25110447.0,
+   "percentage": 15,
+   "envio_21": 5273194.0,
+   "restante": 19837253.0,
+   "fondo_local": 2975588.0,
+   "sostenimiento": 16861665.0
+  },
+  {
+   "amount": 25110447.0,
+   "percentage": 16,
+   "envio_21": 5273194.0,
+   "restante": 19837253.0,
+   "fondo_local": 3173960.0,
+   "sostenimiento": 16663293.0
+  },
+  {
+   "amount": 25110447.0,
+   "percentage": 30,
+   "envio_21": 5273194.0,
+   "restante": 19837253.0,
+   "fondo_local": 5951176.0,
+   "sostenimiento": 13886077.0
+  },
+  {
+   "amount": 40352866.0,
+   "percentage": 1,
+   "envio_21": 8474102.0,
+   "restante": 31878764.0,
+   "fondo_local": 318788.0,
+   "sostenimiento": 31559976.0
+  },
+  {
+   "amount": 40352866.0,
+   "percentage": 10,
+   "envio_21": 8474102.0,
+   "restante": 31878764.0,
+   "fondo_local": 3187876.0,
+   "sostenimiento": 28690888.0
+  },
+  {
+   "amount": 40352866.0,
+   "percentage": 15,
+   "envio_21": 8474102.0,
+   "restante": 31878764.0,
+   "fondo_local": 4781815.0,
+   "sostenimiento": 27096949.0
+  },
+  {
+   "amount": 40352866.0,
+   "percentage": 23,
+   "envio_21": 8474102.0,
+   "restante": 31878764.0,
+   "fondo_local": 7332116.0,
+   "sostenimiento": 24546648.0
+  },
+  {
+   "amount": 40352866.0,
+   "percentage": 30,
+   "envio_21": 8474102.0,
+   "restante": 31878764.0,
+   "fondo_local": 9563629.0,
+   "sostenimiento": 22315135.0
+  },
+  {
+   "amount": 10043624.0,
+   "percentage": 1,
+   "envio_21": 2109161.0,
+   "restante": 7934463.0,
+   "fondo_local": 79345.0,
+   "sostenimiento": 7855118.0
+  },
+  {
+   "amount": 10043624.0,
+   "percentage": 10,
+   "envio_21": 2109161.0,
+   "restante": 7934463.0,
+   "fondo_local": 793446.0,
+   "sostenimiento": 7141017.0
+  },
+  {
+   "amount": 10043624.0,
+   "percentage": 15,
+   "envio_21": 2109161.0,
+   "restante": 7934463.0,
+   "fondo_local": 1190169.0,
+   "sostenimiento": 6744294.0
+  },
+  {
+   "amount": 10043624.0,
+   "percentage": 25,
+   "envio_21": 2109161.0,
+   "restante": 7934463.0,
+   "fondo_local": 1983616.0,
+   "sostenimiento": 5950847.0
+  },
+  {
+   "amount": 10043624.0,
+   "percentage": 30,
+   "envio_21": 2109161.0,
+   "restante": 7934463.0,
+   "fondo_local": 2380339.0,
+   "sostenimiento": 5554124.0
+  },
+  {
+   "amount": 7577645.0,
+   "percentage": 1,
+   "envio_21": 1591305.0,
+   "restante": 5986340.0,
+   "fondo_local": 59863.0,
+   "sostenimiento": 5926477.0
+  },
+  {
+   "amount": 7577645.0,
+   "percentage": 10,
+   "envio_21": 1591305.0,
+   "restante": 5986340.0,
+   "fondo_local": 598634.0,
+   "sostenimiento": 5387706.0
+  },
+  {
+   "amount": 7577645.0,
+   "percentage": 15,
+   "envio_21": 1591305.0,
+   "restante": 5986340.0,
+   "fondo_local": 897951.0,
+   "sostenimiento": 5088389.0
+  },
+  {
+   "amount": 7577645.0,
+   "percentage": 19,
+   "envio_21": 1591305.0,
+   "restante": 5986340.0,
+   "fondo_local": 1137405.0,
+   "sostenimiento": 4848935.0
+  },
+  {
+   "amount": 7577645.0,
+   "percentage": 30,
+   "envio_21": 1591305.0,
+   "restante": 5986340.0,
+   "fondo_local": 1795902.0,
+   "sostenimiento": 4190438.0
+  },
+  {
+   "amount": 6483108.0,
+   "percentage": 1,
+   "envio_21": 1361453.0,
+   "restante": 5121655.0,
+   "fondo_local": 51217.0,
+   "sostenimiento": 5070438.0
+  },
+  {
+   "amount": 6483108.0,
+   "percentage": 8,
+   "envio_21": 1361453.0,
+   "restante": 5121655.0,
+   "fondo_local": 409732.0,
+   "sostenimiento": 4711923.0
+  },
+  {
+   "amount": 6483108.0,
+   "percentage": 10,
+   "envio_21": 1361453.0,
+   "restante": 5121655.0,
+   "fondo_local": 512166.0,
+   "sostenimiento": 4609489.0
+  },
+  {
+   "amount": 6483108.0,
+   "percentage": 15,
+   "envio_21": 1361453.0,
+   "restante": 5121655.0,
+   "fondo_local": 768248.0,
+   "sostenimiento": 4353407.0
+  },
+  {
+   "amount": 6483108.0,
+   "percentage": 30,
+   "envio_21": 1361453.0,
+   "restante": 5121655.0,
+   "fondo_local": 1536497.0,
+   "sostenimiento": 3585158.0
+  },
+  {
+   "amount": 29631975.0,
+   "percentage": 1,
+   "envio_21": 6222715.0,
+   "restante": 23409260.0,
+   "fondo_local": 234093.0,
+   "sostenimiento": 23175167.0
+  },
+  {
+   "amount": 29631975.0,
+   "percentage": 10,
+   "envio_21": 6222715.0,
+   "restante": 23409260.0,
+   "fondo_local": 2340926.0,
+   "sostenimiento": 21068334.0
+  },
+  {
+   "amount": 29631975.0,
+   "percentage": 15,
+   "envio_21": 6222715.0,
+   "restante": 23409260.0,
+   "fondo_local": 3511389.0,
+   "sostenimiento": 19897871.0
+  },
+  {
+   "amount": 29631975.0,
+   "percentage": 30,
+   "envio_21": 6222715.0,
+   "restante": 23409260.0,
+   "fondo_local": 7022778.0,
+   "sostenimiento": 16386482.0
+  },
+  {
+   "amount": 11164482.0,
+   "percentage": 1,
+   "envio_21": 2344541.0,
+   "restante": 8819941.0,
+   "fondo_local": 88199.0,
+   "sostenimiento": 8731742.0
+  },
+  {
+   "amount": 11164482.0,
+   "percentage": 10,
+   "envio_21": 2344541.0,
+   "restante": 8819941.0,
+   "fondo_local": 881994.0,
+   "sostenimiento": 7937947.0
+  },
+  {
+   "amount": 11164482.0,
+   "percentage": 15,
+   "envio_21": 2344541.0,
+   "restante": 8819941.0,
+   "fondo_local": 1322991.0,
+   "sostenimiento": 7496950.0
+  },
+  {
+   "amount": 11164482.0,
+   "percentage": 21,
+   "envio_21": 2344541.0,
+   "restante": 8819941.0,
+   "fondo_local": 1852188.0,
+   "sostenimiento": 6967753.0
+  },
+  {
+   "amount": 11164482.0,
+   "percentage": 30,
+   "envio_21": 2344541.0,
+   "restante": 8819941.0,
+   "fondo_local": 2645982.0,
+   "sostenimiento": 6173959.0
+  },
+  {
+   "amount": 12812835.0,
+   "percentage": 1,
+   "envio_21": 2690695.0,
+   "restante": 10122140.0,
+   "fondo_local": 101221.0,
+   "sostenimiento": 10020919.0
+  },
+  {
+   "amount": 12812835.0,
+   "percentage": 10,
+   "envio_21": 2690695.0,
+   "restante": 10122140.0,
+   "fondo_local": 1012214.0,
+   "sostenimiento": 9109926.0
+  },
+  {
+   "amount": 12812835.0,
+   "percentage": 13,
+   "envio_21": 2690695.0,
+   "restante": 10122140.0,
+   "fondo_local": 1315878.0,
+   "sostenimiento": 8806262.0
+  },
+  {
+   "amount": 12812835.0,
+   "percentage": 15,
+   "envio_21": 2690695.0,
+   "restante": 10122140.0,
+   "fondo_local": 1518321.0,
+   "sostenimiento": 8603819.0
+  },
+  {
+   "amount": 12812835.0,
+   "percentage": 30,
+   "envio_21": 2690695.0,
+   "restante": 10122140.0,
+   "fondo_local": 3036642.0,
+   "sostenimiento": 7085498.0
+  },
+  {
+   "amount": 23399593.0,
+   "percentage": 1,
+   "envio_21": 4913915.0,
+   "restante": 18485678.0,
+   "fondo_local": 184857.0,
+   "sostenimiento": 18300821.0
+  },
+  {
+   "amount": 23399593.0,
+   "percentage": 5,
+   "envio_21": 4913915.0,
+   "restante": 18485678.0,
+   "fondo_local": 924284.0,
+   "sostenimiento": 17561394.0
+  },
+  {
+   "amount": 23399593.0,
+   "percentage": 10,
+   "envio_21": 4913915.0,
+   "restante": 18485678.0,
+   "fondo_local": 1848568.0,
+   "sostenimiento": 16637110.0
+  },
+  {
+   "amount": 23399593.0,
+   "percentage": 15,
+   "envio_21": 4913915.0,
+   "restante": 18485678.0,
+   "fondo_local": 2772852.0,
+   "sostenimiento": 15712826.0
+  },
+  {
+   "amount": 23399593.0,
+   "percentage": 30,
+   "envio_21": 4913915.0,
+   "restante": 18485678.0,
+   "fondo_local": 5545703.0,
+   "sostenimiento": 12939975.0
+  },
+  {
+   "amount": 29073674.0,
+   "percentage": 1,
+   "envio_21": 6105472.0,
+   "restante": 22968202.0,
+   "fondo_local": 229682.0,
+   "sostenimiento": 22738520.0
+  },
+  {
+   "amount": 29073674.0,
+   "percentage": 10,
+   "envio_21": 6105472.0,
+   "restante": 22968202.0,
+   "fondo_local": 2296820.0,
+   "sostenimiento": 20671382.0
+  },
+  {
+   "amount": 29073674.0,
+   "percentage": 15,
+   "envio_21": 6105472.0,
+   "restante": 22968202.0,
+   "fondo_local": 3445230.0,
+   "sostenimiento": 19522972.0
+  },
+  {
+   "amount": 29073674.0,
+   "percentage": 22,
+   "envio_21": 6105472.0,
+   "restante": 22968202.0,
+   "fondo_local": 5053004.0,
+   "sostenimiento": 17915198.0
+  },
+  {
+   "amount": 29073674.0,
+   "percentage": 30,
+   "envio_21": 6105472.0,
+   "restante": 22968202.0,
+   "fondo_local": 6890461.0,
+   "sostenimiento": 16077741.0
+  },
+  {
+   "amount": 27788495.0,
+   "percentage": 1,
+   "envio_21": 5835584.0,
+   "restante": 21952911.0,
+   "fondo_local": 219529.0,
+   "sostenimiento": 21733382.0
+  },
+  {
+   "amount": 27788495.0,
+   "percentage": 10,
+   "envio_21": 5835584.0,
+   "restante": 21952911.0,
+   "fondo_local": 2195291.0,
+   "sostenimiento": 19757620.0
+  },
+  {
+   "amount": 27788495.0,
+   "percentage": 15,
+   "envio_21": 5835584.0,
+   "restante": 21952911.0,
+   "fondo_local": 3292937.0,
+   "sostenimiento": 18659974.0
+  },
+  {
+   "amount": 27788495.0,
+   "percentage": 27,
+   "envio_21": 5835584.0,
+   "restante": 21952911.0,
+   "fondo_local": 5927286.0,
+   "sostenimiento": 16025625.0
+  },
+  {
+   "amount": 27788495.0,
+   "percentage": 30,
+   "envio_21": 5835584.0,
+   "restante": 21952911.0,
+   "fondo_local": 6585873.0,
+   "sostenimiento": 15367038.0
+  },
+  {
+   "amount": 29904198.0,
+   "percentage": 1,
+   "envio_21": 6279882.0,
+   "restante": 23624316.0,
+   "fondo_local": 236243.0,
+   "sostenimiento": 23388073.0
+  },
+  {
+   "amount": 29904198.0,
+   "percentage": 10,
+   "envio_21": 6279882.0,
+   "restante": 23624316.0,
+   "fondo_local": 2362432.0,
+   "sostenimiento": 21261884.0
+  },
+  {
+   "amount": 29904198.0,
+   "percentage": 15,
+   "envio_21": 6279882.0,
+   "restante": 23624316.0,
+   "fondo_local": 3543647.0,
+   "sostenimiento": 20080669.0
+  },
+  {
+   "amount": 29904198.0,
+   "percentage": 22,
+   "envio_21": 6279882.0,
+   "restante": 23624316.0,
+   "fondo_local": 5197350.0,
+   "sostenimiento": 18426966.0
+  },
+  {
+   "amount": 29904198.0,
+   "percentage": 30,
+   "envio_21": 6279882.0,
+   "restante": 23624316.0,
+   "fondo_local": 7087295.0,
+   "sostenimiento": 16537021.0
+  },
+  {
+   "amount": 16474010.0,
+   "percentage": 1,
+   "envio_21": 3459542.0,
+   "restante": 13014468.0,
+   "fondo_local": 130145.0,
+   "sostenimiento": 12884323.0
+  },
+  {
+   "amount": 16474010.0,
+   "percentage": 2,
+   "envio_21": 3459542.0,
+   "restante": 13014468.0,
+   "fondo_local": 260289.0,
+   "sostenimiento": 12754179.0
+  },
+  {
+   "amount": 16474010.0,
+   "percentage": 10,
+   "envio_21": 3459542.0,
+   "restante": 13014468.0,
+   "fondo_local": 1301447.0,
+   "sostenimiento": 11713021.0
+  },
+  {
+   "amount": 16474010.0,
+   "percentage": 15,
+   "envio_21": 3459542.0,
+   "restante": 13014468.0,
+   "fondo_local": 1952170.0,
+   "sostenimiento": 11062298.0
+  },
+  {
+   "amount": 16474010.0,
+   "percentage": 30,
+   "envio_21": 3459542.0,
+   "restante": 13014468.0,
+   "fondo_local": 3904340.0,
+   "sostenimiento": 9110128.0
+  },
+  {
+   "amount": 45687015.0,
+   "percentage": 1,
+   "envio_21": 9594273.0,
+   "restante": 36092742.0,
+   "fondo_local": 360927.0,
+   "sostenimiento": 35731815.0
+  },
+  {
+   "amount": 45687015.0,
+   "percentage": 8,
+   "envio_21": 9594273.0,
+   "restante": 36092742.0,
+   "fondo_local": 2887419.0,
+   "sostenimiento": 33205323.0
+  },
+  {
+   "amount": 45687015.0,
+   "percentage": 10,
+   "envio_21": 9594273.0,
+   "restante": 36092742.0,
+   "fondo_local": 3609274.0,
+   "sostenimiento": 32483468.0
+  },
+  {
+   "amount": 45687015.0,
+   "percentage": 15,
+   "envio_21": 9594273.0,
+   "restante": 36092742.0,
+   "fondo_local": 5413911.0,
+   "sostenimiento": 30678831.0
+  },
+  {
+   "amount": 45687015.0,
+   "percentage": 30,
+   "envio_21": 9594273.0,
+   "restante": 36092742.0,
+   "fondo_local": 10827823.0,
+   "sostenimiento": 25264919.0
+  },
+  {
+   "amount": 18435033.0,
+   "percentage": 1,
+   "envio_21": 3871357.0,
+   "restante": 14563676.0,
+   "fondo_local": 145637.0,
+   "sostenimiento": 14418039.0
+  },
+  {
+   "amount": 18435033.0,
+   "percentage": 10,
+   "envio_21": 3871357.0,
+   "restante": 14563676.0,
+   "fondo_local": 1456368.0,
+   "sostenimiento": 13107308.0
+  },
+  {
+   "amount": 18435033.0,
+   "percentage": 15,
+   "envio_21": 3871357.0,
+   "restante": 14563676.0,
+   "fondo_local": 2184551.0,
+   "sostenimiento": 12379125.0
+  },
+  {
+   "amount": 18435033.0,
+   "percentage": 30,
+   "envio_21": 3871357.0,
+   "restante": 14563676.0,
+   "fondo_local": 4369103.0,
+   "sostenimiento": 10194573.0
+  },
+  {
+   "amount": 9631009.0,
+   "percentage": 1,
+   "envio_21": 2022512.0,
+   "restante": 7608497.0,
+   "fondo_local": 76085.0,
+   "sostenimiento": 7532412.0
+  },
+  {
+   "amount": 9631009.0,
+   "percentage": 10,
+   "envio_21": 2022512.0,
+   "restante": 7608497.0,
+   "fondo_local": 760850.0,
+   "sostenimiento": 6847647.0
+  },
+  {
+   "amount": 9631009.0,
+   "percentage": 15,
+   "envio_21": 2022512.0,
+   "restante": 7608497.0,
+   "fondo_local": 1141275.0,
+   "sostenimiento": 6467222.0
+  },
+  {
+   "amount": 9631009.0,
+   "percentage": 21,
+   "envio_21": 2022512.0,
+   "restante": 7608497.0,
+   "fondo_local": 1597784.0,
+   "sostenimiento": 6010713.0
+  },
+  {
+   "amount": 9631009.0,
+   "percentage": 30,
+   "envio_21": 2022512.0,
+   "restante": 7608497.0,
+   "fondo_local": 2282549.0,
+   "sostenimiento": 5325948.0
+  },
+  {
+   "amount": 41423133.0,
+   "percentage": 1,
+   "envio_21": 8698858.0,
+   "restante": 32724275.0,
+   "fondo_local": 327243.0,
+   "sostenimiento": 32397032.0
+  },
+  {
+   "amount": 41423133.0,
+   "percentage": 10,
+   "envio_21": 8698858.0,
+   "restante": 32724275.0,
+   "fondo_local": 3272428.0,
+   "sostenimiento": 29451847.0
+  },
+  {
+   "amount": 41423133.0,
+   "percentage": 15,
+   "envio_21": 8698858.0,
+   "restante": 32724275.0,
+   "fondo_local": 4908641.0,
+   "sostenimiento": 27815634.0
+  },
+  {
+   "amount": 41423133.0,
+   "percentage": 30,
+   "envio_21": 8698858.0,
+   "restante": 32724275.0,
+   "fondo_local": 9817283.0,
+   "sostenimiento": 22906992.0
+  },
+  {
+   "amount": 35021228.0,
+   "percentage": 1,
+   "envio_21": 7354458.0,
+   "restante": 27666770.0,
+   "fondo_local": 276668.0,
+   "sostenimiento": 27390102.0
+  },
+  {
+   "amount": 35021228.0,
+   "percentage": 10,
+   "envio_21": 7354458.0,
+   "restante": 27666770.0,
+   "fondo_local": 2766677.0,
+   "sostenimiento": 24900093.0
+  },
+  {
+   "amount": 35021228.0,
+   "percentage": 15,
+   "envio_21": 7354458.0,
+   "restante": 27666770.0,
+   "fondo_local": 4150016.0,
+   "sostenimiento": 23516754.0
+  },
+  {
+   "amount": 35021228.0,
+   "percentage": 29,
+   "envio_21": 7354458.0,
+   "restante": 27666770.0,
+   "fondo_local": 8023363.0,
+   "sostenimiento": 19643407.0
+  },
+  {
+   "amount": 35021228.0,
+   "percentage": 30,
+   "envio_21": 7354458.0,
+   "restante": 27666770.0,
+   "fondo_local": 8300031.0,
+   "sostenimiento": 19366739.0
+  },
+  {
+   "amount": 11976276.0,
+   "percentage": 1,
+   "envio_21": 2515018.0,
+   "restante": 9461258.0,
+   "fondo_local": 94613.0,
+   "sostenimiento": 9366645.0
+  },
+  {
+   "amount": 11976276.0,
+   "percentage": 10,
+   "envio_21": 2515018.0,
+   "restante": 9461258.0,
+   "fondo_local": 946126.0,
+   "sostenimiento": 8515132.0
+  },
+  {
+   "amount": 11976276.0,
+   "percentage": 14,
+   "envio_21": 2515018.0,
+   "restante": 9461258.0,
+   "fondo_local": 1324576.0,
+   "sostenimiento": 8136682.0
+  },
+  {
+   "amount": 11976276.0,
+   "percentage": 15,
+   "envio_21": 2515018.0,
+   "restante": 9461258.0,
+   "fondo_local": 1419189.0,
+   "sostenimiento": 8042069.0
+  },
+  {
+   "amount": 11976276.0,
+   "percentage": 30,
+   "envio_21": 2515018.0,
+   "restante": 9461258.0,
+   "fondo_local": 2838377.0,
+   "sostenimiento": 6622881.0
+  },
+  {
+   "amount": 8018336.0,
+   "percentage": 1,
+   "envio_21": 1683851.0,
+   "restante": 6334485.0,
+   "fondo_local": 63345.0,
+   "sostenimiento": 6271140.0
+  },
+  {
+   "amount": 8018336.0,
+   "percentage": 10,
+   "envio_21": 1683851.0,
+   "restante": 6334485.0,
+   "fondo_local": 633449.0,
+   "sostenimiento": 5701036.0
+  },
+  {
+   "amount": 8018336.0,
+   "percentage": 15,
+   "envio_21": 1683851.0,
+   "restante": 6334485.0,
+   "fondo_local": 950173.0,
+   "sostenimiento": 5384312.0
+  },
+  {
+   "amount": 8018336.0,
+   "percentage": 29,
+   "envio_21": 1683851.0,
+   "restante": 6334485.0,
+   "fondo_local": 1837001.0,
+   "sostenimiento": 4497484.0
+  },
+  {
+   "amount": 8018336.0,
+   "percentage": 30,
+   "envio_21": 1683851.0,
+   "restante": 6334485.0,
+   "fondo_local": 1900346.0,
+   "sostenimiento": 4434139.0
+  },
+  {
+   "amount": 17919884.0,
+   "percentage": 1,
+   "envio_21": 3763176.0,
+   "restante": 14156708.0,
+   "fondo_local": 141567.0,
+   "sostenimiento": 14015141.0
+  },
+  {
+   "amount": 17919884.0,
+   "percentage": 10,
+   "envio_21": 3763176.0,
+   "restante": 14156708.0,
+   "fondo_local": 1415671.0,
+   "sostenimiento": 12741037.0
+  },
+  {
+   "amount": 17919884.0,
+   "percentage": 15,
+   "envio_21": 3763176.0,
+   "restante": 14156708.0,
+   "fondo_local": 2123506.0,
+   "sostenimiento": 12033202.0
+  },
+  {
+   "amount": 17919884.0,
+   "percentage": 27,
+   "envio_21": 3763176.0,
+   "restante": 14156708.0,
+   "fondo_local": 3822311.0,
+   "sostenimiento": 10334397.0
+  },
+  {
+   "amount": 17919884.0,
+   "percentage": 30,
+   "envio_21": 3763176.0,
+   "restante": 14156708.0,
+   "fondo_local": 4247012.0,
+   "sostenimiento": 9909696.0
+  },
+  {
+   "amount": 30583849.0,
+   "percentage": 1,
+   "envio_21": 6422608.0,
+   "restante": 24161241.0,
+   "fondo_local": 241612.0,
+   "sostenimiento": 23919629.0
+  },
+  {
+   "amount": 30583849.0,
+   "percentage": 10,
+   "envio_21": 6422608.0,
+   "restante": 24161241.0,
+   "fondo_local": 2416124.0,
+   "sostenimiento": 21745117.0
+  },
+  {
+   "amount": 30583849.0,
+   "percentage": 15,
+   "envio_21": 6422608.0,
+   "restante": 24161241.0,
+   "fondo_local": 3624186.0,
+   "sostenimiento": 20537055.0
+  },
+  {
+   "amount": 30583849.0,
+   "percentage": 22,
+   "envio_21": 6422608.0,
+   "restante": 24161241.0,
+   "fondo_local": 5315473.0,
+   "sostenimiento": 18845768.0
+  },
+  {
+   "amount": 30583849.0,
+   "percentage": 30,
+   "envio_21": 6422608.0,
+   "restante": 24161241.0,
+   "fondo_local": 7248372.0,
+   "sostenimiento": 16912869.0
+  },
+  {
+   "amount": 20305132.0,
+   "percentage": 1,
+   "envio_21": 4264078.0,
+   "restante": 16041054.0,
+   "fondo_local": 160411.0,
+   "sostenimiento": 15880643.0
+  },
+  {
+   "amount": 20305132.0,
+   "percentage": 8,
+   "envio_21": 4264078.0,
+   "restante": 16041054.0,
+   "fondo_local": 1283284.0,
+   "sostenimiento": 14757770.0
+  },
+  {
+   "amount": 20305132.0,
+   "percentage": 10,
+   "envio_21": 4264078.0,
+   "restante": 16041054.0,
+   "fondo_local": 1604105.0,
+   "sostenimiento": 14436949.0
+  },
+  {
+   "amount": 20305132.0,
+   "percentage": 15,
+   "envio_21": 4264078.0,
+   "restante": 16041054.0,
+   "fondo_local": 2406158.0,
+   "sostenimiento": 13634896.0
+  },
+  {
+   "amount": 20305132.0,
+   "percentage": 30,
+   "envio_21": 4264078.0,
+   "restante": 16041054.0,
+   "fondo_local": 4812316.0,
+   "sostenimiento": 11228738.0
+  },
+  {
+   "amount": 11068789.0,
+   "percentage": 1,
+   "envio_21": 2324446.0,
+   "restante": 8744343.0,
+   "fondo_local": 87443.0,
+   "sostenimiento": 8656900.0
+  },
+  {
+   "amount": 11068789.0,
+   "percentage": 4,
+   "envio_21": 2324446.0,
+   "restante": 8744343.0,
+   "fondo_local": 349774.0,
+   "sostenimiento": 8394569.0
+  },
+  {
+   "amount": 11068789.0,
+   "percentage": 10,
+   "envio_21": 2324446.0,
+   "restante": 8744343.0,
+   "fondo_local": 874434.0,
+   "sostenimiento": 7869909.0
+  },
+  {
+   "amount": 11068789.0,
+   "percentage": 15,
+   "envio_21": 2324446.0,
+   "restante": 8744343.0,
+   "fondo_local": 1311651.0,
+   "sostenimiento": 7432692.0
+  },
+  {
+   "amount": 11068789.0,
+   "percentage": 30,
+   "envio_21": 2324446.0,
+   "restante": 8744343.0,
+   "fondo_local": 2623303.0,
+   "sostenimiento": 6121040.0
+  },
+  {
+   "amount": 44320150.0,
+   "percentage": 1,
+   "envio_21": 9307232.0,
+   "restante": 35012918.0,
+   "fondo_local": 350129.0,
+   "sostenimiento": 34662789.0
+  },
+  {
+   "amount": 44320150.0,
+   "percentage": 10,
+   "envio_21": 9307232.0,
+   "restante": 35012918.0,
+   "fondo_local": 3501292.0,
+   "sostenimiento": 31511626.0
+  },
+  {
+   "amount": 44320150.0,
+   "percentage": 15,
+   "envio_21": 9307232.0,
+   "restante": 35012918.0,
+   "fondo_local": 5251938.0,
+   "sostenimiento": 29760980.0
+  },
+  {
+   "amount": 44320150.0,
+   "percentage": 26,
+   "envio_21": 9307232.0,
+   "restante": 35012918.0,
+   "fondo_local": 9103359.0,
+   "sostenimiento": 25909559.0
+  },
+  {
+   "amount": 44320150.0,
+   "percentage": 30,
+   "envio_21": 9307232.0,
+   "restante": 35012918.0,
+   "fondo_local": 10503875.0,
+   "sostenimiento": 24509043.0
+  },
+  {
+   "amount": 43535187.0,
+   "percentage": 1,
+   "envio_21": 9142389.0,
+   "restante": 34392798.0,
+   "fondo_local": 343928.0,
+   "sostenimiento": 34048870.0
+  },
+  {
+   "amount": 43535187.0,
+   "percentage": 10,
+   "envio_21": 9142389.0,
+   "restante": 34392798.0,
+   "fondo_local": 3439280.0,
+   "sostenimiento": 30953518.0
+  },
+  {
+   "amount": 43535187.0,
+   "percentage": 15,
+   "envio_21": 9142389.0,
+   "restante": 34392798.0,
+   "fondo_local": 5158920.0,
+   "sostenimiento": 29233878.0
+  },
+  {
+   "amount": 43535187.0,
+   "percentage": 30,
+   "envio_21": 9142389.0,
+   "restante": 34392798.0,
+   "fondo_local": 10317839.0,
+   "sostenimiento": 24074959.0
+  },
+  {
+   "amount": 11697611.0,
+   "percentage": 1,
+   "envio_21": 2456498.0,
+   "restante": 9241113.0,
+   "fondo_local": 92411.0,
+   "sostenimiento": 9148702.0
+  },
+  {
+   "amount": 11697611.0,
+   "percentage": 10,
+   "envio_21": 2456498.0,
+   "restante": 9241113.0,
+   "fondo_local": 924111.0,
+   "sostenimiento": 8317002.0
+  },
+  {
+   "amount": 11697611.0,
+   "percentage": 15,
+   "envio_21": 2456498.0,
+   "restante": 9241113.0,
+   "fondo_local": 1386167.0,
+   "sostenimiento": 7854946.0
+  },
+  {
+   "amount": 11697611.0,
+   "percentage": 27,
+   "envio_21": 2456498.0,
+   "restante": 9241113.0,
+   "fondo_local": 2495101.0,
+   "sostenimiento": 6746012.0
+  },
+  {
+   "amount": 11697611.0,
+   "percentage": 30,
+   "envio_21": 2456498.0,
+   "restante": 9241113.0,
+   "fondo_local": 2772334.0,
+   "sostenimiento": 6468779.0
+  },
+  {
+   "amount": 11817163.0,
+   "percentage": 1,
+   "envio_21": 2481604.0,
+   "restante": 9335559.0,
+   "fondo_local": 93356.0,
+   "sostenimiento": 9242203.0
+  },
+  {
+   "amount": 11817163.0,
+   "percentage": 4,
+   "envio_21": 2481604.0,
+   "restante": 9335559.0,
+   "fondo_local": 373422.0,
+   "sostenimiento": 8962137.0
+  },
+  {
+   "amount": 11817163.0,
+   "percentage": 10,
+   "envio_21": 2481604.0,
+   "restante": 9335559.0,
+   "fondo_local": 933556.0,
+   "sostenimiento": 8402003.0
+  },
+  {
+   "amount": 11817163.0,
+   "percentage": 15,
+   "envio_21": 2481604.0,
+   "restante": 9335559.0,
+   "fondo_local": 1400334.0,
+   "sostenimiento": 7935225.0
+  },
+  {
+   "amount": 11817163.0,
+   "percentage": 30,
+   "envio_21": 2481604.0,
+   "restante": 9335559.0,
+   "fondo_local": 2800668.0,
+   "sostenimiento": 6534891.0
+  },
+  {
+   "amount": 32221207.0,
+   "percentage": 1,
+   "envio_21": 6766453.0,
+   "restante": 25454754.0,
+   "fondo_local": 254548.0,
+   "sostenimiento": 25200206.0
+  },
+  {
+   "amount": 32221207.0,
+   "percentage": 10,
+   "envio_21": 6766453.0,
+   "restante": 25454754.0,
+   "fondo_local": 2545475.0,
+   "sostenimiento": 22909279.0
+  },
+  {
+   "amount": 32221207.0,
+   "percentage": 15,
+   "envio_21": 6766453.0,
+   "restante": 25454754.0,
+   "fondo_local": 3818213.0,
+   "sostenimiento": 21636541.0
+  },
+  {
+   "amount": 32221207.0,
+   "percentage": 28,
+   "envio_21": 6766453.0,
+   "restante": 25454754.0,
+   "fondo_local": 7127331.0,
+   "sostenimiento": 18327423.0
+  },
+  {
+   "amount": 32221207.0,
+   "percentage": 30,
+   "envio_21": 6766453.0,
+   "restante": 25454754.0,
+   "fondo_local": 7636426.0,
+   "sostenimiento": 17818328.0
+  },
+  {
+   "amount": 23325113.0,
+   "percentage": 1,
+   "envio_21": 4898274.0,
+   "restante": 18426839.0,
+   "fondo_local": 184268.0,
+   "sostenimiento": 18242571.0
+  },
+  {
+   "amount": 23325113.0,
+   "percentage": 3,
+   "envio_21": 4898274.0,
+   "restante": 18426839.0,
+   "fondo_local": 552805.0,
+   "sostenimiento": 17874034.0
+  },
+  {
+   "amount": 23325113.0,
+   "percentage": 10,
+   "envio_21": 4898274.0,
+   "restante": 18426839.0,
+   "fondo_local": 1842684.0,
+   "sostenimiento": 16584155.0
+  },
+  {
+   "amount": 23325113.0,
+   "percentage": 15,
+   "envio_21": 4898274.0,
+   "restante": 18426839.0,
+   "fondo_local": 2764026.0,
+   "sostenimiento": 15662813.0
+  },
+  {
+   "amount": 23325113.0,
+   "percentage": 30,
+   "envio_21": 4898274.0,
+   "restante": 18426839.0,
+   "fondo_local": 5528052.0,
+   "sostenimiento": 12898787.0
+  },
+  {
+   "amount": 22015998.0,
+   "percentage": 1,
+   "envio_21": 4623360.0,
+   "restante": 17392638.0,
+   "fondo_local": 173926.0,
+   "sostenimiento": 17218712.0
+  },
+  {
+   "amount": 22015998.0,
+   "percentage": 10,
+   "envio_21": 4623360.0,
+   "restante": 17392638.0,
+   "fondo_local": 1739264.0,
+   "sostenimiento": 15653374.0
+  },
+  {
+   "amount": 22015998.0,
+   "percentage": 13,
+   "envio_21": 4623360.0,
+   "restante": 17392638.0,
+   "fondo_local": 2261043.0,
+   "sostenimiento": 15131595.0
+  },
+  {
+   "amount": 22015998.0,
+   "percentage": 15,
+   "envio_21": 4623360.0,
+   "restante": 17392638.0,
+   "fondo_local": 2608896.0,
+   "sostenimiento": 14783742.0
+  },
+  {
+   "amount": 22015998.0,
+   "percentage": 30,
+   "envio_21": 4623360.0,
+   "restante": 17392638.0,
+   "fondo_local": 5217791.0,
+   "sostenimiento": 12174847.0
+  },
+  {
+   "amount": 29172932.0,
+   "percentage": 1,
+   "envio_21": 6126316.0,
+   "restante": 23046616.0,
+   "fondo_local": 230466.0,
+   "sostenimiento": 22816150.0
+  },
+  {
+   "amount": 29172932.0,
+   "percentage": 10,
+   "envio_21": 6126316.0,
+   "restante": 23046616.0,
+   "fondo_local": 2304662.0,
+   "sostenimiento": 20741954.0
+  },
+  {
+   "amount": 29172932.0,
+   "percentage": 15,
+   "envio_21": 6126316.0,
+   "restante": 23046616.0,
+   "fondo_local": 3456992.0,
+   "sostenimiento": 19589624.0
+  },
+  {
+   "amount": 29172932.0,
+   "percentage": 30,
+   "envio_21": 6126316.0,
+   "restante": 23046616.0,
+   "fondo_local": 6913985.0,
+   "sostenimiento": 16132631.0
+  },
+  {
+   "amount": 15009950.0,
+   "percentage": 1,
+   "envio_21": 3152090.0,
+   "restante": 11857860.0,
+   "fondo_local": 118579.0,
+   "sostenimiento": 11739281.0
+  },
+  {
+   "amount": 15009950.0,
+   "percentage": 10,
+   "envio_21": 3152090.0,
+   "restante": 11857860.0,
+   "fondo_local": 1185786.0,
+   "sostenimiento": 10672074.0
+  },
+  {
+   "amount": 15009950.0,
+   "percentage": 13,
+   "envio_21": 3152090.0,
+   "restante": 11857860.0,
+   "fondo_local": 1541522.0,
+   "sostenimiento": 10316338.0
+  },
+  {
+   "amount": 15009950.0,
+   "percentage": 15,
+   "envio_21": 3152090.0,
+   "restante": 11857860.0,
+   "fondo_local": 1778679.0,
+   "sostenimiento": 10079181.0
+  },
+  {
+   "amount": 15009950.0,
+   "percentage": 30,
+   "envio_21": 3152090.0,
+   "restante": 11857860.0,
+   "fondo_local": 3557358.0,
+   "sostenimiento": 8300502.0
+  },
+  {
+   "amount": 336120.0,
+   "percentage": 1,
+   "envio_21": 70585.0,
+   "restante": 265535.0,
+   "fondo_local": 2655.0,
+   "sostenimiento": 262880.0
+  },
+  {
+   "amount": 336120.0,
+   "percentage": 10,
+   "envio_21": 70585.0,
+   "restante": 265535.0,
+   "fondo_local": 26554.0,
+   "sostenimiento": 238981.0
+  },
+  {
+   "amount": 336120.0,
+   "percentage": 15,
+   "envio_21": 70585.0,
+   "restante": 265535.0,
+   "fondo_local": 39830.0,
+   "sostenimiento": 225705.0
+  },
+  {
+   "amount": 336120.0,
+   "percentage": 16,
+   "envio_21": 70585.0,
+   "restante": 265535.0,
+   "fondo_local": 42486.0,
+   "sostenimiento": 223049.0
+  },
+  {
+   "amount": 336120.0,
+   "percentage": 30,
+   "envio_21": 70585.0,
+   "restante": 265535.0,
+   "fondo_local": 79661.0,
+   "sostenimiento": 185874.0
+  },
+  {
+   "amount": 36564302.0,
+   "percentage": 1,
+   "envio_21": 7678503.0,
+   "restante": 28885799.0,
+   "fondo_local": 288858.0,
+   "sostenimiento": 28596941.0
+  },
+  {
+   "amount": 36564302.0,
+   "percentage": 10,
+   "envio_21": 7678503.0,
+   "restante": 28885799.0,
+   "fondo_local": 2888580.0,
+   "sostenimiento": 25997219.0
+  },
+  {
+   "amount": 36564302.0,
+   "percentage": 15,
+   "envio_21": 7678503.0,
+   "restante": 28885799.0,
+   "fondo_local": 4332870.0,
+   "sostenimiento": 24552929.0
+  },
+  {
+   "amount": 36564302.0,
+   "percentage": 30,
+   "envio_21": 7678503.0,
+   "restante": 28885799.0,
+   "fondo_local": 8665740.0,
+   "sostenimiento": 20220059.0
+  },
+  {
+   "amount": 47819979.0,
+   "percentage": 1,
+   "envio_21": 10042196.0,
+   "restante": 37777783.0,
+   "fondo_local": 377778.0,
+   "sostenimiento": 37400005.0
+  },
+  {
+   "amount": 47819979.0,
+   "percentage": 10,
+   "envio_21": 10042196.0,
+   "restante": 37777783.0,
+   "fondo_local": 3777778.0,
+   "sostenimiento": 34000005.0
+  },
+  {
+   "amount": 47819979.0,
+   "percentage": 15,
+   "envio_21": 10042196.0,
+   "restante": 37777783.0,
+   "fondo_local": 5666667.0,
+   "sostenimiento": 32111116.0
+  },
+  {
+   "amount": 47819979.0,
+   "percentage": 26,
+   "envio_21": 10042196.0,
+   "restante": 37777783.0,
+   "fondo_local": 9822224.0,
+   "sostenimiento": 27955559.0
+  },
+  {
+   "amount": 47819979.0,
+   "percentage": 30,
+   "envio_21": 10042196.0,
+   "restante": 37777783.0,
+   "fondo_local": 11333335.0,
+   "sostenimiento": 26444448.0
+  },
+  {
+   "amount": 2930842.0,
+   "percentage": 1,
+   "envio_21": 615477.0,
+   "restante": 2315365.0,
+   "fondo_local": 23154.0,
+   "sostenimiento": 2292211.0
+  },
+  {
+   "amount": 2930842.0,
+   "percentage": 8,
+   "envio_21": 615477.0,
+   "restante": 2315365.0,
+   "fondo_local": 185229.0,
+   "sostenimiento": 2130136.0
+  },
+  {
+   "amount": 2930842.0,
+   "percentage": 10,
+   "envio_21": 615477.0,
+   "restante": 2315365.0,
+   "fondo_local": 231537.0,
+   "sostenimiento": 2083828.0
+  },
+  {
+   "amount": 2930842.0,
+   "percentage": 15,
+   "envio_21": 615477.0,
+   "restante": 2315365.0,
+   "fondo_local": 347305.0,
+   "sostenimiento": 1968060.0
+  },
+  {
+   "amount": 2930842.0,
+   "percentage": 30,
+   "envio_21": 615477.0,
+   "restante": 2315365.0,
+   "fondo_local": 694610.0,
+   "sostenimiento": 1620755.0
+  },
+  {
+   "amount": 22257140.0,
+   "percentage": 1,
+   "envio_21": 4673999.0,
+   "restante": 17583141.0,
+   "fondo_local": 175831.0,
+   "sostenimiento": 17407310.0
+  },
+  {
+   "amount": 22257140.0,
+   "percentage": 10,
+   "envio_21": 4673999.0,
+   "restante": 17583141.0,
+   "fondo_local": 1758314.0,
+   "sostenimiento": 15824827.0
+  },
+  {
+   "amount": 22257140.0,
+   "percentage": 15,
+   "envio_21": 4673999.0,
+   "restante": 17583141.0,
+   "fondo_local": 2637471.0,
+   "sostenimiento": 14945670.0
+  },
+  {
+   "amount": 22257140.0,
+   "percentage": 22,
+   "envio_21": 4673999.0,
+   "restante": 17583141.0,
+   "fondo_local": 3868291.0,
+   "sostenimiento": 13714850.0
+  },
+  {
+   "amount": 22257140.0,
+   "percentage": 30,
+   "envio_21": 4673999.0,
+   "restante": 17583141.0,
+   "fondo_local": 5274942.0,
+   "sostenimiento": 12308199.0
+  },
+  {
+   "amount": 21436131.0,
+   "percentage": 1,
+   "envio_21": 4501588.0,
+   "restante": 16934543.0,
+   "fondo_local": 169345.0,
+   "sostenimiento": 16765198.0
+  },
+  {
+   "amount": 21436131.0,
+   "percentage": 10,
+   "envio_21": 4501588.0,
+   "restante": 16934543.0,
+   "fondo_local": 1693454.0,
+   "sostenimiento": 15241089.0
+  },
+  {
+   "amount": 21436131.0,
+   "percentage": 15,
+   "envio_21": 4501588.0,
+   "restante": 16934543.0,
+   "fondo_local": 2540181.0,
+   "sostenimiento": 14394362.0
+  },
+  {
+   "amount": 21436131.0,
+   "percentage": 25,
+   "envio_21": 4501588.0,
+   "restante": 16934543.0,
+   "fondo_local": 4233636.0,
+   "sostenimiento": 12700907.0
+  },
+  {
+   "amount": 21436131.0,
+   "percentage": 30,
+   "envio_21": 4501588.0,
+   "restante": 16934543.0,
+   "fondo_local": 5080363.0,
+   "sostenimiento": 11854180.0
+  },
+  {
+   "amount": 16282133.0,
+   "percentage": 1,
+   "envio_21": 3419248.0,
+   "restante": 12862885.0,
+   "fondo_local": 128629.0,
+   "sostenimiento": 12734256.0
+  },
+  {
+   "amount": 16282133.0,
+   "percentage": 10,
+   "envio_21": 3419248.0,
+   "restante": 12862885.0,
+   "fondo_local": 1286289.0,
+   "sostenimiento": 11576596.0
+  },
+  {
+   "amount": 16282133.0,
+   "percentage": 11,
+   "envio_21": 3419248.0,
+   "restante": 12862885.0,
+   "fondo_local": 1414917.0,
+   "sostenimiento": 11447968.0
+  },
+  {
+   "amount": 16282133.0,
+   "percentage": 15,
+   "envio_21": 3419248.0,
+   "restante": 12862885.0,
+   "fondo_local": 1929433.0,
+   "sostenimiento": 10933452.0
+  },
+  {
+   "amount": 16282133.0,
+   "percentage": 30,
+   "envio_21": 3419248.0,
+   "restante": 12862885.0,
+   "fondo_local": 3858866.0,
+   "sostenimiento": 9004019.0
+  },
+  {
+   "amount": 5363679.0,
+   "percentage": 1,
+   "envio_21": 1126373.0,
+   "restante": 4237306.0,
+   "fondo_local": 42373.0,
+   "sostenimiento": 4194933.0
+  },
+  {
+   "amount": 5363679.0,
+   "percentage": 10,
+   "envio_21": 1126373.0,
+   "restante": 4237306.0,
+   "fondo_local": 423731.0,
+   "sostenimiento": 3813575.0
+  },
+  {
+   "amount": 5363679.0,
+   "percentage": 15,
+   "envio_21": 1126373.0,
+   "restante": 4237306.0,
+   "fondo_local": 635596.0,
+   "sostenimiento": 3601710.0
+  },
+  {
+   "amount": 5363679.0,
+   "percentage": 16,
+   "envio_21": 1126373.0,
+   "restante": 4237306.0,
+   "fondo_local": 677969.0,
+   "sostenimiento": 3559337.0
+  },
+  {
+   "amount": 5363679.0,
+   "percentage": 30,
+   "envio_21": 1126373.0,
+   "restante": 4237306.0,
+   "fondo_local": 1271192.0,
+   "sostenimiento": 2966114.0
+  },
+  {
+   "amount": 17566905.0,
+   "percentage": 1,
+   "envio_21": 3689050.0,
+   "restante": 13877855.0,
+   "fondo_local": 138779.0,
+   "sostenimiento": 13739076.0
+  },
+  {
+   "amount": 17566905.0,
+   "percentage": 10,
+   "envio_21": 3689050.0,
+   "restante": 13877855.0,
+   "fondo_local": 1387786.0,
+   "sostenimiento": 12490069.0
+  },
+  {
+   "amount": 17566905.0,
+   "percentage": 15,
+   "envio_21": 3689050.0,
+   "restante": 13877855.0,
+   "fondo_local": 2081678.0,
+   "sostenimiento": 11796177.0
+  },
+  {
+   "amount": 17566905.0,
+   "percentage": 24,
+   "envio_21": 3689050.0,
+   "restante": 13877855.0,
+   "fondo_local": 3330685.0,
+   "sostenimiento": 10547170.0
+  },
+  {
+   "amount": 17566905.0,
+   "percentage": 30,
+   "envio_21": 3689050.0,
+   "restante": 13877855.0,
+   "fondo_local": 4163357.0,
+   "sostenimiento": 9714498.0
+  },
+  {
+   "amount": 30068525.0,
+   "percentage": 1,
+   "envio_21": 6314390.0,
+   "restante": 23754135.0,
+   "fondo_local": 237541.0,
+   "sostenimiento": 23516594.0
+  },
+  {
+   "amount": 30068525.0,
+   "percentage": 10,
+   "envio_21": 6314390.0,
+   "restante": 23754135.0,
+   "fondo_local": 2375414.0,
+   "sostenimiento": 21378721.0
+  },
+  {
+   "amount": 30068525.0,
+   "percentage": 11,
+   "envio_21": 6314390.0,
+   "restante": 23754135.0,
+   "fondo_local": 2612955.0,
+   "sostenimiento": 21141180.0
+  },
+  {
+   "amount": 30068525.0,
+   "percentage": 15,
+   "envio_21": 6314390.0,
+   "restante": 23754135.0,
+   "fondo_local": 3563120.0,
+   "sostenimiento": 20191015.0
+  },
+  {
+   "amount": 30068525.0,
+   "percentage": 30,
+   "envio_21": 6314390.0,
+   "restante": 23754135.0,
+   "fondo_local": 7126241.0,
+   "sostenimiento": 16627894.0
+  },
+  {
+   "amount": 27165166.0,
+   "percentage": 1,
+   "envio_21": 5704685.0,
+   "restante": 21460481.0,
+   "fondo_local": 214605.0,
+   "sostenimiento": 21245876.0
+  },
+  {
+   "amount": 27165166.0,
+   "percentage": 10,
+   "envio_21": 5704685.0,
+   "restante": 21460481.0,
+   "fondo_local": 2146048.0,
+   "sostenimiento": 19314433.0
+  },
+  {
+   "amount": 27165166.0,
+   "percentage": 15,
+   "envio_21": 5704685.0,
+   "restante": 21460481.0,
+   "fondo_local": 3219072.0,
+   "sostenimiento": 18241409.0
+  },
+  {
+   "amount": 27165166.0,
+   "percentage": 18,
+   "envio_21": 5704685.0,
+   "restante": 21460481.0,
+   "fondo_local": 3862887.0,
+   "sostenimiento": 17597594.0
+  },
+  {
+   "amount": 27165166.0,
+   "percentage": 30,
+   "envio_21": 5704685.0,
+   "restante": 21460481.0,
+   "fondo_local": 6438144.0,
+   "sostenimiento": 15022337.0
+  },
+  {
+   "amount": 39114333.0,
+   "percentage": 1,
+   "envio_21": 8214010.0,
+   "restante": 30900323.0,
+   "fondo_local": 309003.0,
+   "sostenimiento": 30591320.0
+  },
+  {
+   "amount": 39114333.0,
+   "percentage": 10,
+   "envio_21": 8214010.0,
+   "restante": 30900323.0,
+   "fondo_local": 3090032.0,
+   "sostenimiento": 27810291.0
+  },
+  {
+   "amount": 39114333.0,
+   "percentage": 15,
+   "envio_21": 8214010.0,
+   "restante": 30900323.0,
+   "fondo_local": 4635048.0,
+   "sostenimiento": 26265275.0
+  },
+  {
+   "amount": 39114333.0,
+   "percentage": 17,
+   "envio_21": 8214010.0,
+   "restante": 30900323.0,
+   "fondo_local": 5253055.0,
+   "sostenimiento": 25647268.0
+  },
+  {
+   "amount": 39114333.0,
+   "percentage": 30,
+   "envio_21": 8214010.0,
+   "restante": 30900323.0,
+   "fondo_local": 9270097.0,
+   "sostenimiento": 21630226.0
+  },
+  {
+   "amount": 10618773.0,
+   "percentage": 1,
+   "envio_21": 2229942.0,
+   "restante": 8388831.0,
+   "fondo_local": 83888.0,
+   "sostenimiento": 8304943.0
+  },
+  {
+   "amount": 10618773.0,
+   "percentage": 10,
+   "envio_21": 2229942.0,
+   "restante": 8388831.0,
+   "fondo_local": 838883.0,
+   "sostenimiento": 7549948.0
+  },
+  {
+   "amount": 10618773.0,
+   "percentage": 15,
+   "envio_21": 2229942.0,
+   "restante": 8388831.0,
+   "fondo_local": 1258325.0,
+   "sostenimiento": 7130506.0
+  },
+  {
+   "amount": 10618773.0,
+   "percentage": 18,
+   "envio_21": 2229942.0,
+   "restante": 8388831.0,
+   "fondo_local": 1509990.0,
+   "sostenimiento": 6878841.0
+  },
+  {
+   "amount": 10618773.0,
+   "percentage": 30,
+   "envio_21": 2229942.0,
+   "restante": 8388831.0,
+   "fondo_local": 2516649.0,
+   "sostenimiento": 5872182.0
+  },
+  {
+   "amount": 26211846.0,
+   "percentage": 1,
+   "envio_21": 5504488.0,
+   "restante": 20707358.0,
+   "fondo_local": 207074.0,
+   "sostenimiento": 20500284.0
+  },
+  {
+   "amount": 26211846.0,
+   "percentage": 10,
+   "envio_21": 5504488.0,
+   "restante": 20707358.0,
+   "fondo_local": 2070736.0,
+   "sostenimiento": 18636622.0
+  },
+  {
+   "amount": 26211846.0,
+   "percentage": 15,
+   "envio_21": 5504488.0,
+   "restante": 20707358.0,
+   "fondo_local": 3106104.0,
+   "sostenimiento": 17601254.0
+  },
+  {
+   "amount": 26211846.0,
+   "percentage": 30,
+   "envio_21": 5504488.0,
+   "restante": 20707358.0,
+   "fondo_local": 6212207.0,
+   "sostenimiento": 14495151.0
+  },
+  {
+   "amount": 33269909.0,
+   "percentage": 1,
+   "envio_21": 6986681.0,
+   "restante": 26283228.0,
+   "fondo_local": 262832.0,
+   "sostenimiento": 26020396.0
+  },
+  {
+   "amount": 33269909.0,
+   "percentage": 10,
+   "envio_21": 6986681.0,
+   "restante": 26283228.0,
+   "fondo_local": 2628323.0,
+   "sostenimiento": 23654905.0
+  },
+  {
+   "amount": 33269909.0,
+   "percentage": 14,
+   "envio_21": 6986681.0,
+   "restante": 26283228.0,
+   "fondo_local": 3679652.0,
+   "sostenimiento": 22603576.0
+  },
+  {
+   "amount": 33269909.0,
+   "percentage": 15,
+   "envio_21": 6986681.0,
+   "restante": 26283228.0,
+   "fondo_local": 3942484.0,
+   "sostenimiento": 22340744.0
+  },
+  {
+   "amount": 33269909.0,
+   "percentage": 30,
+   "envio_21": 6986681.0,
+   "restante": 26283228.0,
+   "fondo_local": 7884968.0,
+   "sostenimiento": 18398260.0
+  },
+  {
+   "amount": 45187970.0,
+   "percentage": 1,
+   "envio_21": 9489474.0,
+   "restante": 35698496.0,
+   "fondo_local": 356985.0,
+   "sostenimiento": 35341511.0
+  },
+  {
+   "amount": 45187970.0,
+   "percentage": 10,
+   "envio_21": 9489474.0,
+   "restante": 35698496.0,
+   "fondo_local": 3569850.0,
+   "sostenimiento": 32128646.0
+  },
+  {
+   "amount": 45187970.0,
+   "percentage": 15,
+   "envio_21": 9489474.0,
+   "restante": 35698496.0,
+   "fondo_local": 5354774.0,
+   "sostenimiento": 30343722.0
+  },
+  {
+   "amount": 45187970.0,
+   "percentage": 16,
+   "envio_21": 9489474.0,
+   "restante": 35698496.0,
+   "fondo_local": 5711759.0,
+   "sostenimiento": 29986737.0
+  },
+  {
+   "amount": 45187970.0,
+   "percentage": 30,
+   "envio_21": 9489474.0,
+   "restante": 35698496.0,
+   "fondo_local": 10709549.0,
+   "sostenimiento": 24988947.0
+  },
+  {
+   "amount": 16200633.0,
+   "percentage": 1,
+   "envio_21": 3402133.0,
+   "restante": 12798500.0,
+   "fondo_local": 127985.0,
+   "sostenimiento": 12670515.0
+  },
+  {
+   "amount": 16200633.0,
+   "percentage": 10,
+   "envio_21": 3402133.0,
+   "restante": 12798500.0,
+   "fondo_local": 1279850.0,
+   "sostenimiento": 11518650.0
+  },
+  {
+   "amount": 16200633.0,
+   "percentage": 15,
+   "envio_21": 3402133.0,
+   "restante": 12798500.0,
+   "fondo_local": 1919775.0,
+   "sostenimiento": 10878725.0
+  },
+  {
+   "amount": 16200633.0,
+   "percentage": 22,
+   "envio_21": 3402133.0,
+   "restante": 12798500.0,
+   "fondo_local": 2815670.0,
+   "sostenimiento": 9982830.0
+  },
+  {
+   "amount": 16200633.0,
+   "percentage": 30,
+   "envio_21": 3402133.0,
+   "restante": 12798500.0,
+   "fondo_local": 3839550.0,
+   "sostenimiento": 8958950.0
+  },
+  {
+   "amount": 49413656.0,
+   "percentage": 1,
+   "envio_21": 10376868.0,
+   "restante": 39036788.0,
+   "fondo_local": 390368.0,
+   "sostenimiento": 38646420.0
+  },
+  {
+   "amount": 49413656.0,
+   "percentage": 10,
+   "envio_21": 10376868.0,
+   "restante": 39036788.0,
+   "fondo_local": 3903679.0,
+   "sostenimiento": 35133109.0
+  },
+  {
+   "amount": 49413656.0,
+   "percentage": 12,
+   "envio_21": 10376868.0,
+   "restante": 39036788.0,
+   "fondo_local": 4684415.0,
+   "sostenimiento": 34352373.0
+  },
+  {
+   "amount": 49413656.0,
+   "percentage": 15,
+   "envio_21": 10376868.0,
+   "restante": 39036788.0,
+   "fondo_local": 5855518.0,
+   "sostenimiento": 33181270.0
+  },
+  {
+   "amount": 49413656.0,
+   "percentage": 30,
+   "envio_21": 10376868.0,
+   "restante": 39036788.0,
+   "fondo_local": 11711036.0,
+   "sostenimiento": 27325752.0
+  },
+  {
+   "amount": 35255900.0,
+   "percentage": 1,
+   "envio_21": 7403739.0,
+   "restante": 27852161.0,
+   "fondo_local": 278522.0,
+   "sostenimiento": 27573639.0
+  },
+  {
+   "amount": 35255900.0,
+   "percentage": 10,
+   "envio_21": 7403739.0,
+   "restante": 27852161.0,
+   "fondo_local": 2785216.0,
+   "sostenimiento": 25066945.0
+  },
+  {
+   "amount": 35255900.0,
+   "percentage": 13,
+   "envio_21": 7403739.0,
+   "restante": 27852161.0,
+   "fondo_local": 3620781.0,
+   "sostenimiento": 24231380.0
+  },
+  {
+   "amount": 35255900.0,
+   "percentage": 15,
+   "envio_21": 7403739.0,
+   "restante": 27852161.0,
+   "fondo_local": 4177824.0,
+   "sostenimiento": 23674337.0
+  },
+  {
+   "amount": 35255900.0,
+   "percentage": 30,
+   "envio_21": 7403739.0,
+   "restante": 27852161.0,
+   "fondo_local": 8355648.0,
+   "sostenimiento": 19496513.0
+  },
+  {
+   "amount": 18232984.0,
+   "percentage": 1,
+   "envio_21": 3828927.0,
+   "restante": 14404057.0,
+   "fondo_local": 144041.0,
+   "sostenimiento": 14260016.0
+  },
+  {
+   "amount": 18232984.0,
+   "percentage": 10,
+   "envio_21": 3828927.0,
+   "restante": 14404057.0,
+   "fondo_local": 1440406.0,
+   "sostenimiento": 12963651.0
+  },
+  {
+   "amount": 18232984.0,
+   "percentage": 15,
+   "envio_21": 3828927.0,
+   "restante": 14404057.0,
+   "fondo_local": 2160609.0,
+   "sostenimiento": 12243448.0
+  },
+  {
+   "amount": 18232984.0,
+   "percentage": 25,
+   "envio_21": 3828927.0,
+   "restante": 14404057.0,
+   "fondo_local": 3601014.0,
+   "sostenimiento": 10803043.0
+  },
+  {
+   "amount": 18232984.0,
+   "percentage": 30,
+   "envio_21": 3828927.0,
+   "restante": 14404057.0,
+   "fondo_local": 4321217.0,
+   "sostenimiento": 10082840.0
+  },
+  {
+   "amount": 34903971.0,
+   "percentage": 1,
+   "envio_21": 7329834.0,
+   "restante": 27574137.0,
+   "fondo_local": 275741.0,
+   "sostenimiento": 27298396.0
+  },
+  {
+   "amount": 34903971.0,
+   "percentage": 10,
+   "envio_21": 7329834.0,
+   "restante": 27574137.0,
+   "fondo_local": 2757414.0,
+   "sostenimiento": 24816723.0
+  },
+  {
+   "amount": 34903971.0,
+   "percentage": 15,
+   "envio_21": 7329834.0,
+   "restante": 27574137.0,
+   "fondo_local": 4136121.0,
+   "sostenimiento": 23438016.0
+  },
+  {
+   "amount": 34903971.0,
+   "percentage": 30,
+   "envio_21": 7329834.0,
+   "restante": 27574137.0,
+   "fondo_local": 8272241.0,
+   "sostenimiento": 19301896.0
+  },
+  {
+   "amount": 32386372.0,
+   "percentage": 1,
+   "envio_21": 6801138.0,
+   "restante": 25585234.0,
+   "fondo_local": 255852.0,
+   "sostenimiento": 25329382.0
+  },
+  {
+   "amount": 32386372.0,
+   "percentage": 10,
+   "envio_21": 6801138.0,
+   "restante": 25585234.0,
+   "fondo_local": 2558523.0,
+   "sostenimiento": 23026711.0
+  },
+  {
+   "amount": 32386372.0,
+   "percentage": 15,
+   "envio_21": 6801138.0,
+   "restante": 25585234.0,
+   "fondo_local": 3837785.0,
+   "sostenimiento": 21747449.0
+  },
+  {
+   "amount": 32386372.0,
+   "percentage": 17,
+   "envio_21": 6801138.0,
+   "restante": 25585234.0,
+   "fondo_local": 4349490.0,
+   "sostenimiento": 21235744.0
+  },
+  {
+   "amount": 32386372.0,
+   "percentage": 30,
+   "envio_21": 6801138.0,
+   "restante": 25585234.0,
+   "fondo_local": 7675570.0,
+   "sostenimiento": 17909664.0
+  },
+  {
+   "amount": 40406574.0,
+   "percentage": 1,
+   "envio_21": 8485381.0,
+   "restante": 31921193.0,
+   "fondo_local": 319212.0,
+   "sostenimiento": 31601981.0
+  },
+  {
+   "amount": 40406574.0,
+   "percentage": 10,
+   "envio_21": 8485381.0,
+   "restante": 31921193.0,
+   "fondo_local": 3192119.0,
+   "sostenimiento": 28729074.0
+  },
+  {
+   "amount": 40406574.0,
+   "percentage": 15,
+   "envio_21": 8485381.0,
+   "restante": 31921193.0,
+   "fondo_local": 4788179.0,
+   "sostenimiento": 27133014.0
+  },
+  {
+   "amount": 40406574.0,
+   "percentage": 16,
+   "envio_21": 8485381.0,
+   "restante": 31921193.0,
+   "fondo_local": 5107391.0,
+   "sostenimiento": 26813802.0
+  },
+  {
+   "amount": 40406574.0,
+   "percentage": 30,
+   "envio_21": 8485381.0,
+   "restante": 31921193.0,
+   "fondo_local": 9576358.0,
+   "sostenimiento": 22344835.0
+  },
+  {
+   "amount": 33546380.0,
+   "percentage": 1,
+   "envio_21": 7044740.0,
+   "restante": 26501640.0,
+   "fondo_local": 265016.0,
+   "sostenimiento": 26236624.0
+  },
+  {
+   "amount": 33546380.0,
+   "percentage": 10,
+   "envio_21": 7044740.0,
+   "restante": 26501640.0,
+   "fondo_local": 2650164.0,
+   "sostenimiento": 23851476.0
+  },
+  {
+   "amount": 33546380.0,
+   "percentage": 15,
+   "envio_21": 7044740.0,
+   "restante": 26501640.0,
+   "fondo_local": 3975246.0,
+   "sostenimiento": 22526394.0
+  },
+  {
+   "amount": 33546380.0,
+   "percentage": 29,
+   "envio_21": 7044740.0,
+   "restante": 26501640.0,
+   "fondo_local": 7685476.0,
+   "sostenimiento": 18816164.0
+  },
+  {
+   "amount": 33546380.0,
+   "percentage": 30,
+   "envio_21": 7044740.0,
+   "restante": 26501640.0,
+   "fondo_local": 7950492.0,
+   "sostenimiento": 18551148.0
+  },
+  {
+   "amount": 4212667.0,
+   "percentage": 1,
+   "envio_21": 884660.0,
+   "restante": 3328007.0,
+   "fondo_local": 33280.0,
+   "sostenimiento": 3294727.0
+  },
+  {
+   "amount": 4212667.0,
+   "percentage": 10,
+   "envio_21": 884660.0,
+   "restante": 3328007.0,
+   "fondo_local": 332801.0,
+   "sostenimiento": 2995206.0
+  },
+  {
+   "amount": 4212667.0,
+   "percentage": 15,
+   "envio_21": 884660.0,
+   "restante": 3328007.0,
+   "fondo_local": 499201.0,
+   "sostenimiento": 2828806.0
+  },
+  {
+   "amount": 4212667.0,
+   "percentage": 17,
+   "envio_21": 884660.0,
+   "restante": 3328007.0,
+   "fondo_local": 565761.0,
+   "sostenimiento": 2762246.0
+  },
+  {
+   "amount": 4212667.0,
+   "percentage": 30,
+   "envio_21": 884660.0,
+   "restante": 3328007.0,
+   "fondo_local": 998402.0,
+   "sostenimiento": 2329605.0
+  },
+  {
+   "amount": 11160812.0,
+   "percentage": 1,
+   "envio_21": 2343771.0,
+   "restante": 8817041.0,
+   "fondo_local": 88170.0,
+   "sostenimiento": 8728871.0
+  },
+  {
+   "amount": 11160812.0,
+   "percentage": 10,
+   "envio_21": 2343771.0,
+   "restante": 8817041.0,
+   "fondo_local": 881704.0,
+   "sostenimiento": 7935337.0
+  },
+  {
+   "amount": 11160812.0,
+   "percentage": 15,
+   "envio_21": 2343771.0,
+   "restante": 8817041.0,
+   "fondo_local": 1322556.0,
+   "sostenimiento": 7494485.0
+  },
+  {
+   "amount": 11160812.0,
+   "percentage": 20,
+   "envio_21": 2343771.0,
+   "restante": 8817041.0,
+   "fondo_local": 1763408.0,
+   "sostenimiento": 7053633.0
+  },
+  {
+   "amount": 11160812.0,
+   "percentage": 30,
+   "envio_21": 2343771.0,
+   "restante": 8817041.0,
+   "fondo_local": 2645112.0,
+   "sostenimiento": 6171929.0
+  },
+  {
+   "amount": 32842147.0,
+   "percentage": 1,
+   "envio_21": 6896851.0,
+   "restante": 25945296.0,
+   "fondo_local": 259453.0,
+   "sostenimiento": 25685843.0
+  },
+  {
+   "amount": 32842147.0,
+   "percentage": 10,
+   "envio_21": 6896851.0,
+   "restante": 25945296.0,
+   "fondo_local": 2594530.0,
+   "sostenimiento": 23350766.0
+  },
+  {
+   "amount": 32842147.0,
+   "percentage": 15,
+   "envio_21": 6896851.0,
+   "restante": 25945296.0,
+   "fondo_local": 3891794.0,
+   "sostenimiento": 22053502.0
+  },
+  {
+   "amount": 32842147.0,
+   "percentage": 17,
+   "envio_21": 6896851.0,
+   "restante": 25945296.0,
+   "fondo_local": 4410700.0,
+   "sostenimiento": 21534596.0
+  },
+  {
+   "amount": 32842147.0,
+   "percentage": 30,
+   "envio_21": 6896851.0,
+   "restante": 25945296.0,
+   "fondo_local": 7783589.0,
+   "sostenimiento": 18161707.0
+  },
+  {
+   "amount": 45251137.0,
+   "percentage": 1,
+   "envio_21": 9502739.0,
+   "restante": 35748398.0,
+   "fondo_local": 357484.0,
+   "sostenimiento": 35390914.0
+  },
+  {
+   "amount": 45251137.0,
+   "percentage": 4,
+   "envio_21": 9502739.0,
+   "restante": 35748398.0,
+   "fondo_local": 1429936.0,
+   "sostenimiento": 34318462.0
+  },
+  {
+   "amount": 45251137.0,
+   "percentage": 10,
+   "envio_21": 9502739.0,
+   "restante": 35748398.0,
+   "fondo_local": 3574840.0,
+   "sostenimiento": 32173558.0
+  },
+  {
+   "amount": 45251137.0,
+   "percentage": 15,
+   "envio_21": 9502739.0,
+   "restante": 35748398.0,
+   "fondo_local": 5362260.0,
+   "sostenimiento": 30386138.0
+  },
+  {
+   "amount": 45251137.0,
+   "percentage": 30,
+   "envio_21": 9502739.0,
+   "restante": 35748398.0,
+   "fondo_local": 10724519.0,
+   "sostenimiento": 25023879.0
+  },
+  {
+   "amount": 30966799.0,
+   "percentage": 1,
+   "envio_21": 6503028.0,
+   "restante": 24463771.0,
+   "fondo_local": 244638.0,
+   "sostenimiento": 24219133.0
+  },
+  {
+   "amount": 30966799.0,
+   "percentage": 10,
+   "envio_21": 6503028.0,
+   "restante": 24463771.0,
+   "fondo_local": 2446377.0,
+   "sostenimiento": 22017394.0
+  },
+  {
+   "amount": 30966799.0,
+   "percentage": 15,
+   "envio_21": 6503028.0,
+   "restante": 24463771.0,
+   "fondo_local": 3669566.0,
+   "sostenimiento": 20794205.0
+  },
+  {
+   "amount": 30966799.0,
+   "percentage": 24,
+   "envio_21": 6503028.0,
+   "restante": 24463771.0,
+   "fondo_local": 5871305.0,
+   "sostenimiento": 18592466.0
+  },
+  {
+   "amount": 30966799.0,
+   "percentage": 30,
+   "envio_21": 6503028.0,
+   "restante": 24463771.0,
+   "fondo_local": 7339131.0,
+   "sostenimiento": 17124640.0
+  },
+  {
+   "amount": 26919371.0,
+   "percentage": 1,
+   "envio_21": 5653068.0,
+   "restante": 21266303.0,
+   "fondo_local": 212663.0,
+   "sostenimiento": 21053640.0
+  },
+  {
+   "amount": 26919371.0,
+   "percentage": 10,
+   "envio_21": 5653068.0,
+   "restante": 21266303.0,
+   "fondo_local": 2126630.0,
+   "sostenimiento": 19139673.0
+  },
+  {
+   "amount": 26919371.0,
+   "percentage": 15,
+   "envio_21": 5653068.0,
+   "restante": 21266303.0,
+   "fondo_local": 3189945.0,
+   "sostenimiento": 18076358.0
+  },
+  {
+   "amount": 26919371.0,
+   "percentage": 19,
+   "envio_21": 5653068.0,
+   "restante": 21266303.0,
+   "fondo_local": 4040598.0,
+   "sostenimiento": 17225705.0
+  },
+  {
+   "amount": 26919371.0,
+   "percentage": 30,
+   "envio_21": 5653068.0,
+   "restante": 21266303.0,
+   "fondo_local": 6379891.0,
+   "sostenimiento": 14886412.0
+  },
+  {
+   "amount": 9110738.0,
+   "percentage": 1,
+   "envio_21": 1913255.0,
+   "restante": 7197483.0,
+   "fondo_local": 71975.0,
+   "sostenimiento": 7125508.0
+  },
+  {
+   "amount": 9110738.0,
+   "percentage": 10,
+   "envio_21": 1913255.0,
+   "restante": 7197483.0,
+   "fondo_local": 719748.0,
+   "sostenimiento": 6477735.0
+  },
+  {
+   "amount": 9110738.0,
+   "percentage": 15,
+   "envio_21": 1913255.0,
+   "restante": 7197483.0,
+   "fondo_local": 1079622.0,
+   "sostenimiento": 6117861.0
+  },
+  {
+   "amount": 9110738.0,
+   "percentage": 25,
+   "envio_21": 1913255.0,
+   "restante": 7197483.0,
+   "fondo_local": 1799371.0,
+   "sostenimiento": 5398112.0
+  },
+  {
+   "amount": 9110738.0,
+   "percentage": 30,
+   "envio_21": 1913255.0,
+   "restante": 7197483.0,
+   "fondo_local": 2159245.0,
+   "sostenimiento": 5038238.0
+  },
+  {
+   "amount": 28214940.0,
+   "percentage": 1,
+   "envio_21": 5925137.0,
+   "restante": 22289803.0,
+   "fondo_local": 222898.0,
+   "sostenimiento": 22066905.0
+  },
+  {
+   "amount": 28214940.0,
+   "percentage": 10,
+   "envio_21": 5925137.0,
+   "restante": 22289803.0,
+   "fondo_local": 2228980.0,
+   "sostenimiento": 20060823.0
+  },
+  {
+   "amount": 28214940.0,
+   "percentage": 13,
+   "envio_21": 5925137.0,
+   "restante": 22289803.0,
+   "fondo_local": 2897674.0,
+   "sostenimiento": 19392129.0
+  },
+  {
+   "amount": 28214940.0,
+   "percentage": 15,
+   "envio_21": 5925137.0,
+   "restante": 22289803.0,
+   "fondo_local": 3343470.0,
+   "sostenimiento": 18946333.0
+  },
+  {
+   "amount": 28214940.0,
+   "percentage": 30,
+   "envio_21": 5925137.0,
+   "restante": 22289803.0,
+   "fondo_local": 6686941.0,
+   "sostenimiento": 15602862.0
+  },
+  {
+   "amount": 36325525.0,
+   "percentage": 1,
+   "envio_21": 7628360.0,
+   "restante": 28697165.0,
+   "fondo_local": 286972.0,
+   "sostenimiento": 28410193.0
+  },
+  {
+   "amount": 36325525.0,
+   "percentage": 10,
+   "envio_21": 7628360.0,
+   "restante": 28697165.0,
+   "fondo_local": 2869717.0,
+   "sostenimiento": 25827448.0
+  },
+  {
+   "amount": 36325525.0,
+   "percentage": 15,
+   "envio_21": 7628360.0,
+   "restante": 28697165.0,
+   "fondo_local": 4304575.0,
+   "sostenimiento": 24392590.0
+  },
+  {
+   "amount": 36325525.0,
+   "percentage": 27,
+   "envio_21": 7628360.0,
+   "restante": 28697165.0,
+   "fondo_local": 7748235.0,
+   "sostenimiento": 20948930.0
+  },
+  {
+   "amount": 36325525.0,
+   "percentage": 30,
+   "envio_21": 7628360.0,
+   "restante": 28697165.0,
+   "fondo_local": 8609150.0,
+   "sostenimiento": 20088015.0
+  },
+  {
+   "amount": 39254327.0,
+   "percentage": 1,
+   "envio_21": 8243409.0,
+   "restante": 31010918.0,
+   "fondo_local": 310109.0,
+   "sostenimiento": 30700809.0
+  },
+  {
+   "amount": 39254327.0,
+   "percentage": 10,
+   "envio_21": 8243409.0,
+   "restante": 31010918.0,
+   "fondo_local": 3101092.0,
+   "sostenimiento": 27909826.0
+  },
+  {
+   "amount": 39254327.0,
+   "percentage": 15,
+   "envio_21": 8243409.0,
+   "restante": 31010918.0,
+   "fondo_local": 4651638.0,
+   "sostenimiento": 26359280.0
+  },
+  {
+   "amount": 39254327.0,
+   "percentage": 25,
+   "envio_21": 8243409.0,
+   "restante": 31010918.0,
+   "fondo_local": 7752730.0,
+   "sostenimiento": 23258188.0
+  },
+  {
+   "amount": 39254327.0,
+   "percentage": 30,
+   "envio_21": 8243409.0,
+   "restante": 31010918.0,
+   "fondo_local": 9303275.0,
+   "sostenimiento": 21707643.0
+  },
+  {
+   "amount": 23436464.0,
+   "percentage": 1,
+   "envio_21": 4921657.0,
+   "restante": 18514807.0,
+   "fondo_local": 185148.0,
+   "sostenimiento": 18329659.0
+  },
+  {
+   "amount": 23436464.0,
+   "percentage": 10,
+   "envio_21": 4921657.0,
+   "restante": 18514807.0,
+   "fondo_local": 1851481.0,
+   "sostenimiento": 16663326.0
+  },
+  {
+   "amount": 23436464.0,
+   "percentage": 14,
+   "envio_21": 4921657.0,
+   "restante": 18514807.0,
+   "fondo_local": 2592073.0,
+   "sostenimiento": 15922734.0
+  },
+  {
+   "amount": 23436464.0,
+   "percentage": 15,
+   "envio_21": 4921657.0,
+   "restante": 18514807.0,
+   "fondo_local": 2777221.0,
+   "sostenimiento": 15737586.0
+  },
+  {
+   "amount": 23436464.0,
+   "percentage": 30,
+   "envio_21": 4921657.0,
+   "restante": 18514807.0,
+   "fondo_local": 5554442.0,
+   "sostenimiento": 12960365.0
+  },
+  {
+   "amount": 36149334.0,
+   "percentage": 1,
+   "envio_21": 7591360.0,
+   "restante": 28557974.0,
+   "fondo_local": 285580.0,
+   "sostenimiento": 28272394.0
+  },
+  {
+   "amount": 36149334.0,
+   "percentage": 10,
+   "envio_21": 7591360.0,
+   "restante": 28557974.0,
+   "fondo_local": 2855797.0,
+   "sostenimiento": 25702177.0
+  },
+  {
+   "amount": 36149334.0,
+   "percentage": 15,
+   "envio_21": 7591360.0,
+   "restante": 28557974.0,
+   "fondo_local": 4283696.0,
+   "sostenimiento": 24274278.0
+  },
+  {
+   "amount": 36149334.0,
+   "percentage": 27,
+   "envio_21": 7591360.0,
+   "restante": 28557974.0,
+   "fondo_local": 7710653.0,
+   "sostenimiento": 20847321.0
+  },
+  {
+   "amount": 36149334.0,
+   "percentage": 30,
+   "envio_21": 7591360.0,
+   "restante": 28557974.0,
+   "fondo_local": 8567392.0,
+   "sostenimiento": 19990582.0
+  },
+  {
+   "amount": 26026178.0,
+   "percentage": 1,
+   "envio_21": 5465497.0,
+   "restante": 20560681.0,
+   "fondo_local": 205607.0,
+   "sostenimiento": 20355074.0
+  },
+  {
+   "amount": 26026178.0,
+   "percentage": 7,
+   "envio_21": 5465497.0,
+   "restante": 20560681.0,
+   "fondo_local": 1439248.0,
+   "sostenimiento": 19121433.0
+  },
+  {
+   "amount": 26026178.0,
+   "percentage": 10,
+   "envio_21": 5465497.0,
+   "restante": 20560681.0,
+   "fondo_local": 2056068.0,
+   "sostenimiento": 18504613.0
+  },
+  {
+   "amount": 26026178.0,
+   "percentage": 15,
+   "envio_21": 5465497.0,
+   "restante": 20560681.0,
+   "fondo_local": 3084102.0,
+   "sostenimiento": 17476579.0
+  },
+  {
+   "amount": 26026178.0,
+   "percentage": 30,
+   "envio_21": 5465497.0,
+   "restante": 20560681.0,
+   "fondo_local": 6168204.0,
+   "sostenimiento": 14392477.0
+  },
+  {
+   "amount": 32876348.0,
+   "percentage": 1,
+   "envio_21": 6904033.0,
+   "restante": 25972315.0,
+   "fondo_local": 259723.0,
+   "sostenimiento": 25712592.0
+  },
+  {
+   "amount": 32876348.0,
+   "percentage": 10,
+   "envio_21": 6904033.0,
+   "restante": 25972315.0,
+   "fondo_local": 2597232.0,
+   "sostenimiento": 23375083.0
+  },
+  {
+   "amount": 32876348.0,
+   "percentage": 15,
+   "envio_21": 6904033.0,
+   "restante": 25972315.0,
+   "fondo_local": 3895847.0,
+   "sostenimiento": 22076468.0
+  },
+  {
+   "amount": 32876348.0,
+   "percentage": 21,
+   "envio_21": 6904033.0,
+   "restante": 25972315.0,
+   "fondo_local": 5454186.0,
+   "sostenimiento": 20518129.0
+  },
+  {
+   "amount": 32876348.0,
+   "percentage": 30,
+   "envio_21": 6904033.0,
+   "restante": 25972315.0,
+   "fondo_local": 7791695.0,
+   "sostenimiento": 18180620.0
+  },
+  {
+   "amount": 47094015.0,
+   "percentage": 1,
+   "envio_21": 9889743.0,
+   "restante": 37204272.0,
+   "fondo_local": 372043.0,
+   "sostenimiento": 36832229.0
+  },
+  {
+   "amount": 47094015.0,
+   "percentage": 10,
+   "envio_21": 9889743.0,
+   "restante": 37204272.0,
+   "fondo_local": 3720427.0,
+   "sostenimiento": 33483845.0
+  },
+  {
+   "amount": 47094015.0,
+   "percentage": 15,
+   "envio_21": 9889743.0,
+   "restante": 37204272.0,
+   "fondo_local": 5580641.0,
+   "sostenimiento": 31623631.0
+  },
+  {
+   "amount": 47094015.0,
+   "percentage": 30,
+   "envio_21": 9889743.0,
+   "restante": 37204272.0,
+   "fondo_local": 11161282.0,
+   "sostenimiento": 26042990.0
+  }
+ ]
+}

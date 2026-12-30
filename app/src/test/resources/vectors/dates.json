@@ -1,0 +1,660 @@
+{
+ "zone": "-05:00",
+ "parse": [
+  {
+   "value": "2026-03-05T14:07:09.123456-05:00",
+   "pdf": "05/03/2026 02:07 PM",
+   "note": "05/03/2026 02:07 PM",
+   "conflict": "05/03/2026 14:07",
+   "iso": "2026-03-05T14:07:09.123456-05:00",
+   "local": "2026-03-05T14:07:09.123456-05:00"
+  },
+  {
+   "value": "2026-03-05T14:07:09-05:00",
+   "pdf": "05/03/2026 02:07 PM",
+   "note": "05/03/2026 02:07 PM",
+   "conflict": "05/03/2026 14:07",
+   "iso": "2026-03-05T14:07:09-05:00",
+   "local": "2026-03-05T14:07:09-05:00"
+  },
+  {
+   "value": "2026-03-05T14:07:09",
+   "pdf": "05/03/2026 02:07 PM",
+   "note": "05/03/2026 02:07 PM",
+   "conflict": "05/03/2026 14:07",
+   "iso": "2026-03-05T14:07:09-05:00",
+   "local": "2026-03-05T14:07:09-05:00"
+  },
+  {
+   "value": "2026-03-05",
+   "pdf": "05/03/2026 12:00 AM",
+   "note": "05/03/2026 12:00 AM",
+   "conflict": "05/03/2026 00:00",
+   "iso": "2026-03-05T00:00:00-05:00",
+   "local": "2026-03-05T00:00:00-05:00"
+  },
+  {
+   "value": "2026-03-05T02:00:00Z",
+   "pdf": "04/03/2026 09:00 PM",
+   "note": "04/03/2026 09:00 PM",
+   "conflict": "04/03/2026 21:00",
+   "iso": "2026-03-05T02:00:00+00:00",
+   "local": "2026-03-04T21:00:00-05:00"
+  },
+  {
+   "value": "2026-03-01T02:00:00.000001+00:00",
+   "pdf": "28/02/2026 09:00 PM",
+   "note": "28/02/2026 09:00 PM",
+   "conflict": "28/02/2026 21:00",
+   "iso": "2026-03-01T02:00:00.000001+00:00",
+   "local": "2026-02-28T21:00:00.000001-05:00"
+  },
+  {
+   "value": "2025-12-31T23:59:59-05:00",
+   "pdf": "31/12/2025 11:59 PM",
+   "note": "31/12/2025 11:59 PM",
+   "conflict": "31/12/2025 23:59",
+   "iso": "2025-12-31T23:59:59-05:00",
+   "local": "2025-12-31T23:59:59-05:00"
+  },
+  {
+   "value": "2026-01-01T12:00:00+09:00",
+   "pdf": "31/12/2025 10:00 PM",
+   "note": "31/12/2025 10:00 PM",
+   "conflict": "31/12/2025 22:00",
+   "iso": "2026-01-01T12:00:00+09:00",
+   "local": "2025-12-31T22:00:00-05:00"
+  },
+  {
+   "value": "2026-07-09T00:00:00-05:00",
+   "pdf": "09/07/2026 12:00 AM",
+   "note": "09/07/2026 12:00 AM",
+   "conflict": "09/07/2026 00:00",
+   "iso": "2026-07-09T00:00:00-05:00",
+   "local": "2026-07-09T00:00:00-05:00"
+  },
+  {
+   "value": "",
+   "pdf": "",
+   "note": "",
+   "conflict": "Sin fecha",
+   "iso": null
+  },
+  {
+   "value": "no es fecha",
+   "pdf": "no es fecha",
+   "note": "no es fecha",
+   "conflict": "Sin fecha",
+   "iso": null
+  },
+  {
+   "value": "05/03/2026",
+   "pdf": "05/03/2026",
+   "note": "05/03/2026",
+   "conflict": "Sin fecha",
+   "iso": null
+  }
+ ],
+ "labels": [
+  {
+   "value": "2026-03-18T15:30:00-05:00",
+   "now": "2026-03-18T15:30:00-05:00",
+   "relative": "hace un momento",
+   "period": "Hoy"
+  },
+  {
+   "value": "2026-03-18T15:29:59-05:00",
+   "now": "2026-03-18T15:30:00-05:00",
+   "relative": "hace un momento",
+   "period": "Hoy"
+  },
+  {
+   "value": "2026-03-18T15:29:01-05:00",
+   "now": "2026-03-18T15:30:00-05:00",
+   "relative": "hace un momento",
+   "period": "Hoy"
+  },
+  {
+   "value": "2026-03-18T15:29:00-05:00",
+   "now": "2026-03-18T15:30:00-05:00",
+   "relative": "hace 1 min",
+   "period": "Hoy"
+  },
+  {
+   "value": "2026-03-18T15:28:01-05:00",
+   "now": "2026-03-18T15:30:00-05:00",
+   "relative": "hace 1 min",
+   "period": "Hoy"
+  },
+  {
+   "value": "2026-03-18T14:30:01-05:00",
+   "now": "2026-03-18T15:30:00-05:00",
+   "relative": "hace 59 min",
+   "period": "Hoy"
+  },
+  {
+   "value": "2026-03-18T14:30:00-05:00",
+   "now": "2026-03-18T15:30:00-05:00",
+   "relative": "hace 1 h",
+   "period": "Hoy"
+  },
+  {
+   "value": "2026-03-18T13:30:00-05:00",
+   "now": "2026-03-18T15:30:00-05:00",
+   "relative": "hace 2 h",
+   "period": "Hoy"
+  },
+  {
+   "value": "2026-03-17T15:30:01-05:00",
+   "now": "2026-03-18T15:30:00-05:00",
+   "relative": "hace 23 h",
+   "period": "Ayer"
+  },
+  {
+   "value": "2026-03-17T15:30:00-05:00",
+   "now": "2026-03-18T15:30:00-05:00",
+   "relative": "ayer",
+   "period": "Ayer"
+  },
+  {
+   "value": "2026-03-16T15:30:00-05:00",
+   "now": "2026-03-18T15:30:00-05:00",
+   "relative": "hace 2 días",
+   "period": "Esta semana"
+  },
+  {
+   "value": "2026-03-12T15:30:00-05:00",
+   "now": "2026-03-18T15:30:00-05:00",
+   "relative": "hace 6 días",
+   "period": "Esta semana"
+  },
+  {
+   "value": "2026-03-11T15:30:00-05:00",
+   "now": "2026-03-18T15:30:00-05:00",
+   "relative": "hace 1 semana",
+   "period": "Este mes"
+  },
+  {
+   "value": "2026-03-05T15:30:00-05:00",
+   "now": "2026-03-18T15:30:00-05:00",
+   "relative": "hace 1 semana",
+   "period": "Este mes"
+  },
+  {
+   "value": "2026-03-04T15:30:00-05:00",
+   "now": "2026-03-18T15:30:00-05:00",
+   "relative": "hace 2 semanas",
+   "period": "Este mes"
+  },
+  {
+   "value": "2026-03-01T15:30:00-05:00",
+   "now": "2026-03-18T15:30:00-05:00",
+   "relative": "hace 2 semanas",
+   "period": "Este mes"
+  },
+  {
+   "value": "2026-02-28T15:30:00-05:00",
+   "now": "2026-03-18T15:30:00-05:00",
+   "relative": "hace 2 semanas",
+   "period": "Febrero"
+  },
+  {
+   "value": "2026-02-17T15:30:00-05:00",
+   "now": "2026-03-18T15:30:00-05:00",
+   "relative": "hace 4 semanas",
+   "period": "Febrero"
+  },
+  {
+   "value": "2026-02-16T15:30:00-05:00",
+   "now": "2026-03-18T15:30:00-05:00",
+   "relative": "hace 1 mes",
+   "period": "Febrero"
+  },
+  {
+   "value": "2026-01-18T15:30:00-05:00",
+   "now": "2026-03-18T15:30:00-05:00",
+   "relative": "hace 1 mes",
+   "period": "Enero"
+  },
+  {
+   "value": "2026-01-17T15:30:00-05:00",
+   "now": "2026-03-18T15:30:00-05:00",
+   "relative": "hace 2 meses",
+   "period": "Enero"
+  },
+  {
+   "value": "2026-01-01T15:30:00-05:00",
+   "now": "2026-03-18T15:30:00-05:00",
+   "relative": "hace 2 meses",
+   "period": "Enero"
+  },
+  {
+   "value": "2025-12-31T15:30:00-05:00",
+   "now": "2026-03-18T15:30:00-05:00",
+   "relative": "hace 2 meses",
+   "period": "Diciembre 2025"
+  },
+  {
+   "value": "2025-03-19T15:30:00-05:00",
+   "now": "2026-03-18T15:30:00-05:00",
+   "relative": "hace 12 meses",
+   "period": "Marzo 2025"
+  },
+  {
+   "value": "2025-03-18T15:30:00-05:00",
+   "now": "2026-03-18T15:30:00-05:00",
+   "relative": "hace 1 año",
+   "period": "Marzo 2025"
+  },
+  {
+   "value": "2024-03-19T15:30:00-05:00",
+   "now": "2026-03-18T15:30:00-05:00",
+   "relative": "hace 1 año",
+   "period": "Marzo 2024"
+  },
+  {
+   "value": "2024-03-18T15:30:00-05:00",
+   "now": "2026-03-18T15:30:00-05:00",
+   "relative": "hace 2 años",
+   "period": "Marzo 2024"
+  },
+  {
+   "value": "2017-12-30T15:30:00-05:00",
+   "now": "2026-03-18T15:30:00-05:00",
+   "relative": "hace 8 años",
+   "period": "Diciembre 2017"
+  },
+  {
+   "value": "2026-03-18T15:31:00-05:00",
+   "now": "2026-03-18T15:30:00-05:00",
+   "relative": "hace un momento",
+   "period": "Hoy"
+  },
+  {
+   "value": "2026-03-19T15:30:00-05:00",
+   "now": "2026-03-18T15:30:00-05:00",
+   "relative": "hace un momento",
+   "period": "Esta semana"
+  },
+  {
+   "value": "2026-03-17T23:59:00-05:00",
+   "now": "2026-03-18T15:30:00-05:00",
+   "relative": "hace 15 h",
+   "period": "Ayer"
+  }
+ ],
+ "days": [
+  {
+   "value": "2025-01-01T00:05:00-05:00",
+   "short": "mié 1 ene",
+   "full": "1 de enero de 2025",
+   "clock": "00:05"
+  },
+  {
+   "value": "2025-01-14T13:05:00-05:00",
+   "short": "mar 14 ene",
+   "full": "14 de enero de 2025",
+   "clock": "13:05"
+  },
+  {
+   "value": "2025-01-27T02:05:00-05:00",
+   "short": "lun 27 ene",
+   "full": "27 de enero de 2025",
+   "clock": "02:05"
+  },
+  {
+   "value": "2025-02-09T15:05:00-05:00",
+   "short": "dom 9 feb",
+   "full": "9 de febrero de 2025",
+   "clock": "15:05"
+  },
+  {
+   "value": "2025-02-22T04:05:00-05:00",
+   "short": "sáb 22 feb",
+   "full": "22 de febrero de 2025",
+   "clock": "04:05"
+  },
+  {
+   "value": "2025-03-07T17:05:00-05:00",
+   "short": "vie 7 mar",
+   "full": "7 de marzo de 2025",
+   "clock": "17:05"
+  },
+  {
+   "value": "2025-03-20T06:05:00-05:00",
+   "short": "jue 20 mar",
+   "full": "20 de marzo de 2025",
+   "clock": "06:05"
+  },
+  {
+   "value": "2025-04-02T19:05:00-05:00",
+   "short": "mié 2 abr",
+   "full": "2 de abril de 2025",
+   "clock": "19:05"
+  },
+  {
+   "value": "2025-04-15T08:05:00-05:00",
+   "short": "mar 15 abr",
+   "full": "15 de abril de 2025",
+   "clock": "08:05"
+  },
+  {
+   "value": "2025-04-28T21:05:00-05:00",
+   "short": "lun 28 abr",
+   "full": "28 de abril de 2025",
+   "clock": "21:05"
+  },
+  {
+   "value": "2025-05-11T10:05:00-05:00",
+   "short": "dom 11 may",
+   "full": "11 de mayo de 2025",
+   "clock": "10:05"
+  },
+  {
+   "value": "2025-05-24T23:05:00-05:00",
+   "short": "sáb 24 may",
+   "full": "24 de mayo de 2025",
+   "clock": "23:05"
+  },
+  {
+   "value": "2025-06-06T12:05:00-05:00",
+   "short": "vie 6 jun",
+   "full": "6 de junio de 2025",
+   "clock": "12:05"
+  },
+  {
+   "value": "2025-06-19T01:05:00-05:00",
+   "short": "jue 19 jun",
+   "full": "19 de junio de 2025",
+   "clock": "01:05"
+  },
+  {
+   "value": "2025-07-02T14:05:00-05:00",
+   "short": "mié 2 jul",
+   "full": "2 de julio de 2025",
+   "clock": "14:05"
+  },
+  {
+   "value": "2025-07-15T03:05:00-05:00",
+   "short": "mar 15 jul",
+   "full": "15 de julio de 2025",
+   "clock": "03:05"
+  },
+  {
+   "value": "2025-07-28T16:05:00-05:00",
+   "short": "lun 28 jul",
+   "full": "28 de julio de 2025",
+   "clock": "16:05"
+  },
+  {
+   "value": "2025-08-10T05:05:00-05:00",
+   "short": "dom 10 ago",
+   "full": "10 de agosto de 2025",
+   "clock": "05:05"
+  },
+  {
+   "value": "2025-08-23T18:05:00-05:00",
+   "short": "sáb 23 ago",
+   "full": "23 de agosto de 2025",
+   "clock": "18:05"
+  },
+  {
+   "value": "2025-09-05T07:05:00-05:00",
+   "short": "vie 5 sep",
+   "full": "5 de septiembre de 2025",
+   "clock": "07:05"
+  },
+  {
+   "value": "2025-09-18T20:05:00-05:00",
+   "short": "jue 18 sep",
+   "full": "18 de septiembre de 2025",
+   "clock": "20:05"
+  },
+  {
+   "value": "2025-10-01T09:05:00-05:00",
+   "short": "mié 1 oct",
+   "full": "1 de octubre de 2025",
+   "clock": "09:05"
+  },
+  {
+   "value": "2025-10-14T22:05:00-05:00",
+   "short": "mar 14 oct",
+   "full": "14 de octubre de 2025",
+   "clock": "22:05"
+  },
+  {
+   "value": "2025-10-27T11:05:00-05:00",
+   "short": "lun 27 oct",
+   "full": "27 de octubre de 2025",
+   "clock": "11:05"
+  },
+  {
+   "value": "2025-11-09T00:05:00-05:00",
+   "short": "dom 9 nov",
+   "full": "9 de noviembre de 2025",
+   "clock": "00:05"
+  },
+  {
+   "value": "2025-11-22T13:05:00-05:00",
+   "short": "sáb 22 nov",
+   "full": "22 de noviembre de 2025",
+   "clock": "13:05"
+  },
+  {
+   "value": "2025-12-05T02:05:00-05:00",
+   "short": "vie 5 dic",
+   "full": "5 de diciembre de 2025",
+   "clock": "02:05"
+  },
+  {
+   "value": "2025-12-18T15:05:00-05:00",
+   "short": "jue 18 dic",
+   "full": "18 de diciembre de 2025",
+   "clock": "15:05"
+  },
+  {
+   "value": "2025-12-31T04:05:00-05:00",
+   "short": "mié 31 dic",
+   "full": "31 de diciembre de 2025",
+   "clock": "04:05"
+  },
+  {
+   "value": "2026-01-13T17:05:00-05:00",
+   "short": "mar 13 ene",
+   "full": "13 de enero de 2026",
+   "clock": "17:05"
+  },
+  {
+   "value": "2026-01-26T06:05:00-05:00",
+   "short": "lun 26 ene",
+   "full": "26 de enero de 2026",
+   "clock": "06:05"
+  },
+  {
+   "value": "2026-02-08T19:05:00-05:00",
+   "short": "dom 8 feb",
+   "full": "8 de febrero de 2026",
+   "clock": "19:05"
+  },
+  {
+   "value": "2026-02-21T08:05:00-05:00",
+   "short": "sáb 21 feb",
+   "full": "21 de febrero de 2026",
+   "clock": "08:05"
+  },
+  {
+   "value": "2026-03-06T21:05:00-05:00",
+   "short": "vie 6 mar",
+   "full": "6 de marzo de 2026",
+   "clock": "21:05"
+  },
+  {
+   "value": "2026-03-19T10:05:00-05:00",
+   "short": "jue 19 mar",
+   "full": "19 de marzo de 2026",
+   "clock": "10:05"
+  },
+  {
+   "value": "2026-04-01T23:05:00-05:00",
+   "short": "mié 1 abr",
+   "full": "1 de abril de 2026",
+   "clock": "23:05"
+  },
+  {
+   "value": "2026-04-14T12:05:00-05:00",
+   "short": "mar 14 abr",
+   "full": "14 de abril de 2026",
+   "clock": "12:05"
+  },
+  {
+   "value": "2026-04-27T01:05:00-05:00",
+   "short": "lun 27 abr",
+   "full": "27 de abril de 2026",
+   "clock": "01:05"
+  },
+  {
+   "value": "2026-05-10T14:05:00-05:00",
+   "short": "dom 10 may",
+   "full": "10 de mayo de 2026",
+   "clock": "14:05"
+  },
+  {
+   "value": "2026-05-23T03:05:00-05:00",
+   "short": "sáb 23 may",
+   "full": "23 de mayo de 2026",
+   "clock": "03:05"
+  },
+  {
+   "value": "2026-06-05T16:05:00-05:00",
+   "short": "vie 5 jun",
+   "full": "5 de junio de 2026",
+   "clock": "16:05"
+  },
+  {
+   "value": "2026-06-18T05:05:00-05:00",
+   "short": "jue 18 jun",
+   "full": "18 de junio de 2026",
+   "clock": "05:05"
+  },
+  {
+   "value": "2026-07-01T18:05:00-05:00",
+   "short": "mié 1 jul",
+   "full": "1 de julio de 2026",
+   "clock": "18:05"
+  },
+  {
+   "value": "2026-07-14T07:05:00-05:00",
+   "short": "mar 14 jul",
+   "full": "14 de julio de 2026",
+   "clock": "07:05"
+  },
+  {
+   "value": "2026-07-27T20:05:00-05:00",
+   "short": "lun 27 jul",
+   "full": "27 de julio de 2026",
+   "clock": "20:05"
+  },
+  {
+   "value": "2026-08-09T09:05:00-05:00",
+   "short": "dom 9 ago",
+   "full": "9 de agosto de 2026",
+   "clock": "09:05"
+  },
+  {
+   "value": "2026-08-22T22:05:00-05:00",
+   "short": "sáb 22 ago",
+   "full": "22 de agosto de 2026",
+   "clock": "22:05"
+  },
+  {
+   "value": "2026-09-04T11:05:00-05:00",
+   "short": "vie 4 sep",
+   "full": "4 de septiembre de 2026",
+   "clock": "11:05"
+  },
+  {
+   "value": "2026-09-17T00:05:00-05:00",
+   "short": "jue 17 sep",
+   "full": "17 de septiembre de 2026",
+   "clock": "00:05"
+  },
+  {
+   "value": "2026-09-30T13:05:00-05:00",
+   "short": "mié 30 sep",
+   "full": "30 de septiembre de 2026",
+   "clock": "13:05"
+  },
+  {
+   "value": "2026-10-13T02:05:00-05:00",
+   "short": "mar 13 oct",
+   "full": "13 de octubre de 2026",
+   "clock": "02:05"
+  },
+  {
+   "value": "2026-10-26T15:05:00-05:00",
+   "short": "lun 26 oct",
+   "full": "26 de octubre de 2026",
+   "clock": "15:05"
+  },
+  {
+   "value": "2026-11-08T04:05:00-05:00",
+   "short": "dom 8 nov",
+   "full": "8 de noviembre de 2026",
+   "clock": "04:05"
+  },
+  {
+   "value": "2026-11-21T17:05:00-05:00",
+   "short": "sáb 21 nov",
+   "full": "21 de noviembre de 2026",
+   "clock": "17:05"
+  },
+  {
+   "value": "2026-12-04T06:05:00-05:00",
+   "short": "vie 4 dic",
+   "full": "4 de diciembre de 2026",
+   "clock": "06:05"
+  },
+  {
+   "value": "2026-12-17T19:05:00-05:00",
+   "short": "jue 17 dic",
+   "full": "17 de diciembre de 2026",
+   "clock": "19:05"
+  },
+  {
+   "value": "2026-12-30T08:05:00-05:00",
+   "short": "mié 30 dic",
+   "full": "30 de diciembre de 2026",
+   "clock": "08:05"
+  },
+  {
+   "value": "2027-01-12T21:05:00-05:00",
+   "short": "mar 12 ene",
+   "full": "12 de enero de 2027",
+   "clock": "21:05"
+  },
+  {
+   "value": "2027-01-25T10:05:00-05:00",
+   "short": "lun 25 ene",
+   "full": "25 de enero de 2027",
+   "clock": "10:05"
+  },
+  {
+   "value": "2027-02-07T23:05:00-05:00",
+   "short": "dom 7 feb",
+   "full": "7 de febrero de 2027",
+   "clock": "23:05"
+  },
+  {
+   "value": "2027-02-20T12:05:00-05:00",
+   "short": "sáb 20 feb",
+   "full": "20 de febrero de 2027",
+   "clock": "12:05"
+  },
+  {
+   "value": "2027-03-05T01:05:00-05:00",
+   "short": "vie 5 mar",
+   "full": "5 de marzo de 2027",
+   "clock": "01:05"
+  }
+ ]
+}
