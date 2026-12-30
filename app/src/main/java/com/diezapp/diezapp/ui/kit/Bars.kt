@@ -120,7 +120,7 @@ private fun TopBar(
     ) {
         if (onBack != null) {
             Box(
-                Modifier.size(40.dp).clickable(role = Role.Button, onClick = onBack).padding(start = 14.dp),
+                Modifier.size(40.dp).clickable(interactionSource = null, indication = null, role = Role.Button, onClick = onBack).padding(start = 14.dp),
                 contentAlignment = Alignment.CenterStart,
             ) {
                 // 24 de icono empezando en 14: se sale de la caja de 40, igual que en Flet.
