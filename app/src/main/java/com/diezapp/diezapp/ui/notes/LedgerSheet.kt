@@ -172,12 +172,14 @@ private fun Sheet(json: String, onClose: (String?) -> Unit) {
             LazyColumn(
                 Modifier.weight(1f, fill = false),
                 state = list,
-                contentPadding = PaddingValues(horizontal = 16.dp),
+                // A la derecha 2 dp: la ✕ trae 14 de aire dentro de su botón y así se ve a 16.
+                contentPadding = PaddingValues(start = 16.dp, end = 2.dp),
             ) {
                 item(key = "head") {
                     Column {
                         // Una tabla sin llenar se abre lista para escribir la fecha.
-                        DateField(date, { date = it }, autofocus = initial == Ledger())
+                        // 14 + los 2 de la lista: centrada, y su borde coincide con el de las ✕.
+                        DateField(date, { date = it }, Modifier.padding(end = 14.dp), autofocus = initial == Ledger())
                         Spacer(Modifier.size(16.dp))
                         Row {
                             Text("Descripción", Modifier.weight(3f), style = label)
