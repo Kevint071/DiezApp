@@ -29,15 +29,18 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.compose.rememberNavController
+import com.diezapp.diezapp.data.useDefaultFolder
 import com.diezapp.diezapp.ui.AppState
 import com.diezapp.diezapp.ui.kit.DiezTheme
 import com.diezapp.diezapp.ui.kit.LightColors
+import com.diezapp.diezapp.ui.kit.ProgressDialog
 import com.diezapp.diezapp.ui.kit.ToastState
 import com.diezapp.diezapp.ui.nav.DiezNavHost
 import com.diezapp.diezapp.ui.nav.LeaveGuard
 import com.diezapp.diezapp.ui.nav.Routes
 import com.diezapp.diezapp.ui.nav.go
 import com.diezapp.diezapp.ui.nav.screens
+import kotlinx.coroutines.async
 
 class MainActivity : ComponentActivity() {
     /** El enlace de vuelta del OAuth de Google, mientras no se ha procesado. */
@@ -66,7 +69,6 @@ class MainActivity : ComponentActivity() {
             val container = (application as DiezApp).container
             // Lee los ajustes ya: una base dañada tiene que fallar aquí, no a media pantalla.
             container.settings.load()
-            container.startBackupScheduler()
             container to container.resumeRoute.take()
         }
         setContent {
@@ -81,23 +83,42 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    /** Cada vez que la app pasa a primer plano, no solo al arrancar. */
+    override fun onStart() {
+        super.onStart()
+        scheduleBackups(this)
+    }
+
     @Composable
     private fun App(container: AppContainer, resume: String?) {
         val navController = rememberNavController()
         val app = remember { AppState(container, navController, ToastState(), LeaveGuard()) }
         val dark = app.settings.themeMode == "dark"
         LaunchedEffect(dark) { systemBars(dark) }
-        DiezTheme(dark) { DiezNavHost(app) }
+        DiezTheme(dark) {
+            DiezNavHost(app)
+            if (app.searchingFolder) ProgressDialog("Google Drive", "Buscando tu carpeta de copias…", null)
+        }
         LaunchedEffect(Unit) {
             if (resume != null && resume in screens) navController.go(resume)
         }
         LaunchedEffect(oauthLink) {
             val link = oauthLink ?: return@LaunchedEffect
             val params = link.queryParameterNames.associateWith { link.getQueryParameter(it).orEmpty() }
+            val before = container.driveAccounts.list().map { it.id }
             val message = container.driveLink.complete(params)
+            val added = container.driveAccounts.list().firstOrNull { it.id !in before }
             // La página de cuentas se construye de nuevo, aunque ya estuviera delante.
-            navController.navigate(Routes.GOOGLE_DRIVE) { popUpTo(navController.graph.id) { inclusive = true } }
-            app.showToast(message)
+            navController.go(Routes.BACKUP)
+            navController.go(Routes.GOOGLE_DRIVE)
+            app.searchingFolder = added != null
+            // En `background`: la búsqueda termina aunque se recree la pantalla.
+            val folder = added?.let {
+                container.background.async { useDefaultFolder(it, container.driveAccounts, container.driveApi) }.await()
+            }
+            app.searchingFolder = false
+            if (folder != null) scheduleBackups(this@MainActivity)
+            app.showToast(message, detail = folder?.let { "Las copias se guardarán en «$it»" })
             oauthLink = null
         }
     }

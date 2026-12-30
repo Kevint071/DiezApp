@@ -74,7 +74,8 @@ class DataTest {
         settings.save(AppSettings("light", 15))
         assertEquals(AppSettings("light", 15), settings.load())
 
-        assertNull(settings.backupIntervalSeconds)
+        // Sin elegir nada, cada 20 horas.
+        assertEquals(72_000, settings.backupIntervalSeconds)
         assertNull(settings.lastBackupAt)
         val at = OffsetDateTime.parse("2026-08-17T12:00:00Z")
         settings.backupIntervalSeconds = 3600
@@ -85,7 +86,7 @@ class DataTest {
         db.setSetting("backup_interval_seconds", "no-es-número")
         db.setSetting("last_backup_success_at", "no-es-fecha")
         db.setSetting("fund_percentage", "x")
-        assertNull(settings.backupIntervalSeconds)
+        assertEquals(72_000, settings.backupIntervalSeconds)
         assertNull(settings.lastBackupAt)
         assertEquals(1, settings.load().fundPercentage)
     }

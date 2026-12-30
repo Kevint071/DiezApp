@@ -2,9 +2,8 @@ package com.diezapp.diezapp.data
 
 import com.diezapp.diezapp.domain.DriveAccount
 import com.diezapp.diezapp.domain.formatInterval
-import com.diezapp.diezapp.domain.parseInterval
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.yield
@@ -17,6 +16,7 @@ import java.io.File
 import java.io.IOException
 import java.net.ServerSocket
 import java.time.OffsetDateTime
+import kotlin.concurrent.thread
 
 class DriveTest {
     /** Cambio acordado 1: borrar es mandar a la papelera, nunca `DELETE`. */
@@ -59,6 +59,33 @@ class DriveTest {
         assertNull(link.start())
     }
 
+    /** Cada carpeta: cuándo se creó y la fecha de su última copia, si tiene. */
+    private fun defaultOf(vararg folders: Triple<String, Int, Int?>): String? {
+        fun time(day: Int) = "2026-12-%02dT10:00:00.000Z".format(day)
+        val api = DriveApi { request ->
+            val parent = folders.firstOrNull { "%27${it.first}%27" in request.url }
+            val files = if (parent == null) {
+                folders.joinToString { (id, created, _) -> """{"id":"$id","name":"$id","createdTime":"${time(created)}"}""" }
+            } else {
+                parent.third?.let { """{"id":"c","modifiedTime":"${time(it)}"}""" }.orEmpty()
+            }
+            HttpResponse(200, """{"files":[$files]}""".encodeToByteArray())
+        }
+        return defaultFolder(api, "t")?.id
+    }
+
+    @Test
+    fun theDefaultFolderHasTheNewestCopyOrIsTheNewest() {
+        assertNull(defaultOf())
+        assertEquals("unica", defaultOf(Triple("unica", 1, null)))
+        // Todas vacías: la última creada.
+        assertEquals("nueva", defaultOf(Triple("vieja", 1, null), Triple("nueva", 9, null), Triple("media", 5, null)))
+        // Todas con copias: la de la copia más reciente, aunque la carpeta sea más vieja.
+        assertEquals("vieja", defaultOf(Triple("nueva", 9, 10), Triple("vieja", 1, 20)))
+        // Una con copia y otra vacía: la que tiene copia.
+        assertEquals("vieja", defaultOf(Triple("nueva", 9, null), Triple("vieja", 1, 2)))
+    }
+
     @Test(timeout = 20_000)
     fun anUploadNobodyReadsDoesNotHangForever() {
         // Acepta la conexión y no lee nada: el envío se queda sin avanzar.
@@ -67,6 +94,70 @@ class DriveTest {
             val request = HttpRequest("POST", url, body = ByteArray(64 shl 20), timeoutSeconds = 1)
             assertThrows(IOException::class.java) { httpSend(request) }
         }
+    }
+
+    @Test(timeout = 20_000)
+    fun aRequestTellsHowMuchHasBeenSent() {
+        val body = ByteArray(200_000)
+        val sent = mutableListOf<Int>()
+        ServerSocket(0).use { server ->
+            thread {
+                server.accept().use { socket ->
+                    val input = socket.getInputStream().buffered()
+                    var head = ""
+                    while (!head.endsWith("\r\n\r\n")) head += input.read().toChar()
+                    repeat(body.size) { input.read() }
+                    socket.getOutputStream().write("HTTP/1.1 200 OK\r\nContent-Length: 0\r\n\r\n".encodeToByteArray())
+                }
+            }
+            val url = "http://127.0.0.1:${server.localPort}"
+            assertEquals(200, httpSend(HttpRequest("POST", url, body = body, onSent = { sent += it })).status)
+        }
+        assertEquals(listOf(65536, 131072, 196608, 200_000), sent)
+    }
+
+    @Test
+    fun aBackupTellsWhereItIs(): Unit = runBlocking {
+        val steps = mutableListOf<String>()
+        var attempts = 0
+        runner({ if (attempts++ == 0) throw IOException("x") }).run(setOf(account.id)) {
+            steps += "${it.message} ${it.fraction}"
+        }
+        assertEquals(
+            listOf(
+                "Preparando la copia… null",
+                "Conectando con Google Drive… null",
+                "Falló. Reintentando en 5 s… null",
+                "Conectando con Google Drive… null",
+                "Subiendo a Google Drive… 0.5",
+                "Confirmando la copia… 1.0",
+            ),
+            steps,
+        )
+    }
+
+    /** La segunda cuenta falla del todo: mientras cuenta es la mitad, y luego la suma llega al final. */
+    @Test
+    fun aBackupToTwoAccountsAddsThemUp(): Unit = runBlocking {
+        val other = account.copy(id = "2", email = "v@x.com", folderId = "otra")
+        val steps = mutableListOf<String>()
+        val runner = BackupRunner(
+            listAccounts = { listOf(account, other) },
+            snapshot = { File.createTempFile("backup", ".db") },
+            token = { "t" },
+            upload = { _, folder, _, onSent ->
+                if (folder == "otra") throw IOException("x")
+                onSent(50, 100)
+                onSent(100, 100)
+            },
+            writeHistory = { _, _, _, _ -> },
+            saveSuccessAt = {},
+            sleep = {},
+        )
+        val result = runner.run(setOf("1", "2")) { steps += "${it.sent}/${it.total}" }
+        assertEquals(BackupStatus.PARTIAL, result.status)
+        assertEquals(listOf("0/0", "0/0", "50/200", "100/200"), steps.take(4))
+        assertEquals("100/100", steps.last())
     }
 
     private val account =
@@ -81,7 +172,7 @@ class DriveTest {
         listAccounts = { listOf(account) },
         snapshot = { File.createTempFile("backup", ".db") },
         token = { "t" },
-        upload = { _, _, _ -> upload() },
+        upload = { _, _, _, onSent -> upload(); onSent(50, 100); onSent(100, 100) },
         writeHistory = { _, _, status, _: JsonArray -> history += status },
         saveSuccessAt = {},
         sleep = sleep,
@@ -104,46 +195,45 @@ class DriveTest {
         val gate = CompletableDeferred<Unit>()
         var attempts = 0
         val runner = runner({ if (attempts++ == 0) throw IOException("x") }, sleep = { gate.await() })
-        val first = launch { assertEquals(BackupStatus.SUCCESS, runner.run().status) }
+        val manual = setOf(account.id)
+        val first = launch { assertEquals(BackupStatus.SUCCESS, runner.run(manual).status) }
         yield()
         yield()
-        assertEquals("Ya hay una copia de seguridad en curso", runner.run().message)
+        assertEquals("Ya hay una copia de seguridad en curso", runner.run(manual).message)
+        assertEquals(BackupStatus.SKIPPED, runner.run().status)
         gate.complete(Unit)
         first.join()
+        assertEquals(2, attempts)
+    }
+
+    /** La automática no la pidió nadie: la manual espera su turno en vez de rechazarse. */
+    @Test(timeout = 10_000)
+    fun aManualBackupWaitsForTheAutomaticOne(): Unit = runBlocking {
+        val gate = CompletableDeferred<Unit>()
+        var attempts = 0
+        val runner = runner({ if (attempts++ == 0) throw IOException("x") }, sleep = { gate.await() })
+        val automatic = async { runner.run() }
+        yield()
+        yield()
+        val manual = async { runner.run(setOf(account.id)) }
+        yield()
+        assertEquals(1, attempts)
+        gate.complete(Unit)
+        assertEquals(BackupStatus.SUCCESS, automatic.await().status)
+        assertEquals(BackupStatus.SUCCESS, manual.await().status)
+        assertEquals(3, attempts)
     }
 
     @Test
-    fun theScheduleWaitsFiveSecondsThenAtMostAMinute(): Unit = runBlocking {
+    fun theNextBackupCountsFromTheLastOne() {
         val now = OffsetDateTime.parse("2026-08-17T10:00:00Z")
-        assertNull(secondsUntilBackup(null, now, now))
         assertEquals(0L, secondsUntilBackup(28800, null, now))
         assertEquals(100L, secondsUntilBackup(28800, now.minusSeconds(28700), now))
-
-        val sleeps = mutableListOf<Long>()
-        var backups = 0
-        var left = 0L
-        assertThrows(CancellationException::class.java) {
-            runBlocking {
-                backupLoop(
-                    remaining = { left },
-                    backup = { backups++; left = 28800 },
-                    sleep = { sleeps += it; if (sleeps.size == 3) throw CancellationException() },
-                )
-            }
-        }
-        assertEquals(listOf(5L, 60L, 60L), sleeps)
-        assertEquals(1, backups)
+        assertEquals(-60L, secondsUntilBackup(28800, now.minusSeconds(28860), now))
     }
 
     @Test
-    fun frequencyIsValidatedInOrder() {
-        assertEquals("Ingresa valores numéricos válidos", parseInterval("a", "0", "0").second)
-        assertEquals("Los días deben ser entre 0 y 365", parseInterval("366", "99", "0").second)
-        assertEquals("Las horas deben ser entre 0 y 23", parseInterval("0", "24", "0").second)
-        assertEquals("Los minutos deben ser entre 0 y 59", parseInterval("0", "0", "60").second)
-        assertEquals("La frecuencia debe ser mayor a 0", parseInterval("", "", "").second)
-        assertEquals("La frecuencia mínima es de 8 horas", parseInterval("0", "7", "59").second)
-        assertEquals(28800, parseInterval("", "8", "").first)
+    fun frequencyIsShownInItsUnits() {
         assertEquals("1d 2h 30min", formatInterval(86400 + 2 * 3600 + 30 * 60))
         assertEquals("Sin configurar", formatInterval(null))
     }

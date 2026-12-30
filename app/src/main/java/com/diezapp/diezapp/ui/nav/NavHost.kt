@@ -41,13 +41,13 @@ import com.diezapp.diezapp.ui.monthly.MonthlyBreakdownScreen
 import com.diezapp.diezapp.ui.monthly.MonthlyScreen
 import com.diezapp.diezapp.ui.notes.NoteEditorScreen
 import com.diezapp.diezapp.ui.notes.NotesScreen
+import com.diezapp.diezapp.ui.settings.BackupScreen
 import com.diezapp.diezapp.ui.settings.SettingsScreen
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavController
-import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -79,12 +79,11 @@ fun LeaveGuardEffect(guard: LeaveGuard, onBack: () -> Unit, check: (proceed: () 
 /**
  * `page.navigate`. Como en Flet (`build_nested`), la pila solo depende de la ruta: debajo de una
  * pantalla están sus padres, venga de donde venga. Si ya está en la pila se vuelve a ella. Una
- * pestaña (o Copias de seguridad, que en Flet también es raíz) sustituye toda la pila, así que
- * la pantalla se reconstruye y «atrás» cierra la app.
+ * pestaña sustituye toda la pila, así que la pantalla se reconstruye y «atrás» cierra la app.
  */
 fun NavController.go(route: String) {
     if (currentDestination?.route == route || popBackStack(route, inclusive = false)) return
-    if (route in Routes.tabs || route == Routes.GOOGLE_DRIVE) {
+    if (route in Routes.tabs) {
         navigate(route) { popUpTo(graph.id) { inclusive = true } }
     } else {
         go(screens.getValue(route).back!!)
@@ -105,6 +104,8 @@ private val Emphasized = Path().run {
 private val slide = tween<androidx.compose.ui.unit.IntOffset>(DURATION, easing = Emphasized)
 private val appear = fadeIn(tween(DURATION * 3 / 4, easing = LinearEasing))
 private val vanish = fadeOut(tween(DURATION / 4, easing = LinearEasing))
+private val popEnter = slideInHorizontally(slide) { -it / 4 } + appear
+private val popExit = slideOutHorizontally(slide) { it / 4 } + vanish
 
 /** Entre pestañas no hay animación. */
 private fun AnimatedContentTransitionScope<NavBackStackEntry>.betweenTabs() =
@@ -126,8 +127,11 @@ fun DiezNavHost(app: AppState) {
                 exitTransition = {
                     if (betweenTabs()) ExitTransition.None else slideOutHorizontally(slide) { -it / 4 } + vanish
                 },
-                popEnterTransition = { slideInHorizontally(slide) { -it / 4 } + appear },
-                popExitTransition = { slideOutHorizontally(slide) { it / 4 } + vanish },
+                popEnterTransition = { popEnter },
+                popExitTransition = { popExit },
+                // Sin esto, el gesto de atrás del sistema encoge la pantalla en vez de deslizarla.
+                predictivePopEnterTransition = { popEnter },
+                predictivePopExitTransition = { popExit },
             ) {
                 screens.keys.forEach { route -> composable(route) { Page(route) } }
             }
@@ -155,6 +159,7 @@ private fun Page(route: String) {
         Routes.MONTHLY -> MonthlyScreen()
         Routes.MONTHLY_BREAKDOWN -> MonthlyBreakdownScreen()
         Routes.SETTINGS -> SettingsScreen()
+        Routes.BACKUP -> BackupScreen()
         Routes.SETTINGS_CONFLICTS -> ConflictsScreen()
         Routes.SETTINGS_CONFLICT_DETAIL -> ConflictDetailScreen()
         Routes.NOTES -> NotesScreen()

@@ -7,6 +7,8 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
@@ -76,6 +78,31 @@ class DriveLink(
     }
 }
 
+/**
+ * La carpeta por defecto: la que tiene la copia más reciente o, si todas están vacías, la última creada.
+ * Con el permiso `drive.file`, Drive solo enseña lo que creó esta app, también en instalaciones anteriores.
+ */
+fun defaultFolder(api: DriveApi, token: String): DriveFile? =
+    api.listFolders(token, "root")
+        .map { folder -> folder to api.listBackups(token, folder.id).firstOrNull() }
+        // Las fechas de Drive van todas en UTC y con el mismo formato: se ordenan como texto.
+        .maxWithOrNull(compareBy({ (_, copy) -> copy?.modifiedTime }, { (folder, _) -> folder.createdTime }))
+        ?.first
+
+/** Pone la carpeta por defecto a una cuenta que aún no tiene; devuelve su nombre, o null si no la hay. */
+fun useDefaultFolder(account: DriveAccount, accounts: DriveAccountRepository, api: DriveApi): String? {
+    val folder = try {
+        freshToken(account, accounts, api)?.let { defaultFolder(api, it) }
+    } catch (_: DriveException) {
+        // Sin conexión: se elige a mano, como siempre.
+        null
+    } ?: return null
+    // Si mientras tanto se eligió otra, manda esa.
+    if (accounts.list().none { it.id == account.id && it.folderId.isNullOrEmpty() }) return null
+    accounts.setFolder(account.id, folder.id, folder.name)
+    return folder.name
+}
+
 // ── Copias ────────────────────────────────────────────
 
 enum class BackupStatus(val stored: String) {
@@ -84,6 +111,19 @@ enum class BackupStatus(val stored: String) {
 
 class BackupSummary(val status: BackupStatus, val message: String? = null)
 
+/** Por dónde va una copia; [total] es 0 mientras no se está subiendo. */
+class BackupProgress(val message: String, val sent: Int = 0, val total: Int = 0) {
+    val fraction: Float? get() = if (total > 0) sent.toFloat() / total else null
+}
+
+private const val CONNECTING = "Conectando con Google Drive…"
+
+/** Lo que va del mismo archivo a varias cuentas: la suma, con el mensaje de la más atrasada. */
+private fun List<BackupProgress>.combined(): BackupProgress? {
+    val slowest = minByOrNull { it.sent } ?: return null
+    return BackupProgress(slowest.message, sumOf { it.sent }, maxOf { it.total } * size)
+}
+
 private class UploadResult(val email: String, val error: String?)
 
 /** `GoogleDriveBackupService`: una foto de la base a cada cuenta con carpeta. */
@@ -91,67 +131,106 @@ class BackupRunner(
     private val listAccounts: () -> List<DriveAccount>,
     private val snapshot: () -> File,
     private val token: (DriveAccount) -> String?,
-    private val upload: (token: String, folderId: String, file: File) -> Unit,
+    private val upload: (token: String, folderId: String, file: File, onSent: (sent: Int, total: Int) -> Unit) -> Unit,
     private val writeHistory: (OffsetDateTime, OffsetDateTime, String, JsonArray) -> Unit,
     private val saveSuccessAt: (OffsetDateTime) -> Unit,
     private val sleep: suspend (seconds: Int) -> Unit = { delay(it * 1000L) },
 ) {
-    private val running = AtomicBoolean(false)
+    // Nunca dos a la vez.
+    private val turn = Mutex()
+    private val manualRunning = AtomicBoolean(false)
 
-    suspend fun run(accountIds: Set<String>? = null): BackupSummary {
-        // Nunca dos a la vez.
-        if (!running.compareAndSet(false, true)) {
-            return BackupSummary(BackupStatus.SKIPPED, "Ya hay una copia de seguridad en curso")
+    /**
+     * Sin [accountIds] es la automática, que cede el turno; la manual espera a que acabe la automática.
+     * [onProgress] recibe el avance de todas las cuentas juntas.
+     */
+    suspend fun run(accountIds: Set<String>? = null, onProgress: (BackupProgress) -> Unit = {}): BackupSummary {
+        val busy = BackupSummary(BackupStatus.SKIPPED, "Ya hay una copia de seguridad en curso")
+        if (accountIds == null) {
+            if (!turn.tryLock()) return busy
+            return try { backup(null, onProgress) } finally { turn.unlock() }
         }
-        try {
-            val accounts = listAccounts().filter {
-                !it.folderId.isNullOrEmpty() && (accountIds == null || it.id in accountIds)
-            }
-            if (accounts.isEmpty()) return BackupSummary(BackupStatus.SKIPPED, "No hay cuentas configuradas")
-            val startedAt = OffsetDateTime.now()
-            val file = snapshot()
-            val results = try {
-                coroutineScope { accounts.map { async { uploadWithRetry(it, file) } }.awaitAll() }
-            } finally {
-                file.delete()
-            }
-            val ok = results.count { it.error == null }
-            val status = when (ok) {
-                results.size -> BackupStatus.SUCCESS
-                0 -> BackupStatus.FAILED
-                else -> BackupStatus.PARTIAL
-            }
-            val finishedAt = OffsetDateTime.now()
-            if (status != BackupStatus.FAILED) saveSuccessAt(finishedAt)
-            val details = buildJsonArray {
-                results.forEach { result ->
-                    add(
-                        buildJsonObject {
-                            put("email", result.email)
-                            put("ok", result.error == null)
-                            result.error?.let { put("error", it) }
-                        },
-                    )
-                }
-            }
-            writeHistory(startedAt, finishedAt, status.stored, details)
-            return BackupSummary(status)
+        if (!manualRunning.compareAndSet(false, true)) return busy
+        return try {
+            if (turn.isLocked) onProgress(BackupProgress("Esperando a la copia automática…"))
+            turn.withLock { backup(accountIds, onProgress) }
         } finally {
-            running.set(false)
+            manualRunning.set(false)
         }
     }
 
-    private suspend fun uploadWithRetry(account: DriveAccount, file: File): UploadResult {
+    private suspend fun backup(accountIds: Set<String>?, onProgress: (BackupProgress) -> Unit): BackupSummary {
+        val accounts = listAccounts().filter {
+            !it.folderId.isNullOrEmpty() && (accountIds == null || it.id in accountIds)
+        }
+        if (accounts.isEmpty()) return BackupSummary(BackupStatus.SKIPPED, "No hay cuentas configuradas")
+        val startedAt = OffsetDateTime.now()
+        onProgress(BackupProgress("Preparando la copia…"))
+        val file = snapshot()
+        val steps = accounts.mapTo(mutableListOf<BackupProgress?>()) { BackupProgress(CONNECTING) }
+        fun report(index: Int, step: BackupProgress?) = synchronized(steps) {
+            steps[index] = step
+            steps.filterNotNull().combined()?.let(onProgress)
+        }
+        val results = try {
+            coroutineScope {
+                accounts.mapIndexed { index, account ->
+                    async {
+                        uploadWithRetry(account, file) { report(index, it) }.also {
+                            // La que falla del todo deja de contar, o la suma no llegaría al final.
+                            if (it.error != null) report(index, null)
+                        }
+                    }
+                }.awaitAll()
+            }
+        } finally {
+            file.delete()
+        }
+        val ok = results.count { it.error == null }
+        val status = when (ok) {
+            results.size -> BackupStatus.SUCCESS
+            0 -> BackupStatus.FAILED
+            else -> BackupStatus.PARTIAL
+        }
+        val finishedAt = OffsetDateTime.now()
+        if (status != BackupStatus.FAILED) saveSuccessAt(finishedAt)
+        val details = buildJsonArray {
+            results.forEach { result ->
+                add(
+                    buildJsonObject {
+                        put("email", result.email)
+                        put("ok", result.error == null)
+                        result.error?.let { put("error", it) }
+                    },
+                )
+            }
+        }
+        writeHistory(startedAt, finishedAt, status.stored, details)
+        return BackupSummary(status)
+    }
+
+    private suspend fun uploadWithRetry(
+        account: DriveAccount,
+        file: File,
+        onProgress: (BackupProgress) -> Unit,
+    ): UploadResult {
         var lastError = "Error desconocido"
         for (seconds in RETRY_DELAYS) {
-            if (seconds > 0) sleep(seconds)
+            if (seconds > 0) {
+                onProgress(BackupProgress("Falló. Reintentando en $seconds s…"))
+                sleep(seconds)
+            }
             try {
+                onProgress(BackupProgress(CONNECTING))
                 val access = token(account)
                 if (access == null) {
                     lastError = "No se pudo renovar el token de acceso"
                     continue
                 }
-                upload(access, account.folderId!!, file)
+                upload(access, account.folderId!!, file) { sent, total ->
+                    val message = if (sent < total) "Subiendo a Google Drive…" else "Confirmando la copia…"
+                    onProgress(BackupProgress(message, sent, total))
+                }
                 return UploadResult(account.email, null)
             } catch (error: CancellationException) {
                 throw error
@@ -166,34 +245,10 @@ class BackupRunner(
 
 // ── Programador ───────────────────────────────────────
 
-/** Segundos que faltan para la siguiente copia; null si no está programada. */
-fun secondsUntilBackup(interval: Int?, last: OffsetDateTime?, now: OffsetDateTime = OffsetDateTime.now()): Long? {
-    if (interval == null) return null
+/** Segundos que faltan para la siguiente copia; 0 o menos si ya toca. */
+fun secondsUntilBackup(interval: Int, last: OffsetDateTime?, now: OffsetDateTime = OffsetDateTime.now()): Long {
     if (last == null) return 0
     return interval - Duration.between(last, now).seconds
-}
-
-/** Mientras la app viva: a los 5 s de arrancar si toca, y luego se revisa cada 60 s como mucho. */
-suspend fun backupLoop(
-    remaining: () -> Long?,
-    backup: suspend () -> Unit,
-    sleep: suspend (seconds: Long) -> Unit = { delay(it * 1000) },
-) {
-    suspend fun backupIfDue() {
-        try {
-            if ((remaining() ?: return) <= 0) backup()
-        } catch (error: CancellationException) {
-            throw error
-        } catch (_: Exception) {
-            // Un fallo no puede tumbar la app ni parar las copias siguientes.
-        }
-    }
-    sleep(5)
-    while (true) {
-        backupIfDue()
-        val wait = runCatching { remaining() }.getOrNull()
-        sleep(if (wait == null) 60 else wait.coerceIn(1, 60))
-    }
 }
 
 // ── Validación de una cuenta ──────────────────────────

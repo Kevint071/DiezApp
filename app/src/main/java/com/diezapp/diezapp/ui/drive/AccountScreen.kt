@@ -12,45 +12,42 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.LinkOff
-import androidx.compose.material.icons.outlined.AccountCircle
-import androidx.compose.material.icons.outlined.CloudUpload
+import androidx.compose.material.icons.outlined.CloudDone
+import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material.icons.outlined.Folder
-import androidx.compose.material.icons.outlined.History
-import androidx.compose.material.icons.outlined.Schedule
+import androidx.compose.material.icons.outlined.FolderOff
+import androidx.compose.material.icons.outlined.PersonOff
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.diezapp.diezapp.data.AccountCheck
 import com.diezapp.diezapp.data.AccountStatus
-import com.diezapp.diezapp.data.BackupStatus
 import com.diezapp.diezapp.data.checkAccount
 import com.diezapp.diezapp.data.freshToken
 import com.diezapp.diezapp.domain.DriveAccount
-import com.diezapp.diezapp.domain.formatInterval
-import com.diezapp.diezapp.domain.parseInterval
 import com.diezapp.diezapp.ui.AppScreen
 import com.diezapp.diezapp.ui.AppState
 import com.diezapp.diezapp.ui.LocalApp
@@ -58,22 +55,11 @@ import com.diezapp.diezapp.ui.kit.DialogCancelButton
 import com.diezapp.diezapp.ui.kit.DialogBodyText
 import com.diezapp.diezapp.ui.kit.DialogPrimaryButton
 import com.diezapp.diezapp.ui.kit.Diez
-import com.diezapp.diezapp.ui.kit.DiezButton
 import com.diezapp.diezapp.ui.kit.DiezDialog
-import com.diezapp.diezapp.ui.kit.DiezTextField
 import com.diezapp.diezapp.ui.kit.ScrollPage
-import com.diezapp.diezapp.ui.kit.SettingsCell
-import com.diezapp.diezapp.ui.kit.ToastKind
 import com.diezapp.diezapp.ui.nav.Routes
-import com.diezapp.diezapp.ui.settings.Card
-import com.diezapp.diezapp.ui.settings.CellDivider
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-
-/** `ft.Colors.RED_600` y el rojo al 14 % de los avisos. */
-internal val DangerRed = Color(0xFFE53935)
-internal val DangerBackground = Color(0x24F44336)
 
 @Composable
 fun DriveAccountScreen() {
@@ -100,10 +86,10 @@ private suspend fun validate(app: AppState, account: DriveAccount): Pair<Account
 @Composable
 private fun AccountPage(account: DriveAccount) {
     val app = LocalApp.current
-    val colors = Diez.colors
     val scope = rememberCoroutineScope()
     var status by remember { mutableStateOf<AccountStatus?>(null) }
-    var folderLabel by remember { mutableStateOf(account.folderName ?: "No hay carpeta configurada") }
+    var folder by remember { mutableStateOf(account.folderName) }
+    var attempt by remember { mutableIntStateOf(0) }
     var unlinking by remember { mutableStateOf(false) }
 
     fun current() = app.container.driveAccounts.list().firstOrNull { it.id == account.id } ?: account
@@ -115,10 +101,10 @@ private fun AccountPage(account: DriveAccount) {
             if (check.folderName != stored.folderName) {
                 app.container.driveAccounts.setFolder(stored.id, stored.folderId, check.folderName)
             }
-            folderLabel = check.folderName.orEmpty()
+            folder = check.folderName
         } else if (check.status == AccountStatus.NO_FOLDER) {
             app.container.driveAccounts.setFolder(stored.id, null, null)
-            folderLabel = "No hay carpeta configurada"
+            folder = null
         }
     }
 
@@ -130,19 +116,18 @@ private fun AccountPage(account: DriveAccount) {
             authenticate = {
                 val (check, token) = validate(app, current())
                 apply(check)
-                if (token == null || check.status == AccountStatus.UNAUTHENTICATED) {
-                    app.showToast("No se pudo autenticar la cuenta", ToastKind.Error)
-                    null
-                } else {
-                    token
-                }
+                token.takeUnless { check.status == AccountStatus.UNAUTHENTICATED }
             },
-            onPicked = { folderLabel = "Carpeta: $it" },
+            onFolderChange = {
+                folder = it
+                status = if (it == null) AccountStatus.NO_FOLDER else AccountStatus.VALID
+            },
         )
     }
 
-    LaunchedEffect(Unit) {
-        val (check, _) = validate(app, account)
+    LaunchedEffect(attempt) {
+        status = null
+        val (check, _) = validate(app, current())
         apply(check)
         // El token ya está fresco: se adelanta la lista de carpetas.
         if (check.status == AccountStatus.VALID || check.status == AccountStatus.NO_FOLDER) picker.prefetch()
@@ -150,42 +135,20 @@ private fun AccountPage(account: DriveAccount) {
 
     ScrollPage(top = 4.dp) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp)) {
-            Spacer(Modifier.height(16.dp))
-            HeaderCard(account.email, status)
-            SectionLabel("Configuración")
-            Card {
-                FrequencyCell()
-                CellDivider()
-                ManualBackup(account.id)
-                CellDivider()
-                SettingsCell(Icons.Outlined.History, "Copias realizadas") { app.go(Routes.GOOGLE_DRIVE_HISTORY) }
+            AccountHeader(account.email, status) { attempt++ }
+            BackupCard {
+                ActionCell(Icons.Outlined.Folder, "Carpeta de respaldo", folder ?: "Sin elegir") { picker.open() }
             }
-            SectionLabel("Almacenamiento")
-            Card {
-                Row(
-                    Modifier.fillMaxWidth().clickable { picker.open() }.padding(horizontal = 18.dp, vertical = 14.dp),
-                    Arrangement.spacedBy(14.dp),
-                    Alignment.CenterVertically,
-                ) {
-                    Icon(Icons.Outlined.Folder, null, Modifier.size(22.dp), tint = colors.primary)
-                    Column(Modifier.weight(1f), Arrangement.spacedBy(2.dp)) {
-                        Text("Carpeta de respaldo", fontSize = 15.sp, fontWeight = FontWeight.W500)
-                        Text(
-                            folderLabel,
-                            color = colors.onSurfaceVariant,
-                            fontSize = 12.sp,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
-                    Icon(Icons.Filled.ChevronRight, null, tint = colors.onSurfaceVariant)
-                }
+            Spacer(Modifier.height(20.dp))
+            BackupCard {
+                ActionCell(
+                    Icons.Filled.LinkOff,
+                    "Desvincular cuenta",
+                    "Las copias que ya están en Drive no se borran",
+                    tone = Diez.colors.error,
+                ) { unlinking = true }
             }
-            SectionLabel("Cuenta")
-            Card {
-                DangerCell(Icons.Filled.LinkOff, "Desvincular cuenta") { unlinking = true }
-            }
-            Spacer(Modifier.height(24.dp))
+            Spacer(Modifier.height(32.dp))
         }
     }
 
@@ -196,9 +159,9 @@ private fun AccountPage(account: DriveAccount) {
             { unlinking = false },
             modal = true,
             actions = {
-                DialogCancelButton("No") { unlinking = false }
+                DialogCancelButton("Cancelar") { unlinking = false }
                 DialogPrimaryButton(
-                    "Sí",
+                    "Desvincular",
                     {
                         unlinking = false
                         app.container.driveAccounts.remove(account.id)
@@ -211,178 +174,95 @@ private fun AccountPage(account: DriveAccount) {
     }
 }
 
+/** La cuenta y si puede hacer copias ahora; [status] null: aún se está comprobando. */
 @Composable
-private fun HeaderCard(email: String, status: AccountStatus?) {
+private fun AccountHeader(email: String, status: AccountStatus?, onRetry: () -> Unit) {
     val colors = Diez.colors
-    val (label, tint, background) = when (status) {
-        null -> Triple("Verificando...", colors.onSurfaceVariant, colors.divider)
-        AccountStatus.VALID, AccountStatus.NO_FOLDER -> Triple("En línea", colors.primary, colors.heroBg)
-        AccountStatus.UNAUTHENTICATED -> Triple("Sin autenticación", DangerRed, DangerBackground)
-        else -> Triple("Sin conexión", DangerRed, DangerBackground)
+    val (icon, message) = when (status) {
+        null -> null to "Comprobando la cuenta…"
+        AccountStatus.VALID -> Icons.Outlined.CloudDone to "Lista para hacer copias"
+        AccountStatus.NO_FOLDER -> Icons.Outlined.FolderOff to "Elige una carpeta para hacer copias"
+        // Sin red tampoco se puede renovar el acceso: por eso se nombran las dos causas.
+        AccountStatus.UNAUTHENTICATED ->
+            Icons.Outlined.PersonOff to "No se pudo entrar en la cuenta. Revisa tu conexión o vuelve a vincularla."
+        AccountStatus.UNAVAILABLE ->
+            Icons.Outlined.CloudOff to "No se pudo conectar con Google Drive. Revisa tu conexión."
+        AccountStatus.FOLDER_UNAVAILABLE ->
+            Icons.Outlined.FolderOff to "No se pudo comprobar la carpeta en Google Drive."
     }
-    Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(colors.cardBg).padding(18.dp),
-        Arrangement.spacedBy(14.dp),
-        Alignment.CenterVertically,
+    val (tint, background) = when (status) {
+        null, AccountStatus.VALID -> colors.primary to colors.heroBg
+        AccountStatus.NO_FOLDER -> colors.warning to colors.warningBg
+        else -> colors.error to colors.errorBg
+    }
+    val failed = tint == colors.error
+    Column(
+        Modifier.fillMaxWidth().padding(top = 20.dp, bottom = 24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Box(Modifier.size(52.dp).background(colors.heroBg, CircleShape), contentAlignment = Alignment.Center) {
-            Icon(Icons.Outlined.AccountCircle, null, Modifier.size(28.dp), tint = colors.primary)
-        }
-        Column(Modifier.weight(1f), Arrangement.spacedBy(6.dp)) {
-            Text(email, fontSize = 16.sp, fontWeight = FontWeight.W600, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Row(
-                Modifier.background(background, RoundedCornerShape(20.dp))
-                    .padding(horizontal = 10.dp, vertical = 5.dp),
-                Arrangement.spacedBy(6.dp),
-                Alignment.CenterVertically,
-            ) {
-                Box(Modifier.size(8.dp).background(tint, CircleShape))
-                Text(label, color = tint, fontSize = 13.sp, fontWeight = FontWeight.W600)
+        Box(Modifier.size(64.dp).background(background, CircleShape), contentAlignment = Alignment.Center) {
+            if (icon == null) {
+                CircularProgressIndicator(Modifier.size(28.dp), tint, strokeWidth = 3.dp)
+            } else {
+                Icon(icon, null, Modifier.size(30.dp), tint = tint)
             }
         }
+        Spacer(Modifier.height(14.dp))
+        Text(email, fontSize = 20.sp, fontWeight = FontWeight.W700, textAlign = TextAlign.Center)
+        Spacer(Modifier.height(4.dp))
+        Text(
+            message,
+            Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+            color = if (failed || status == AccountStatus.NO_FOLDER) tint else colors.onSurfaceVariant,
+            fontSize = 13.sp,
+            textAlign = TextAlign.Center,
+        )
+        if (failed) {
+            Spacer(Modifier.height(16.dp))
+            RetryButton(onRetry)
+        }
     }
 }
 
+/** Una celda con su estado debajo del título. */
 @Composable
-private fun SectionLabel(text: String) {
-    Text(
-        text.uppercase(),
-        Modifier.padding(start = 4.dp, top = 20.dp, bottom = 8.dp),
-        color = Diez.colors.onSurfaceVariant,
-        fontSize = 11.sp,
-        fontWeight = FontWeight.W600,
-    )
-}
-
-@Composable
-private fun DangerCell(icon: ImageVector, title: String, onClick: () -> Unit) {
+internal fun DetailCell(
+    icon: ImageVector,
+    title: String,
+    detail: String,
+    detailColor: Color = Diez.colors.onSurfaceVariant,
+    onClick: () -> Unit,
+) {
+    val colors = Diez.colors
     Row(
         Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 18.dp, vertical = 14.dp),
         Arrangement.spacedBy(14.dp),
         Alignment.CenterVertically,
     ) {
-        Icon(icon, null, Modifier.size(22.dp), tint = DangerRed)
-        Text(title, color = DangerRed, fontSize = 15.sp, fontWeight = FontWeight.W500)
+        Icon(icon, null, Modifier.size(22.dp), tint = colors.primary)
+        Column(Modifier.weight(1f), Arrangement.spacedBy(2.dp)) {
+            Text(
+                title,
+                fontSize = 15.sp,
+                fontWeight = FontWeight.W500,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(detail, color = detailColor, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        Icon(Icons.Filled.ChevronRight, null, Modifier.size(20.dp), tint = colors.onSurfaceVariant)
     }
 }
 
+/** Una acción de la tarjeta: icono y texto del mismo color. */
 @Composable
-private fun FrequencyCell() {
-    val app = LocalApp.current
-    val colors = Diez.colors
-    var interval by remember { mutableStateOf(app.container.settings.backupIntervalSeconds) }
-    var editing by remember { mutableStateOf(false) }
-    SettingsCell(Icons.Outlined.Schedule, "Frecuencia", formatInterval(interval)) { editing = true }
-    if (!editing) return
-    val seconds = interval ?: 0
-    var days by remember { mutableStateOf((seconds / 86400).toString()) }
-    var hours by remember { mutableStateOf((seconds % 86400 / 3600).toString()) }
-    var minutes by remember { mutableStateOf((seconds % 3600 / 60).toString()) }
-    var error by remember { mutableStateOf<String?>(null) }
-    DiezDialog(
-        "Frecuencia de respaldo",
-        { editing = false },
-        actions = {
-            DialogCancelButton("Cancelar") { editing = false }
-            DialogPrimaryButton("Guardar", {
-                val (total, message) = parseInterval(days, hours, minutes)
-                error = message
-                if (total != null) {
-                    app.container.settings.backupIntervalSeconds = total
-                    interval = total
-                    editing = false
-                }
-            })
-        },
-    ) {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            val number = KeyboardOptions(keyboardType = KeyboardType.Number)
-            for ((label, value, change) in listOf(
-                Triple("Días", days) { it: String -> days = it },
-                Triple("Horas", hours) { it: String -> hours = it },
-                Triple("Minutos", minutes) { it: String -> minutes = it },
-            )) {
-                DiezTextField(
-                    value,
-                    change,
-                    label,
-                    colors.inputBorder,
-                    colors.inputFocused,
-                    Modifier.weight(1f),
-                    keyboardOptions = number,
-                )
-            }
-        }
-        error?.let {
-            Spacer(Modifier.height(8.dp))
-            Text(it, color = colors.error, fontSize = 12.sp)
-        }
-    }
-}
-
-@Composable
-private fun ManualBackup(accountId: String) {
-    val app = LocalApp.current
-    val colors = Diez.colors
-    var confirming by remember { mutableStateOf(false) }
-    var running by remember { mutableStateOf(false) }
-
-    fun backup() {
-        running = true
-        // La copia sigue aunque se salga de la pantalla.
-        app.container.background.launch {
-            val result = runCatching { app.container.driveBackup.run(setOf(accountId)) }.getOrNull()
-            withContext(Dispatchers.Main) {
-                running = false
-                when (result?.status) {
-                    BackupStatus.SKIPPED ->
-                        app.showToast(result.message ?: "No hay cuentas configuradas", ToastKind.Warning)
-                    BackupStatus.SUCCESS -> app.showToast("Copia de seguridad completada", ToastKind.Success)
-                    BackupStatus.PARTIAL -> app.showToast("Copia parcial: alguna cuenta falló", ToastKind.Warning)
-                    else -> app.showToast("No se pudo completar la copia de seguridad", ToastKind.Error)
-                }
-            }
-        }
-    }
-
+internal fun TintedCell(icon: ImageVector, title: String, tint: Color, onClick: () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 12.dp),
-        Arrangement.spacedBy(12.dp),
+        Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 18.dp, vertical = 14.dp),
+        Arrangement.spacedBy(14.dp),
         Alignment.CenterVertically,
     ) {
-        Icon(Icons.Outlined.CloudUpload, null, Modifier.size(22.dp), tint = colors.primary)
-        Column(Modifier.weight(1f), Arrangement.spacedBy(2.dp)) {
-            Text("Respaldo manual", fontSize = 15.sp, fontWeight = FontWeight.W500)
-            Text("Guarda una copia en tus cuentas vinculadas", color = colors.onSurfaceVariant, fontSize = 12.sp)
-        }
-        DiezButton(
-            { confirming = true },
-            container = MaterialTheme.colorScheme.secondaryContainer,
-            content = MaterialTheme.colorScheme.onSecondaryContainer,
-            radius = 10.dp,
-            enabled = !running,
-            horizontal = 12.dp,
-        ) {
-            if (running) {
-                CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
-            } else {
-                Icon(Icons.Outlined.CloudUpload, null, Modifier.size(18.dp))
-            }
-            Text("Respaldar ahora", fontSize = 13.sp, fontWeight = FontWeight.W600)
-        }
-    }
-    if (confirming) {
-        DiezDialog(
-            "Respaldar ahora",
-            { confirming = false },
-            modal = true,
-            actions = {
-                DialogCancelButton("Cancelar") { confirming = false }
-                DialogPrimaryButton("Respaldar", {
-                    confirming = false
-                    backup()
-                })
-            },
-        ) { DialogBodyText("¿Harás un backup seguro?") }
+        Icon(icon, null, Modifier.size(22.dp), tint = tint)
+        Text(title, color = tint, fontSize = 15.sp, fontWeight = FontWeight.W500)
     }
 }

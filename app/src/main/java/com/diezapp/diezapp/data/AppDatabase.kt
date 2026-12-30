@@ -155,6 +155,11 @@ class AppDatabase(val file: File) : Closeable {
         )
     }
 
+    /** Si hay algún cálculo o alguna nota. */
+    fun hasContent(): Boolean =
+        sql.select("SELECT EXISTS (SELECT 1 FROM calculations) OR EXISTS (SELECT 1 FROM notes)") { it.getInt(0) == 1 }
+            .single()
+
     fun getSetting(key: String): String? =
         sql.select("SELECT value FROM settings WHERE key = ?", key) { it.getString(0) }.firstOrNull()
 

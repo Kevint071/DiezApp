@@ -35,6 +35,9 @@ class AppState(
     var settings by mutableStateOf(container.settings.load())
         private set
 
+    /** Mientras se busca en Drive la carpeta de una cuenta recién vinculada. */
+    var searchingFolder by mutableStateOf(false)
+
     var calculationId: String? = null
     var exportRange: Pair<LocalDate, LocalDate>? = null
     var noteId: String? = null

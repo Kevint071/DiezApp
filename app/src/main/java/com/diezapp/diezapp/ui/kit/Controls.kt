@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -24,6 +25,7 @@ import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
@@ -33,7 +35,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
@@ -122,32 +123,21 @@ fun ScrollPage(
     }
 }
 
-/** El vacío de las listas: icono apagado, título y explicación, centrados. */
+/** El vacío de una pantalla: dibujo, título y explicación, algo por encima del centro. */
 @Composable
-fun EmptyState(
-    icon: ImageVector,
-    title: String,
-    modifier: Modifier = Modifier,
-    message: String? = null,
-    iconSize: Dp = 48.dp,
-    titleSize: TextUnit = 16.sp,
-    iconTint: Color = Diez.colors.onSurfaceVariant,
-) {
+fun EmptyState(title: String, message: String? = null, art: @Composable () -> Unit) {
     Column(
-        modifier.fillMaxWidth().padding(horizontal = 24.dp),
+        // Si no cabe, como en horizontal, se desplaza.
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 32.dp, vertical = 24.dp),
+        verticalArrangement = Arrangement.aligned(BiasAlignment.Vertical(-0.3f)),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Icon(icon, contentDescription = null, Modifier.size(iconSize), tint = iconTint)
-        Spacer(Modifier.height(10.dp))
-        Text(title, fontSize = titleSize, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
+        art()
+        Spacer(Modifier.height(20.dp))
+        Text(title, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
         if (message != null) {
-            Spacer(Modifier.height(10.dp))
-            Text(
-                message,
-                color = Diez.colors.onSurfaceVariant,
-                fontSize = 13.sp,
-                textAlign = TextAlign.Center,
-            )
+            Spacer(Modifier.height(6.dp))
+            Text(message, color = Diez.colors.onSurfaceVariant, textAlign = TextAlign.Center)
         }
     }
 }

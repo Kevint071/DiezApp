@@ -18,7 +18,6 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Calculate
 import androidx.compose.material.icons.outlined.EventBusy
 import androidx.compose.material.icons.outlined.PictureAsPdf
 import androidx.compose.material.icons.rounded.ChevronRight
@@ -39,7 +38,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.diezapp.diezapp.data.CalculationMonth
@@ -55,9 +53,11 @@ import com.diezapp.diezapp.ui.LocalApp
 import com.diezapp.diezapp.ui.calculator.MONTH_NAMES
 import com.diezapp.diezapp.ui.kit.Diez
 import com.diezapp.diezapp.ui.kit.DiezButton
+import com.diezapp.diezapp.ui.kit.EmptyState
 import com.diezapp.diezapp.ui.kit.MonthHeader
 import com.diezapp.diezapp.ui.kit.ScrollDivider
 import com.diezapp.diezapp.ui.kit.ToastKind
+import com.diezapp.diezapp.ui.kit.artClock
 import com.diezapp.diezapp.ui.kit.ink
 import com.diezapp.diezapp.ui.nav.Routes
 import com.diezapp.diezapp.ui.shareFile
@@ -293,35 +293,25 @@ private fun DateTile(day: LocalDate?) {
 
 @Composable
 private fun EmptyHistory(filtered: Boolean) {
+    if (!filtered) {
+        EmptyState(
+            "No hay cálculos guardados",
+            "Los cálculos que guardes en la calculadora aparecerán aquí, agrupados por mes.",
+        ) { HistoryArt(artClock(7000), Modifier.size(200.dp)) }
+        return
+    }
     val colors = Diez.colors
-    Column(
-        Modifier.fillMaxWidth().padding(start = 32.dp, end = 32.dp, top = 72.dp, bottom = 24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
+    EmptyState("No hay cálculos en el rango seleccionado", "Prueba con otras fechas en el calendario.") {
         Box(
             Modifier.size(80.dp).border(1.dp, colors.outline, CircleShape),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
-                if (filtered) Icons.Outlined.EventBusy else Icons.Outlined.Calculate,
+                Icons.Outlined.EventBusy,
                 contentDescription = null,
                 Modifier.size(34.dp),
                 tint = colors.onSurfaceVariant,
             )
         }
-        Spacer(Modifier.height(20.dp))
-        Text(
-            if (filtered) "No hay cálculos en el rango seleccionado" else "No hay cálculos guardados",
-            fontSize = 17.sp,
-            fontWeight = FontWeight.SemiBold,
-            textAlign = TextAlign.Center,
-        )
-        Spacer(Modifier.height(6.dp))
-        Text(
-            if (filtered) "Prueba con otras fechas en el calendario."
-            else "Los cálculos que guardes en la calculadora aparecerán aquí, agrupados por mes.",
-            color = colors.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-        )
     }
 }

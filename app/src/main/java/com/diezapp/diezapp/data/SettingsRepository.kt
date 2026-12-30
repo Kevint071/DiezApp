@@ -10,6 +10,7 @@ private const val THEME_MODE = "theme_mode"
 private const val FUND_PERCENTAGE = "fund_percentage"
 private const val BACKUP_INTERVAL = "backup_interval_seconds"
 private const val LAST_BACKUP = "last_backup_success_at"
+private const val DEFAULT_BACKUP_INTERVAL = 20 * 3600
 
 /** Las preferencias y la frecuencia del respaldo, en la tabla `settings`. */
 class SettingsRepository(private val db: AppDatabase) {
@@ -31,9 +32,9 @@ class SettingsRepository(private val db: AppDatabase) {
         db.setSetting(FUND_PERCENTAGE, settings.fundPercentage.toString())
     }
 
-    var backupIntervalSeconds: Int?
-        get() = db.getSetting(BACKUP_INTERVAL)?.toIntOrNull()
-        set(value) = db.setSetting(BACKUP_INTERVAL, value?.toString().orEmpty())
+    var backupIntervalSeconds: Int
+        get() = db.getSetting(BACKUP_INTERVAL)?.toIntOrNull() ?: DEFAULT_BACKUP_INTERVAL
+        set(value) = db.setSetting(BACKUP_INTERVAL, value.toString())
 
     var lastBackupAt: OffsetDateTime?
         get() = db.getSetting(LAST_BACKUP)?.let(::parseDateTime)

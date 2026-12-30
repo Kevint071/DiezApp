@@ -15,21 +15,15 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Calculate
 import androidx.compose.material.icons.outlined.Cloud
 import androidx.compose.material.icons.outlined.DarkMode
-import androidx.compose.material.icons.outlined.FileDownload
-import androidx.compose.material.icons.outlined.FileUpload
 import androidx.compose.material.icons.outlined.LightMode
-import androidx.compose.material.icons.automirrored.outlined.Note
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.Savings
-import androidx.compose.material.icons.outlined.SyncProblem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -43,6 +37,8 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.diezapp.diezapp.domain.inLocalZone
+import com.diezapp.diezapp.domain.relativeLabel
 import com.diezapp.diezapp.ui.AppScreen
 import com.diezapp.diezapp.ui.LocalApp
 import com.diezapp.diezapp.ui.kit.Diez
@@ -58,19 +54,22 @@ import com.diezapp.diezapp.ui.nav.Routes
 @Composable
 fun SettingsScreen() {
     val app = LocalApp.current
+    val backupSubtitle = remember {
+        val conflicts = app.container.calculationConflicts.count() + app.container.noteConflicts.count()
+        when (conflicts) {
+            0 -> app.container.settings.lastBackupAt?.let { relativeLabel(it.inLocalZone()) }
+            1 -> "1 conflicto"
+            else -> "$conflicts conflictos"
+        }
+    }
     AppScreen(Routes.SETTINGS) {
         ScrollPage(top = 4.dp) {
-            Column(Modifier.padding(horizontal = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            // Con los 18 de cada celda, los iconos y los títulos quedan a 24.
+            Column(Modifier.padding(horizontal = 6.dp)) {
                 SectionTitle("General")
                 Preferences()
-                SectionTitle("Exportar e importar")
-                LocalBackup()
-                SectionTitle("Nube")
-                Card {
-                    SettingsCell(Icons.Outlined.Cloud, "Copias de seguridad", "Google Drive") {
-                        app.go(Routes.GOOGLE_DRIVE)
-                    }
-                }
+                SectionTitle("Datos")
+                SettingsCell(Icons.Outlined.Cloud, "Copia de seguridad", backupSubtitle) { app.go(Routes.BACKUP) }
             }
         }
     }
@@ -78,7 +77,13 @@ fun SettingsScreen() {
 
 @Composable
 private fun SectionTitle(text: String) {
-    Text(text, color = Diez.colors.onSurfaceVariant, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+    Text(
+        text,
+        Modifier.padding(start = 18.dp, end = 18.dp, top = 16.dp, bottom = 4.dp),
+        color = Diez.colors.onSurfaceVariant,
+        fontSize = 13.sp,
+        fontWeight = FontWeight.SemiBold,
+    )
 }
 
 @Composable
@@ -104,11 +109,8 @@ private fun Preferences() {
     var themeDialog by remember { mutableStateOf(false) }
     var fundDialog by remember { mutableStateOf(false) }
     val light = app.settings.themeMode != "dark"
-    Card {
-        SettingsCell(Icons.Outlined.Palette, "Tema", if (light) "Claro" else "Oscuro") { themeDialog = true }
-        CellDivider()
-        SettingsCell(Icons.Outlined.Savings, "Fondo local", "${app.settings.fundPercentage}%") { fundDialog = true }
-    }
+    SettingsCell(Icons.Outlined.Palette, "Tema", if (light) "Claro" else "Oscuro") { themeDialog = true }
+    SettingsCell(Icons.Outlined.Savings, "Fondo local", "${app.settings.fundPercentage}%") { fundDialog = true }
     if (themeDialog) {
         fun pick(mode: String) {
             app.saveSettings(app.settings.copy(themeMode = mode))
@@ -197,85 +199,5 @@ private fun FundDialog(onDismiss: () -> Unit) {
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
             keyboardActions = KeyboardActions(onDone = { save() }),
         )
-    }
-}
-
-@Composable
-private fun LocalBackup() {
-    val app = LocalApp.current
-    var exportDialog by remember { mutableStateOf(false) }
-    var importDialog by remember { mutableStateOf(false) }
-    var conflictsDialog by remember { mutableStateOf(false) }
-    // Sube tras importar, para volver a contar los conflictos.
-    var version by remember { mutableIntStateOf(0) }
-    val calculationConflicts = remember(version) { app.container.calculationConflicts.count() }
-    val noteConflicts = remember(version) { app.container.noteConflicts.count() }
-    val total = calculationConflicts + noteConflicts
-
-    val export = rememberExport()
-    val import = rememberImport { version++ }
-
-    fun openConflicts(kind: String) {
-        app.conflictsKind = kind
-        app.go(Routes.SETTINGS_CONFLICTS)
-    }
-
-    Card {
-        SettingsCell(Icons.Outlined.FileDownload, "Exportar", "SQLite") { exportDialog = true }
-        CellDivider()
-        SettingsCell(Icons.Outlined.FileUpload, "Importar", "SQLite") { importDialog = true }
-        CellDivider()
-        SettingsCell(
-            Icons.Outlined.SyncProblem,
-            "Conflictos",
-            if (total > 0) "$total pendientes" else "Sin conflictos",
-        ) {
-            when {
-                calculationConflicts > 0 && noteConflicts > 0 -> conflictsDialog = true
-                calculationConflicts > 0 -> openConflicts("calculations")
-                noteConflicts > 0 -> openConflicts("notes")
-            }
-        }
-    }
-    if (exportDialog) ExportDialog({ exportDialog = false }, export)
-    if (importDialog) ImportDialog({ importDialog = false }, import)
-    if (conflictsDialog) {
-        DiezDialog(
-            "Resolver conflictos",
-            { conflictsDialog = false },
-            contentPadding = DialogOptionPadding,
-            actions = {},
-        ) {
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                ConflictOption("Cálculos", Icons.Outlined.Calculate, "$calculationConflicts pendientes") {
-                    conflictsDialog = false
-                    openConflicts("calculations")
-                }
-                ConflictOption("Notas", Icons.AutoMirrored.Outlined.Note, "$noteConflicts pendientes") {
-                    conflictsDialog = false
-                    openConflicts("notes")
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun ConflictOption(label: String, icon: ImageVector, subtitle: String, onClick: () -> Unit) {
-    val colors = Diez.colors
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
-            .clickable(onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 10.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(icon, contentDescription = null, Modifier.size(20.dp), tint = colors.onSurfaceVariant)
-        Column {
-            Text(label, fontSize = 15.sp, fontWeight = FontWeight.Medium)
-            Text(subtitle, color = colors.onSurfaceVariant, fontSize = 12.sp)
-        }
     }
 }

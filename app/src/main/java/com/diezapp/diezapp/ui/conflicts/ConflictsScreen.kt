@@ -146,14 +146,14 @@ private fun AppState.applyChoices() {
     }
     showToast(message, kind)
     choices().reset()
-    go(Routes.SETTINGS)
+    go(Routes.BACKUP)
 }
 
 private fun AppState.discard() {
     if (conflictsKind == "notes") container.noteConflicts.clear() else container.calculationConflicts.clear()
-    showToast("Importación descartada")
+    showToast("Restauración descartada")
     choices().reset()
-    go(Routes.SETTINGS)
+    go(Routes.BACKUP)
 }
 
 @Composable
@@ -261,7 +261,7 @@ private fun Grid(count: Int, resolved: Set<Int>) {
                 horizontal = 20.dp,
             ) {
                 Icon(Icons.Rounded.DeleteOutline, contentDescription = null, Modifier.size(18.dp))
-                Text("Descartar importación", Modifier.padding(vertical = 14.dp), fontWeight = FontWeight.SemiBold)
+                Text("Descartar restauración", Modifier.padding(vertical = 14.dp), fontWeight = FontWeight.SemiBold)
             }
         }
     }
@@ -336,7 +336,7 @@ fun ConflictDetailScreen() {
         ScrollPage(top = 8.dp, modifier = Modifier.padding(bottom = 24.dp)) {
             Column(Modifier.padding(horizontal = 24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 VersionCard("Version actual", current, !imported, blocks) { imported = false }
-                VersionCard("Version importada", incoming, imported, blocks) { imported = true }
+                VersionCard("Versión de la copia", incoming, imported, blocks) { imported = true }
             }
         }
     }

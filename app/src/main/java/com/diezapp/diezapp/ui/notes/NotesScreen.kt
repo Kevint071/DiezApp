@@ -29,7 +29,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.FormatColorReset
 import androidx.compose.material.icons.outlined.CheckBox
 import androidx.compose.material.icons.outlined.Palette
-import androidx.compose.material.icons.automirrored.outlined.StickyNote2
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
@@ -87,7 +86,9 @@ import com.diezapp.diezapp.ui.kit.DialogBodyText
 import com.diezapp.diezapp.ui.kit.DiezButton
 import com.diezapp.diezapp.ui.kit.DiezDialog
 import com.diezapp.diezapp.ui.kit.DiezIconButton
+import com.diezapp.diezapp.ui.kit.EmptyState
 import com.diezapp.diezapp.ui.kit.ToastKind
+import com.diezapp.diezapp.ui.kit.artClock
 import com.diezapp.diezapp.ui.kit.ink
 import com.diezapp.diezapp.ui.nav.Routes
 import kotlinx.coroutines.Dispatchers
@@ -250,8 +251,10 @@ fun NotesScreen() {
                     }
                 }
                 when {
-                    notes.isEmpty() -> Empty(Icons.AutoMirrored.Outlined.StickyNote2, "No hay notas guardadas")
-                    visible.isEmpty() -> Empty(Icons.Rounded.SearchOff, "No se encontraron notas")
+                    notes.isEmpty() -> EmptyState("No hay notas guardadas") {
+                        NotesArt(artClock(7000), Modifier.size(200.dp))
+                    }
+                    visible.isEmpty() -> NothingFound()
                     else -> LazyColumn(
                         Modifier.fillMaxWidth().weight(1f),
                         state = listState,
@@ -359,17 +362,24 @@ private fun AutoScroll(reorder: Reorder) {
     }
 }
 
+/** Arriba y no en el centro: al buscar, el teclado tapa la mitad de abajo. */
 @Composable
-private fun Empty(icon: ImageVector, message: String) {
+private fun NothingFound() {
     val color = Diez.colors.onSurfaceVariant
     Column(
         Modifier.fillMaxWidth().padding(top = 72.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Icon(icon, contentDescription = null, Modifier.size(48.dp), tint = color)
+        Icon(Icons.Rounded.SearchOff, contentDescription = null, Modifier.size(48.dp), tint = color)
         Spacer(Modifier.height(12.dp))
-        Text(message, color = color, fontSize = 16.sp, fontWeight = FontWeight.Medium, textAlign = TextAlign.Center)
+        Text(
+            "No se encontraron notas",
+            color = color,
+            fontSize = 16.sp,
+            fontWeight = FontWeight.Medium,
+            textAlign = TextAlign.Center,
+        )
     }
 }
 

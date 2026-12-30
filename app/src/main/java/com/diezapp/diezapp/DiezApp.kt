@@ -4,6 +4,7 @@ import android.app.Application
 import com.diezapp.diezapp.data.AppDatabase
 import com.diezapp.diezapp.data.BackupHistoryRepository
 import com.diezapp.diezapp.data.BackupRunner
+import com.diezapp.diezapp.data.BackupSummary
 import com.diezapp.diezapp.data.CalculationRepository
 import com.diezapp.diezapp.data.ConflictStore
 import com.diezapp.diezapp.data.DriveAccountRepository
@@ -13,7 +14,6 @@ import com.diezapp.diezapp.data.HttpSend
 import com.diezapp.diezapp.data.NoteRepository
 import com.diezapp.diezapp.data.ResumeRoute
 import com.diezapp.diezapp.data.SettingsRepository
-import com.diezapp.diezapp.data.backupLoop
 import com.diezapp.diezapp.data.freshToken
 import com.diezapp.diezapp.data.httpSend
 import com.diezapp.diezapp.data.secondsUntilBackup
@@ -21,7 +21,6 @@ import com.diezapp.diezapp.data.snapshot
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.launch
 import java.io.File
 
 /** `dependencies.py`, a mano. Crece según lo pidan las pantallas. */
@@ -48,26 +47,24 @@ class AppContainer(
         listAccounts = driveAccounts::list,
         snapshot = { database.snapshot(cacheDirectory) },
         token = { freshToken(it, driveAccounts, driveApi) },
-        upload = { token, folderId, file -> driveApi.upload(token, folderId, file, file.name) },
+        upload = { token, folderId, file, onSent -> driveApi.upload(token, folderId, file, file.name, onSent) },
         writeHistory = backupHistory::save,
         saveSuccessAt = { settings.lastBackupAt = it },
     )
 
     /** Para lo que sigue aunque se salga de la pantalla: copias y descargas. */
     val background = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-    private var schedulerStarted = false
 
-    /** Una sola vez por proceso: dos programadores subirían cada copia dos veces. */
-    @Synchronized
-    fun startBackupScheduler() {
-        if (schedulerStarted) return
-        schedulerStarted = true
-        background.launch {
-            backupLoop(
-                remaining = { secondsUntilBackup(settings.backupIntervalSeconds, settings.lastBackupAt) },
-                backup = { driveBackup.run() },
-            )
-        }
+    /** Null si no hay dónde subirla o nada que copiar: recién instalada, la copia más nueva sería una vacía. */
+    internal fun secondsUntilAutomaticBackup(): Long? {
+        val ready = driveAccounts.list().any { !it.folderId.isNullOrEmpty() } && database.hasContent()
+        return if (ready) secondsUntilBackup(settings.backupIntervalSeconds, settings.lastBackupAt) else null
+    }
+
+    /** Null si todavía no toca. */
+    suspend fun runAutomaticBackup(): BackupSummary? {
+        val left = secondsUntilAutomaticBackup()
+        return if (left != null && left <= 0) driveBackup.run() else null
     }
 }
 

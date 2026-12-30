@@ -43,13 +43,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.diezapp.diezapp.data.BackupContent
-import com.diezapp.diezapp.data.BackupFile
 import com.diezapp.diezapp.data.DriveException
 import com.diezapp.diezapp.data.DriveFile
-import com.diezapp.diezapp.data.ImportMode
 import com.diezapp.diezapp.data.freshToken
-import com.diezapp.diezapp.data.importBackup
 import com.diezapp.diezapp.domain.DriveAccount
 import com.diezapp.diezapp.domain.clock
 import com.diezapp.diezapp.domain.formatBytes
@@ -62,13 +58,12 @@ import com.diezapp.diezapp.ui.LocalApp
 import com.diezapp.diezapp.ui.kit.DialogBodyText
 import com.diezapp.diezapp.ui.kit.DialogCancelButton
 import com.diezapp.diezapp.ui.kit.DialogPrimaryButton
-import com.diezapp.diezapp.ui.kit.DialogSecondaryButton
 import com.diezapp.diezapp.ui.kit.Diez
 import com.diezapp.diezapp.ui.kit.DiezDialog
-import com.diezapp.diezapp.ui.kit.ProgressDialog
 import com.diezapp.diezapp.ui.kit.ScrollPage
 import com.diezapp.diezapp.ui.kit.ToastKind
 import com.diezapp.diezapp.ui.nav.Routes
+import com.diezapp.diezapp.ui.settings.rememberRestore
 import com.diezapp.diezapp.ui.shareFile
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -93,20 +88,15 @@ fun BackupDetailScreen() {
     }
 }
 
-private enum class Dialog { NONE, IMPORT, MODE, DELETE }
-
 @Composable
 private fun CopyPage(account: DriveAccount, file: DriveFile) {
     val app = LocalApp.current
     val context = LocalContext.current
     val colors = Diez.colors
     val scope = rememberCoroutineScope()
-    var dialog by remember { mutableStateOf(Dialog.NONE) }
-    var content by remember { mutableStateOf<BackupContent?>(null) }
+    var deleting by remember { mutableStateOf(false) }
     var pending by remember { mutableStateOf<File?>(null) }
-    /** Lo que se está haciendo mientras se importa; null si no se está importando. */
-    var waiting by remember { mutableStateOf<String?>(null) }
-    var progress by remember { mutableStateOf<Float?>(null) }
+    val restore = rememberRestore()
     val name = file.name ?: "backup.db"
 
     fun fail(message: String, failure: Exception) =
@@ -150,7 +140,7 @@ private fun CopyPage(account: DriveAccount, file: DriveFile) {
         scope.launch {
             try {
                 pending = download()
-                app.container.resumeRoute.hold(Routes.GOOGLE_DRIVE)
+                app.container.resumeRoute.hold(Routes.BACKUP)
                 saver.launch(name)
             } catch (failure: IOException) {
                 fail("No se pudo descargar la copia", failure)
@@ -168,71 +158,6 @@ private fun CopyPage(account: DriveAccount, file: DriveFile) {
                 fail("No se pudo compartir la copia", failure)
             } catch (failure: DriveException) {
                 fail("No se pudo compartir la copia", failure)
-            }
-        }
-    }
-
-    fun read() {
-        progress = null
-        waiting = "Descargando la copia…"
-        scope.launch {
-            try {
-                val downloaded = download()
-                content = withContext(Dispatchers.IO) {
-                    try {
-                        BackupContent(BackupFile.readCalculations(downloaded), BackupFile.readNotes(downloaded))
-                    } finally {
-                        downloaded.delete()
-                    }
-                }
-                dialog = Dialog.MODE
-            } catch (failure: IOException) {
-                fail("No se pudo importar la copia", failure)
-            } catch (failure: RuntimeException) {
-                // Sin conexión, sin acceso o el archivo no es una copia válida.
-                fail("No se pudo importar la copia", failure)
-            } finally {
-                waiting = null
-            }
-        }
-    }
-
-    fun import(mode: ImportMode) {
-        val backup = content ?: return
-        progress = null
-        waiting = "Guardando…"
-        scope.launch {
-            val result = try {
-                withContext(Dispatchers.IO) {
-                    app.container.database.importBackup(backup, mode) { progress = it }
-                }
-            } catch (failure: RuntimeException) {
-                fail("No se pudo importar la copia", failure)
-                return@launch
-            } finally {
-                waiting = null
-            }
-            val conflicts = buildList {
-                if (result.calculationConflicts > 0) add("${result.calculationConflicts} de cálculos")
-                if (result.noteConflicts > 0) add("${result.noteConflicts} de notas")
-            }
-            if (conflicts.isNotEmpty()) {
-                app.conflictsKind = if (result.calculationConflicts > 0) "calculations" else "notes"
-                app.showToast(
-                    "Se detectaron conflictos ${conflicts.joinToString(" y ")}. Puedes resolverlos en Conflictos.",
-                    ToastKind.Warning,
-                )
-                app.go(Routes.SETTINGS_CONFLICTS)
-            } else if (mode == ImportMode.REPLACE) {
-                app.showToast(
-                    "Reemplazados ${backup.calculations.size} cálculos y ${backup.notes.size} notas",
-                    ToastKind.Success,
-                )
-            } else {
-                app.showToast(
-                    "Agregados ${result.calculations} cálculos y ${result.notes} notas nuevos",
-                    ToastKind.Success,
-                )
             }
         }
     }
@@ -293,7 +218,7 @@ private fun CopyPage(account: DriveAccount, file: DriveFile) {
                     Icons.Outlined.Restore,
                     "Restaurar en la app",
                     "Trae los cálculos y notas de esta copia",
-                ) { dialog = Dialog.IMPORT }
+                ) { restore("Descargando la copia…") { download() } }
                 Hairline(18)
                 ActionCell(Icons.Outlined.Download, "Descargar", "Guarda el archivo en este dispositivo", onClick = ::save)
                 Hairline(18)
@@ -306,54 +231,15 @@ private fun CopyPage(account: DriveAccount, file: DriveFile) {
                     "Eliminar de Drive",
                     "Envía el archivo a la papelera de Google Drive",
                     tone = colors.error,
-                ) { dialog = Dialog.DELETE }
+                ) { deleting = true }
             }
             Spacer(Modifier.height(32.dp))
         }
     }
 
-    waiting?.let { ProgressDialog("Importando", it, progress) }
-    val close = { dialog = Dialog.NONE }
-    when (dialog) {
-        Dialog.NONE -> {}
-        Dialog.IMPORT -> DiezDialog(
-            "Importar copia",
-            close,
-            modal = true,
-            actions = {
-                DialogCancelButton("Cancelar", close)
-                DialogPrimaryButton("Importar y agregar", {
-                    close()
-                    read()
-                })
-            },
-        ) { DialogBodyText("Se agregarán los cálculos y notas que todavía no existan en la app.") }
-        Dialog.MODE -> DiezDialog(
-            "¿Cómo quieres importar?",
-            close,
-            modal = true,
-            actions = {
-                DialogCancelButton("Cancelar", close)
-                DialogSecondaryButton("Mezclar y revisar conflictos", {
-                    close()
-                    import(ImportMode.MERGE)
-                })
-                DialogPrimaryButton(
-                    "Reemplazar todo",
-                    {
-                        close()
-                        import(ImportMode.REPLACE)
-                    },
-                    destructive = true,
-                )
-            },
-        ) {
-            DialogBodyText(
-                "Mezclar conserva tus datos y permite resolver choques. " +
-                    "Reemplazar todo borra el contenido actual de cálculos y notas.",
-            )
-        }
-        Dialog.DELETE -> DiezDialog(
+    val close = { deleting = false }
+    if (deleting) {
+        DiezDialog(
             "Eliminar copia",
             close,
             modal = true,
@@ -409,7 +295,7 @@ private fun DetailRow(label: String, value: String) {
 }
 
 @Composable
-private fun ActionCell(
+internal fun ActionCell(
     icon: ImageVector,
     title: String,
     subtitle: String,

@@ -46,6 +46,9 @@ import androidx.compose.ui.window.DialogWindowProvider
 private val DialogShape = RoundedCornerShape(20.dp)
 private val ButtonShape = RoundedCornerShape(12.dp)
 
+/** `error` en oscuro es un rosa para textos: de fondo de un botón queda pálido. */
+private val DestructiveRed = Color(0xFFDC2626)
+
 val DialogContentPadding = PaddingValues(start = 24.dp, end = 24.dp, top = 16.dp, bottom = 8.dp)
 
 /** Para cuerpos que son una lista de opciones: cada opción ya trae su propio margen. */
@@ -149,7 +152,7 @@ fun DialogRadio(text: String, selected: Boolean, onClick: () -> Unit) {
 /** La salida del diálogo es neutra, para que mande la acción principal. */
 @Composable
 fun DialogCancelButton(text: String, onClick: () -> Unit) {
-    DialogButton(text, onClick, content = Diez.colors.onSurfaceVariant, horizontal = 16.dp)
+    DialogButton(text, onClick, content = Diez.colors.onSurface, horizontal = 16.dp)
 }
 
 /** Una tercera opción que es una acción de verdad. */
@@ -164,7 +167,7 @@ fun DialogSecondaryButton(text: String, onClick: () -> Unit) {
     )
 }
 
-/** Fondo `surface` con texto primario (así lo pinta Flet); rojo si destruye algo. */
+/** Verde macizo, o rojo si destruye algo; desactivado se queda en un tinte del mismo color. */
 @Composable
 fun DialogPrimaryButton(
     text: String,
@@ -173,19 +176,16 @@ fun DialogPrimaryButton(
     enabled: Boolean = true,
 ) {
     val colors = Diez.colors
+    val container = if (destructive) DestructiveRed else colors.button
     DialogButton(
         text,
         onClick,
         content = when {
-            !enabled -> colors.onSurfaceVariant
-            destructive -> colors.surface
-            else -> colors.primary
+            !enabled -> if (destructive) colors.error else colors.button
+            destructive -> Color.White
+            else -> colors.onButton
         },
-        container = when {
-            !enabled -> colors.outline
-            destructive -> colors.error
-            else -> colors.surface
-        },
+        container = if (enabled) container else container.copy(alpha = 0.16f),
         horizontal = 20.dp,
         weight = FontWeight.SemiBold,
         elevation = if (enabled) 1.dp else 0.dp,

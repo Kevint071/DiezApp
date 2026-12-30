@@ -8,9 +8,11 @@ import com.diezapp.diezapp.domain.Calculation
 import com.diezapp.diezapp.domain.Note
 import com.diezapp.diezapp.domain.notePreview
 import com.diezapp.diezapp.domain.truncatePreview
+import com.diezapp.diezapp.ui.calculations.rangeLabel
 import com.diezapp.diezapp.ui.calculator.monthWeeks
-import com.diezapp.diezapp.ui.settings.importMessage
+import com.diezapp.diezapp.ui.settings.restoreMessage
 import com.diezapp.diezapp.ui.settings.percentageError
+import com.diezapp.diezapp.ui.settings.describeBackup
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -33,6 +35,16 @@ class ScreenLogicTest {
     }
 
     @Test
+    fun theExportRangeDoesNotRepeatWhatItsEndsShare() {
+        val end = LocalDate.of(2026, 12, 26)
+        assertEquals("26 dic 2026", rangeLabel(end, end))
+        assertEquals("9 – 26 dic 2026", rangeLabel(LocalDate.of(2026, 12, 9), end))
+        assertEquals("9 nov – 26 dic 2026", rangeLabel(LocalDate.of(2026, 11, 9), end))
+        // Mismo mes de otro año: no se puede abreviar.
+        assertEquals("9 dic 2025 – 26 dic 2026", rangeLabel(LocalDate.of(2025, 12, 9), end))
+    }
+
+    @Test
     fun fundPercentageGoesFromOneToThirty() {
         assertNull(percentageError("1"))
         assertNull(percentageError(" 30 "))
@@ -41,12 +53,14 @@ class ScreenLogicTest {
     }
 
     @Test
-    fun importMessagesKeepThePythonTexts() {
+    fun restoringTellsWhatCameInAndWhatIsLeft() {
         val content = BackupContent(listOf(calculation), listOf(Note("n", "t", "c", "2026-08-17")))
         assertEquals(
-            "1 cálculos nuevos agregados. 1 conflictos de notas. Resuélvelos abajo",
-            importMessage(content, ImportResult(1, 0, 0, 1), ImportMode.MERGE),
+            "1 cálculos nuevos agregados. 1 conflictos de notas. Resuélvelos para terminar",
+            restoreMessage(content, ImportResult(1, 0, 0, 1), ImportMode.MERGE),
         )
+        assertEquals("1 cálculo y 1 nota", describeBackup(content))
+        assertEquals("0 cálculos y 2 notas", describeBackup(BackupContent(notes = content.notes + content.notes)))
     }
 
     @Test

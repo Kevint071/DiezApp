@@ -15,6 +15,7 @@ object Routes {
     const val MONTHLY = "/monthly"
     const val MONTHLY_BREAKDOWN = "/monthly/breakdown"
     const val SETTINGS = "/settings"
+    const val BACKUP = "/settings/backup"
     const val SETTINGS_CONFLICTS = "/settings/conflicts"
     const val SETTINGS_CONFLICT_DETAIL = "/settings/conflicts/detail"
     const val GOOGLE_DRIVE = "/google-drive"
@@ -44,11 +45,12 @@ val screens: Map<String, ScreenSpec> = with(Routes) {
         MONTHLY to ScreenSpec("Detalle Balances", HOME),
         MONTHLY_BREAKDOWN to ScreenSpec("Desglose de 21%", MONTHLY),
         SETTINGS to ScreenSpec("Configuración"),
-        SETTINGS_CONFLICTS to ScreenSpec("Resolver conflictos", SETTINGS),
+        BACKUP to ScreenSpec("Copia de seguridad", SETTINGS),
+        SETTINGS_CONFLICTS to ScreenSpec("Resolver conflictos", BACKUP),
         SETTINGS_CONFLICT_DETAIL to ScreenSpec("Conflicto 1", SETTINGS_CONFLICTS),
-        GOOGLE_DRIVE to ScreenSpec("Copias de seguridad", SETTINGS),
+        GOOGLE_DRIVE to ScreenSpec("Cuentas de Google", BACKUP),
         GOOGLE_DRIVE_ACCOUNT to ScreenSpec("Cuenta de respaldo", GOOGLE_DRIVE),
-        GOOGLE_DRIVE_HISTORY to ScreenSpec("Copias realizadas", GOOGLE_DRIVE_ACCOUNT),
+        GOOGLE_DRIVE_HISTORY to ScreenSpec("Copias en Drive", BACKUP),
         GOOGLE_DRIVE_BACKUP_DETAIL to ScreenSpec("Detalle de copia", GOOGLE_DRIVE_HISTORY),
     )
 }

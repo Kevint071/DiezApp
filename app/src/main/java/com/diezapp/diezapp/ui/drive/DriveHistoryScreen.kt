@@ -1,11 +1,11 @@
 package com.diezapp.diezapp.ui.drive
 
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -14,22 +14,22 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material.icons.outlined.FolderOff
 import androidx.compose.material.icons.outlined.Inbox
 import androidx.compose.material.icons.outlined.PersonOff
-import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.WarningAmber
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -39,7 +39,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -65,18 +64,14 @@ import com.diezapp.diezapp.ui.LocalApp
 import com.diezapp.diezapp.ui.kit.Diez
 import com.diezapp.diezapp.ui.kit.DiezButton
 import com.diezapp.diezapp.ui.kit.DiezIconButton
-import com.diezapp.diezapp.ui.kit.Pager
 import com.diezapp.diezapp.ui.kit.ScrollDivider
-import com.diezapp.diezapp.ui.kit.pageCount
 import com.diezapp.diezapp.ui.nav.Routes
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.time.Duration
 import java.time.OffsetDateTime
 
 private const val STALE_AFTER_DAYS = 7
-private val PAGE_SIZES = listOf(5, 10, 20, 50)
 
 private data class Copy(val file: DriveFile, val moment: OffsetDateTime?)
 
@@ -94,29 +89,20 @@ fun DriveHistoryScreen() {
     val account = remember { app.container.driveAccounts.list().firstOrNull { it.id == app.driveAccountId } }
     var listing by remember { mutableStateOf<Listing>(Listing.Loading) }
     var reload by remember { mutableIntStateOf(0) }
-    var page by remember { mutableIntStateOf(0) }
-    var size by remember { mutableIntStateOf(10) }
-    var menu by remember { mutableStateOf(false) }
-    val scroll = rememberScrollState()
-    val scope = rememberCoroutineScope()
-
-    fun toTop() {
-        scope.launch { scroll.animateScrollTo(0, tween(260)) }
-    }
+    val scroll = rememberLazyListState()
 
     LaunchedEffect(reload) {
         if (account?.folderId == null) return@LaunchedEffect
         listing = Listing.Loading
-        val files = withContext(Dispatchers.IO) {
+        val copies = withContext(Dispatchers.IO) {
             try {
                 freshToken(account, app.container.driveAccounts, app.container.driveApi)
-                    ?.let { app.container.driveApi.listBackups(it, account.folderId) }
+                    ?.let { newestFirst(app.container.driveApi.listBackups(it, account.folderId)) }
             } catch (_: DriveException) {
                 null
             }
         }
-        page = 0
-        listing = if (files == null) Listing.Failed else Listing.Loaded(newestFirst(files))
+        listing = if (copies == null) Listing.Failed else Listing.Loaded(copies)
     }
 
     AppScreen(
@@ -125,49 +111,24 @@ fun DriveHistoryScreen() {
             DiezIconButton(
                 Icons.Filled.Refresh,
                 "Actualizar",
-                { reload++ },
+                {
+                    reload++
+                    scroll.requestScrollToItem(0)
+                },
                 tint = colors.onSurfaceVariant,
                 iconSize = 20.dp,
             )
-            Box {
-                DiezIconButton(
-                    Icons.Rounded.Tune,
-                    "Copias por página",
-                    { menu = true },
-                    tint = colors.onSurfaceVariant,
-                    iconSize = 20.dp,
-                )
-                DropdownMenu(menu, { menu = false }) {
-                    for (value in PAGE_SIZES) {
-                        DropdownMenuItem(
-                            text = { Text("$value por página") },
-                            leadingIcon = {
-                                if (value == size) Icon(Icons.Filled.Check, "Seleccionado") else Spacer(Modifier.size(24.dp))
-                            },
-                            onClick = {
-                                menu = false
-                                if (value != size) {
-                                    // La primera fila visible sigue a la vista.
-                                    page = page * size / value
-                                    size = value
-                                    toTop()
-                                }
-                            },
-                        )
-                    }
-                }
-            }
             Spacer(Modifier.width(4.dp))
         },
     ) {
         val copies = (listing as? Listing.Loaded)?.copies.orEmpty()
-        val pages = pageCount(copies.size, size)
-        val index = page.coerceIn(0, pages - 1)
-        val start = index * size
-        val window = copies.drop(start).take(size)
         Column(Modifier.fillMaxSize().padding(top = 4.dp)) {
             ScrollDivider(scroll)
-            Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(scroll).padding(horizontal = 20.dp)) {
+            if (account != null && copies.isNotEmpty()) {
+                CopyList(copies, scroll) { open(app, account, it) }
+                return@Column
+            }
+            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
                 val retry: @Composable () -> Unit = { RetryButton { reload++ } }
                 when {
                     account == null -> MessageState(
@@ -189,26 +150,39 @@ fun DriveHistoryScreen() {
                         tone = colors.error,
                         action = retry,
                     )
-                    copies.isEmpty() -> MessageState(
+                    else -> MessageState(
                         Icons.Outlined.Inbox,
                         "Todavía no hay copias",
-                        "Usa «Respaldar ahora» en la cuenta para guardar tu primera copia en Google Drive.",
+                        "Usa «Crear copia» para guardar la primera en Google Drive.",
                         action = retry,
                     )
-                    else -> {
-                        Summary(copies)
-                        BackupCard(Modifier.padding(top = 10.dp, bottom = 20.dp)) {
-                            window.forEachIndexed { i, copy ->
-                                BackupRow(copy) { open(app, account, copy.file) }
-                                if (i < window.lastIndex) Hairline(16)
-                            }
-                        }
-                    }
                 }
             }
-            Pager(index, pages, start, window.size, copies.size) { delta ->
-                page = (index + delta).coerceIn(0, pages - 1)
-                toTop()
+        }
+    }
+}
+
+/** Una tarjeta continua, pero solo se componen las filas que se ven. */
+@Composable
+private fun CopyList(copies: List<Copy>, state: LazyListState, onOpen: (DriveFile) -> Unit) {
+    val colors = Diez.colors
+    LazyColumn(
+        Modifier.fillMaxSize(),
+        state = state,
+        contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 20.dp),
+    ) {
+        item { Column(Modifier.padding(bottom = 10.dp)) { Summary(copies) } }
+        itemsIndexed(copies) { index, copy ->
+            val first = index == 0
+            val last = index == copies.lastIndex
+            val top = if (first) 16.dp else 0.dp
+            val bottom = if (last) 16.dp else 0.dp
+            Column(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(top, top, bottom, bottom)).background(colors.cardBg)
+                    .padding(top = if (first) 6.dp else 0.dp, bottom = if (last) 6.dp else 0.dp),
+            ) {
+                BackupRow(copy) { onOpen(copy.file) }
+                if (!last) Hairline(16)
             }
         }
     }
@@ -219,7 +193,7 @@ private fun open(app: com.diezapp.diezapp.ui.AppState, account: DriveAccount, fi
     app.go(Routes.GOOGLE_DRIVE_BACKUP_DETAIL)
 }
 
-/** Las copias sin fecha se quedan al final, para que cada página sea un tramo real de tiempo. */
+/** Las copias sin fecha se quedan al final. */
 private fun newestFirst(files: List<DriveFile>): List<Copy> {
     val copies = files.map { file ->
         val raw = file.modifiedTime?.ifEmpty { null } ?: file.createdTime
@@ -324,7 +298,7 @@ private fun Skeleton() {
 }
 
 @Composable
-private fun Placeholder(width: Int, height: Int, radius: Int = 8) {
+internal fun Placeholder(width: Int, height: Int, radius: Int = 8) {
     Box(Modifier.size(width.dp, height.dp).background(Diez.colors.outline, RoundedCornerShape(radius.dp)))
 }
 
@@ -356,7 +330,7 @@ private fun MessageState(
 }
 
 @Composable
-private fun RetryButton(onClick: () -> Unit) {
+internal fun RetryButton(onClick: () -> Unit) {
     DiezButton(
         onClick,
         container = MaterialTheme.colorScheme.secondaryContainer,

@@ -38,6 +38,8 @@ class HttpRequest(
     val headers: Map<String, String> = emptyMap(),
     val body: ByteArray? = null,
     val timeoutSeconds: Int = TIMEOUT,
+    /** Los bytes de [body] enviados hasta el momento, según salen. */
+    val onSent: (Int) -> Unit = {},
 )
 
 class HttpResponse(val status: Int, val body: ByteArray) {
@@ -59,7 +61,7 @@ fun httpSend(request: HttpRequest): HttpResponse {
         request.body?.let { body ->
             connection.doOutput = true
             connection.setFixedLengthStreamingMode(body.size)
-            connection.send(body, request.timeoutSeconds)
+            connection.send(body, request.timeoutSeconds, request.onSent)
         }
         val status = connection.responseCode
         val stream = if (status < 400) connection.inputStream else connection.errorStream
@@ -73,15 +75,17 @@ fun httpSend(request: HttpRequest): HttpResponse {
  * `HttpURLConnection` no limita el tiempo de envío: si la red se corta a medias, se queda colgado
  * para siempre. Si un trozo no avanza en [timeoutSeconds], se corta la conexión.
  */
-private fun HttpURLConnection.send(body: ByteArray, timeoutSeconds: Int) {
+private fun HttpURLConnection.send(body: ByteArray, timeoutSeconds: Int, onSent: (Int) -> Unit) {
     fun arm() = watchdog.schedule(::disconnect, timeoutSeconds.toLong(), TimeUnit.SECONDS)
     var alarm = arm()
     try {
         outputStream.use { output ->
             for (start in body.indices step CHUNK) {
-                output.write(body, start, minOf(CHUNK, body.size - start))
+                val size = minOf(CHUNK, body.size - start)
+                output.write(body, start, size)
                 alarm.cancel(false)
                 alarm = arm()
+                onSent(start + size)
             }
         }
     } finally {
@@ -118,13 +122,14 @@ class DriveApi(private val send: HttpSend = ::httpSend) {
         body: ByteArray? = null,
         contentType: String = "application/json",
         timeout: Int = TIMEOUT,
+        onSent: (Int) -> Unit = {},
     ): HttpResponse {
         val headers = buildMap {
             put("Authorization", "Bearer $token")
             if (body != null) put("Content-Type", contentType)
         }
         val response = try {
-            send(HttpRequest(method, url, headers, body, timeout))
+            send(HttpRequest(method, url, headers, body, timeout, onSent))
         } catch (_: IOException) {
             throw DriveException("No se pudo conectar con Google Drive")
         }
@@ -180,7 +185,7 @@ class DriveApi(private val send: HttpSend = ::httpSend) {
     fun listFolders(token: String, parentId: String): List<DriveFile> = list(
         token,
         "'$parentId' in parents and mimeType = '$FOLDER_MIME' and trashed = false",
-        "nextPageToken,files(id,name)",
+        "nextPageToken,files(id,name,createdTime)",
         "name",
     )
 
@@ -195,7 +200,7 @@ class DriveApi(private val send: HttpSend = ::httpSend) {
         val files = mutableListOf<DriveFile>()
         var page: String? = null
         do {
-            var url = "$FILES?q=${encode(query)}&fields=${encode(fields)}&orderBy=${encode(orderBy)}&pageSize=100"
+            var url = "$FILES?q=${encode(query)}&fields=${encode(fields)}&orderBy=${encode(orderBy)}&pageSize=1000"
             page?.let { url += "&pageToken=${encode(it)}" }
             val json = call(token, "GET", url).json()
             for (item in (json["files"] as? JsonArray).orEmpty().filterIsInstance<JsonObject>()) {
@@ -218,7 +223,13 @@ class DriveApi(private val send: HttpSend = ::httpSend) {
         destination.writeBytes(call(token, "GET", url, timeout = TRANSFER_TIMEOUT).body)
     }
 
-    fun upload(token: String, folderId: String, file: File, name: String): String {
+    fun upload(
+        token: String,
+        folderId: String,
+        file: File,
+        name: String,
+        onSent: (sent: Int, total: Int) -> Unit = { _, _ -> },
+    ): String {
         val metadata = buildJsonObject {
             put("name", name)
             put("parents", buildJsonArray { add(JsonPrimitive(folderId)) })
@@ -233,7 +244,7 @@ class DriveApi(private val send: HttpSend = ::httpSend) {
             body,
             "multipart/related; boundary=$BOUNDARY",
             TRANSFER_TIMEOUT,
-        ).json().require("id")
+        ) { onSent(it, body.size) }.json().require("id")
     }
 
     /** Un token de acceso nuevo desde el backend; null si no se pudo. */
