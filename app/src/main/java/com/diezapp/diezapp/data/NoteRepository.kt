@@ -1,5 +1,6 @@
 package com.diezapp.diezapp.data
 
+import android.database.sqlite.SQLiteDatabase
 import androidx.core.database.getLongOrNull
 import androidx.core.database.getStringOrNull
 import androidx.core.database.sqlite.transaction
@@ -60,12 +61,22 @@ class NoteRepository(private val db: AppDatabase) {
         }.filterNotNull().toSet()
     }
 
-    fun replaceAll(notes: List<Note>) = db.sql.transaction {
+    /** [onRows] recibe cuántas van guardadas. */
+    fun replaceAll(notes: List<Note>, onRows: (Int) -> Unit = {}) = db.sql.transaction {
         delete("notes", null, null)
-        notes.forEachIndexed { index, note ->
-            insertOrThrow("notes", null, note.toValues().apply { put("sort_index", index) })
-        }
+        insertAll(notes, 0, onRows)
     }
+
+    /** Las pone al final, sin tocar las que ya están. */
+    fun addAll(notes: List<Note>, onRows: (Int) -> Unit = {}) = db.sql.transaction {
+        val last = select("SELECT max(sort_index) FROM notes") { it.getLongOrNull(0) }.single() ?: -1
+        insertAll(notes, last + 1, onRows)
+    }
+
+    private fun SQLiteDatabase.insertAll(notes: List<Note>, first: Long, onRows: (Int) -> Unit) =
+        insertAll("notes", notes, onRows) { index, note ->
+            note.toValues().apply { put("sort_index", first + index) }
+        }
 
     fun add(content: String, title: String = "", format: String? = null): Note {
         val note = Note(

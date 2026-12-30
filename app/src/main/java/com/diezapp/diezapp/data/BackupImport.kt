@@ -45,24 +45,30 @@ fun readBackup(file: File, calculations: Boolean, notes: Boolean): BackupContent
 
 /**
  * Importa [content]. Al mezclar, si hay conflictos de un tipo no se toca nada de ese tipo:
- * lo nuevo espera en el [ConflictStore] hasta resolverlos.
+ * lo nuevo espera en el [ConflictStore] hasta resolverlos. [onProgress] recibe de 0 a 1 lo que va,
+ * en el hilo que importa.
  */
-fun AppDatabase.importBackup(content: BackupContent, mode: ImportMode): ImportResult {
+fun AppDatabase.importBackup(
+    content: BackupContent,
+    mode: ImportMode,
+    onProgress: (Float) -> Unit = {},
+): ImportResult {
     var result = ImportResult()
+    val total = (content.calculations.size + content.notes.size).toFloat()
     if (content.calculations.isNotEmpty()) {
         val repository = CalculationRepository(this)
         val (added, conflicts) = importInto(
-            content.calculations, mode, repository::list, repository::replaceAll,
+            content.calculations, mode, repository::list, repository::replaceAll, repository::addAll,
             ConflictStore.calculations(this), Calculation::id, ::calculationsDiffer,
-        )
+        ) { onProgress(it / total) }
         result = result.copy(calculations = added, calculationConflicts = conflicts)
     }
     if (content.notes.isNotEmpty()) {
         val repository = NoteRepository(this)
         val (added, conflicts) = importInto(
-            content.notes, mode, repository::list, repository::replaceAll,
+            content.notes, mode, repository::list, repository::replaceAll, repository::addAll,
             ConflictStore.notes(this), Note::id, ::notesDiffer,
-        )
+        ) { onProgress((content.calculations.size + it) / total) }
         result = result.copy(notes = added, noteConflicts = conflicts)
     }
     return result
@@ -72,17 +78,20 @@ private fun <T> importInto(
     imported: List<T>,
     mode: ImportMode,
     list: () -> List<T>,
-    replaceAll: (List<T>) -> Unit,
+    replaceAll: (List<T>, onRows: (Int) -> Unit) -> Unit,
+    addAll: (List<T>, onRows: (Int) -> Unit) -> Unit,
     store: ConflictStore<T>,
     id: (T) -> String,
     differ: (T, T) -> Boolean,
+    onRows: (Int) -> Unit,
 ): Pair<Int, Int> {
     if (mode == ImportMode.REPLACE) {
-        replaceAll(imported)
+        replaceAll(imported, onRows)
         return imported.size to 0
     }
-    val existing = list()
-    val plan = planMerge(existing, imported, id, differ)
-    if (plan.conflicts.isEmpty()) replaceAll(existing + plan.pendingAdd) else store.save(plan)
+    val plan = planMerge(list(), imported, id, differ)
+    // Lo que ya estaba cuenta como hecho.
+    val skipped = imported.size - plan.pendingAdd.size
+    if (plan.conflicts.isEmpty()) addAll(plan.pendingAdd) { onRows(skipped + it) } else store.save(plan)
     return plan.pendingAdd.size to plan.conflicts.size
 }

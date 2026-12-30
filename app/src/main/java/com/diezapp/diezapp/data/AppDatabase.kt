@@ -1,5 +1,6 @@
 package com.diezapp.diezapp.data
 
+import android.content.ContentValues
 import android.database.Cursor
 import android.database.DatabaseErrorHandler
 import android.database.sqlite.SQLiteDatabase
@@ -32,6 +33,37 @@ internal fun <T> SQLiteDatabase.select(
 
 internal fun SQLiteDatabase.columnsOf(table: String): Set<String> =
     select("PRAGMA table_info($table)") { it.getString(1) }.toSet()
+
+/** Los parámetros que admite una sentencia en el SQLite de los Android viejos. */
+private const val MAX_PARAMETERS = 999
+
+/**
+ * Inserta [items] con muchas filas por sentencia: de una en una, 100 mil tardan unas seis veces más.
+ * [values] da las mismas columnas para todas, y [onRows] recibe cuántas van.
+ */
+internal fun <T> SQLiteDatabase.insertAll(
+    table: String,
+    items: List<T>,
+    onRows: (Int) -> Unit = {},
+    values: (index: Int, item: T) -> ContentValues,
+) {
+    if (items.isEmpty()) return
+    val columns = values(0, items[0]).keySet().toList()
+    val row = columns.joinToString(prefix = "(", postfix = ")") { "?" }
+    val size = MAX_PARAMETERS / columns.size
+    for (start in items.indices step size) {
+        val end = minOf(start + size, items.size)
+        val args = (start until end).flatMap { index ->
+            val rowValues = values(index, items[index])
+            columns.map { rowValues.get(it) }
+        }
+        execSQL(
+            "INSERT INTO $table (${columns.joinToString()}) VALUES " + List(end - start) { row }.joinToString(),
+            args.toTypedArray(),
+        )
+        onRows(end)
+    }
+}
 
 /** Las columnas de la app Flet; la base local añade `moment` (ver [AppDatabase.fillMoments]). */
 internal const val CALCULATIONS_SCHEMA =

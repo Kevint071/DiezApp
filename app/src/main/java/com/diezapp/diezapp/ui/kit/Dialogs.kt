@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
@@ -105,6 +106,21 @@ fun DiezDialog(
                     verticalAlignment = Alignment.CenterVertically,
                 ) { actions() }
             }
+        }
+    }
+}
+
+/** Una espera que no se puede cerrar; sin [progress] (de 0 a 1), la barra solo indica actividad. */
+@Composable
+fun ProgressDialog(title: String, message: String, progress: Float?) {
+    val colors = Diez.colors
+    DiezDialog(title, onDismiss = {}, modal = true, actions = {}) {
+        DialogBodyText(if (progress == null) message else "$message ${(progress * 100).toInt()} %")
+        val bar = Modifier.padding(top = 16.dp).fillMaxWidth()
+        if (progress == null) {
+            LinearProgressIndicator(bar, color = colors.primary, trackColor = colors.outline)
+        } else {
+            LinearProgressIndicator({ progress }, bar, color = colors.primary, trackColor = colors.outline)
         }
     }
 }

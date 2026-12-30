@@ -29,6 +29,7 @@ import com.diezapp.diezapp.ui.kit.DialogCancelButton
 import com.diezapp.diezapp.ui.kit.DialogPrimaryButton
 import com.diezapp.diezapp.ui.kit.DialogRadio
 import com.diezapp.diezapp.ui.kit.DiezDialog
+import com.diezapp.diezapp.ui.kit.ProgressDialog
 import com.diezapp.diezapp.ui.kit.ToastKind
 import com.diezapp.diezapp.ui.nav.Routes
 import com.diezapp.diezapp.ui.shareFile
@@ -136,11 +137,15 @@ internal fun rememberImport(onDone: () -> Unit): (BackupTarget, ImportMode) -> U
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var pending by remember { mutableStateOf<Pair<BackupTarget, ImportMode>?>(null) }
+    var importing by remember { mutableStateOf(false) }
+    var progress by remember { mutableStateOf<Float?>(null) }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         app.container.resumeRoute.release()
         val (target, mode) = pending ?: return@rememberLauncherForActivityResult
         pending = null
         if (uri == null) return@rememberLauncherForActivityResult
+        progress = null
+        importing = true
         scope.launch {
             val outcome = withContext(Dispatchers.IO) {
                 // SQLite necesita un archivo propio; lo que llega es un flujo de otra app.
@@ -152,7 +157,7 @@ internal fun rememberImport(onDone: () -> Unit): (BackupTarget, ImportMode) -> U
                     if (content.calculations.isEmpty() && content.notes.isEmpty()) {
                         content to null
                     } else {
-                        content to app.container.database.importBackup(content, mode)
+                        content to app.container.database.importBackup(content, mode) { progress = it }
                     }
                 } catch (_: IOException) {
                     null
@@ -163,6 +168,7 @@ internal fun rememberImport(onDone: () -> Unit): (BackupTarget, ImportMode) -> U
                     copy.delete()
                 }
             }
+            importing = false
             if (outcome == null) {
                 app.showToast("Archivo SQLite inválido", ToastKind.Error)
                 return@launch
@@ -179,6 +185,9 @@ internal fun rememberImport(onDone: () -> Unit): (BackupTarget, ImportMode) -> U
             )
             onDone()
         }
+    }
+    if (importing) {
+        ProgressDialog("Importando", if (progress == null) "Leyendo la copia…" else "Guardando…", progress)
     }
     return { target, mode ->
         if ((target.calculations && app.container.calculationConflicts.count() > 0) ||

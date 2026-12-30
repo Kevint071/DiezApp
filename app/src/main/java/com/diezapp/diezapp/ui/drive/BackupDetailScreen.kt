@@ -65,6 +65,7 @@ import com.diezapp.diezapp.ui.kit.DialogPrimaryButton
 import com.diezapp.diezapp.ui.kit.DialogSecondaryButton
 import com.diezapp.diezapp.ui.kit.Diez
 import com.diezapp.diezapp.ui.kit.DiezDialog
+import com.diezapp.diezapp.ui.kit.ProgressDialog
 import com.diezapp.diezapp.ui.kit.ScrollPage
 import com.diezapp.diezapp.ui.kit.ToastKind
 import com.diezapp.diezapp.ui.nav.Routes
@@ -103,6 +104,9 @@ private fun CopyPage(account: DriveAccount, file: DriveFile) {
     var dialog by remember { mutableStateOf(Dialog.NONE) }
     var content by remember { mutableStateOf<BackupContent?>(null) }
     var pending by remember { mutableStateOf<File?>(null) }
+    /** Lo que se está haciendo mientras se importa; null si no se está importando. */
+    var waiting by remember { mutableStateOf<String?>(null) }
+    var progress by remember { mutableStateOf<Float?>(null) }
     val name = file.name ?: "backup.db"
 
     fun fail(message: String, failure: Exception) =
@@ -169,6 +173,8 @@ private fun CopyPage(account: DriveAccount, file: DriveFile) {
     }
 
     fun read() {
+        progress = null
+        waiting = "Descargando la copia…"
         scope.launch {
             try {
                 val downloaded = download()
@@ -185,18 +191,26 @@ private fun CopyPage(account: DriveAccount, file: DriveFile) {
             } catch (failure: RuntimeException) {
                 // Sin conexión, sin acceso o el archivo no es una copia válida.
                 fail("No se pudo importar la copia", failure)
+            } finally {
+                waiting = null
             }
         }
     }
 
     fun import(mode: ImportMode) {
         val backup = content ?: return
+        progress = null
+        waiting = "Guardando…"
         scope.launch {
             val result = try {
-                withContext(Dispatchers.IO) { app.container.database.importBackup(backup, mode) }
+                withContext(Dispatchers.IO) {
+                    app.container.database.importBackup(backup, mode) { progress = it }
+                }
             } catch (failure: RuntimeException) {
                 fail("No se pudo importar la copia", failure)
                 return@launch
+            } finally {
+                waiting = null
             }
             val conflicts = buildList {
                 if (result.calculationConflicts > 0) add("${result.calculationConflicts} de cálculos")
@@ -298,6 +312,7 @@ private fun CopyPage(account: DriveAccount, file: DriveFile) {
         }
     }
 
+    waiting?.let { ProgressDialog("Importando", it, progress) }
     val close = { dialog = Dialog.NONE }
     when (dialog) {
         Dialog.NONE -> {}

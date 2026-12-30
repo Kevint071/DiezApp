@@ -99,16 +99,28 @@ class CalculationRepository(private val db: AppDatabase) {
     private fun long(query: String): Long? =
         db.sql.select(query) { it.getLongOrNull(0) }.firstOrNull()
 
-    fun replaceAll(calculations: List<Calculation>) = db.sql.transaction {
+    /** [onRows] recibe cuántos van guardados. */
+    fun replaceAll(calculations: List<Calculation>, onRows: (Int) -> Unit = {}) = db.sql.transaction {
         delete("calculations", null, null)
-        calculations.forEachIndexed { index, calculation -> insert(calculation, index.toLong()) }
+        insertAll(calculations, 0, onRows)
     }
 
-    private fun SQLiteDatabase.insert(calculation: Calculation, index: Long) {
-        val values = calculation.toValues()
-        values.put("sort_index", index)
-        values.put("moment", momentOf(calculation.createdAt))
-        insertOrThrow("calculations", null, values)
+    /** Los pone al final, sin tocar los que ya están. */
+    fun addAll(calculations: List<Calculation>, onRows: (Int) -> Unit = {}) = db.sql.transaction {
+        insertAll(calculations, (long("SELECT max(sort_index) FROM calculations") ?: -1) + 1, onRows)
+    }
+
+    private fun SQLiteDatabase.insertAll(calculations: List<Calculation>, first: Long, onRows: (Int) -> Unit) {
+        // Entender las fechas es de lo más lento: se reparte entre los núcleos.
+        val moments = calculations.parallelStream().map { momentOf(it.createdAt) }.toArray()
+        insertAll("calculations", calculations, onRows) { index, calculation ->
+            calculation.toRow(first + index, moments[index] as Long?)
+        }
+    }
+
+    private fun Calculation.toRow(index: Long, moment: Long?) = toValues().apply {
+        put("sort_index", index)
+        put("moment", moment)
     }
 
     /** Con [date] se guarda ese día a la hora actual, en su sitio por fecha. */
@@ -126,7 +138,8 @@ class CalculationRepository(private val db: AppDatabase) {
             sostenimiento = distribution.sostenimiento,
             fundPercentage = fundPercentage,
         )
-        db.sql.transaction { insert(calculation, makeRoom(createdAt.toInstant().toMicros())) }
+        val moment = createdAt.toInstant().toMicros()
+        db.sql.transaction { insertOrThrow("calculations", null, calculation.toRow(makeRoom(moment), moment)) }
         return calculation
     }
 

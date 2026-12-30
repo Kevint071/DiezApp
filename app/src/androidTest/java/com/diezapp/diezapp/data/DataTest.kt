@@ -701,6 +701,42 @@ class DataTest {
         assertEquals(listOf(note("n")), notes.list())
     }
 
+    /** Más filas de las que caben en una sentencia, con huecos y fechas inválidas. */
+    @Test
+    fun importWritesManyRowsAndReportsProgress() {
+        fun date(i: Int) = if (i % 50 == 0) "no-es-fecha" else "2026-%02d-10T10:00:00Z".format(i % 12 + 1)
+        val calcs = List(1000) { i ->
+            calc("c$i", 1000.5 + i, date(i)).copy(updatedAt = "2026-08-18".takeIf { i % 3 == 0 })
+        }
+        val many = List(1000) { i -> note("n$i", "ñ😀 '$i'").copy(color = "red".takeIf { i % 2 == 0 }) }
+        val seen = mutableListOf<Float>()
+        db.importBackup(BackupContent(calcs.take(300), many.take(300)), ImportMode.REPLACE)
+        notes.fillPreviews()
+        val result = db.importBackup(BackupContent(calcs, many), ImportMode.MERGE) { seen += it }
+        assertEquals(ImportResult(calculations = 700, notes = 700), result)
+        assertEquals(calcs, calculations.list())
+        assertEquals(many, notes.list())
+        assertEquals(calcs.map { momentOf(it.createdAt) }, db.sql.select("SELECT moment FROM calculations ORDER BY sort_index") {
+            if (it.isNull(0)) null else it.getLong(0)
+        })
+        // Las que ya estaban no se reescriben: conservan su resumen.
+        assertEquals(700, notes.cards().count { it.preview == null })
+        assertEquals(seen.sorted(), seen)
+        assertTrue(seen.first() > 0f && seen.size > 10)
+        assertEquals(1f, seen.last(), 0f)
+    }
+
+    /** Lo pendiente ocupa más de los 2 MB que Android lee de una fila. */
+    @Test
+    fun bigPendingImportCanBeReadBack() {
+        val pending = ConflictSet(
+            listOf(Conflict(note("1"), note("1", "otro"))),
+            List(20) { note("n$it", "añ😀".repeat(70_000)) },
+        )
+        ConflictStore.notes(db).save(pending)
+        assertEquals(pending, ConflictStore.notes(db).load())
+    }
+
     @Test
     fun importMergeWaitsForTheConflicts() {
         calculations.replaceAll(listOf(calc("a")))
