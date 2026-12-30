@@ -87,7 +87,7 @@ private fun Calculation.distribution() =
 fun CalculationDetailScreen(route: String) {
     val app = LocalApp.current
     var calculation by remember {
-        mutableStateOf(app.container.calculations.list().firstOrNull { it.id == app.calculationId })
+        mutableStateOf(app.calculationId?.let(app.container.calculations::get))
     }
     val current = calculation
     if (current == null) {

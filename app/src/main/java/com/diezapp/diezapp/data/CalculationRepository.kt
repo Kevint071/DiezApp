@@ -1,5 +1,7 @@
 package com.diezapp.diezapp.data
 
+import android.database.sqlite.SQLiteDatabase
+import androidx.core.database.getStringOrNull
 import androidx.core.database.sqlite.transaction
 import com.diezapp.diezapp.domain.Calculation
 import com.diezapp.diezapp.domain.Distribution
@@ -12,9 +14,13 @@ import java.util.UUID
 
 /** El historial, del más nuevo al más antiguo. */
 class CalculationRepository(private val db: AppDatabase) {
-    fun list(): List<Calculation> = db.sql.select(
-        "SELECT ${CALCULATION_COLUMNS.joinToString()} FROM calculations ORDER BY sort_index",
-    ) { it.toCalculation() }
+    private val columns = CALCULATION_COLUMNS.joinToString()
+
+    fun list(): List<Calculation> =
+        db.sql.select("SELECT $columns FROM calculations ORDER BY sort_index") { it.toCalculation() }
+
+    fun get(id: String): Calculation? =
+        db.sql.select("SELECT $columns FROM calculations WHERE id = ?", id) { it.toCalculation() }.firstOrNull()
 
     fun replaceAll(calculations: List<Calculation>) = db.sql.transaction {
         delete("calculations", null, null)
@@ -43,19 +49,33 @@ class CalculationRepository(private val db: AppDatabase) {
             fundPercentage = fundPercentage,
         )
         db.sql.transaction {
-            val all = list().toMutableList()
-            val index = all.indexOfFirst {
-                parseDateTime(it.createdAt)?.isAfter(createdAt) == false
-            }
-            all.add(if (index < 0) all.size else index, calculation)
-            replaceAll(all)
+            val index = makeRoom(createdAt)
+            insertOrThrow("calculations", null, calculation.toValues().apply { put("sort_index", index) })
         }
         return calculation
     }
 
+    /** El `sort_index` libre justo antes del primer cálculo que no sea posterior a [createdAt]. */
+    private fun SQLiteDatabase.makeRoom(createdAt: OffsetDateTime): Long {
+        var previous: Long? = null
+        val next = rawQuery("SELECT sort_index, created_at FROM calculations ORDER BY sort_index", null).use {
+            while (it.moveToNext()) {
+                val date = it.getStringOrNull(1)?.let(::parseDateTime)
+                if (date?.isAfter(createdAt) == false) return@use it.getLong(0)
+                previous = it.getLong(0)
+            }
+            null
+        }
+        if (next == null) return (previous ?: -1) + 1
+        // Lo normal es que vaya el primero: baja de él (hasta negativo) sin mover a los demás.
+        if (previous == null) return next - 1
+        execSQL("UPDATE calculations SET sort_index = sort_index + 1 WHERE sort_index >= ?", arrayOf(next))
+        return next
+    }
+
     /** Recalcula con el porcentaje con el que se guardó; null si ya no existe. */
     fun update(id: String, amount: Double): Calculation? {
-        val current = list().firstOrNull { it.id == id } ?: return null
+        val current = get(id) ?: return null
         val updated = current.with(calculateDistribution(amount, current.fundPercentage))
         db.sql.update("calculations", updated.toValues(), "id = ?", arrayOf(id))
         return updated

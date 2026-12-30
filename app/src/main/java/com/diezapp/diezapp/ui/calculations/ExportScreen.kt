@@ -207,7 +207,6 @@ fun ExportScreen() {
                             val start = first ?: return@DiezButton
                             val end = last ?: return@DiezButton
                             app.exportRange = start to end
-                            app.previewPage = 0
                             app.go(Routes.PDF_PREVIEW)
                         },
                         container = if (enabled) colors.primary else off,

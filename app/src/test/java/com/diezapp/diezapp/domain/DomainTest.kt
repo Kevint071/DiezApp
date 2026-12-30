@@ -78,6 +78,19 @@ class DomainTest {
     }
 
     @Test
+    fun newestFirstComparesInstantsAndLeavesUndatedLast() {
+        val dates = listOf(
+            "no-es-fecha",
+            "2026-04-02T12:00:00-05:00",
+            "2026-12-27T16:15:00-05:00",
+            // Más tarde en el reloj, pero antes en el tiempo que la anterior.
+            "2026-12-27T20:00:00+00:00",
+        )
+        val sorted = dates.map { calc(it).copy(createdAt = it) }.newestFirst()
+        assertEquals(listOf(dates[2], dates[3], dates[1], dates[0]), sorted.map { it.createdAt })
+    }
+
+    @Test
     fun conflictFields() {
         val note = Note("1", "Compras", "Leche", "2026-01-01")
         assertFalse(notesDiffer(note, note.copy(color = "blue", updatedAt = "x")))

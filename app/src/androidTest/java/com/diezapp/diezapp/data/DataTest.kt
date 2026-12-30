@@ -125,6 +125,30 @@ class DataTest {
         assertEquals(LocalDate.of(2026, 3, 10), parseDateTime(middle.createdAt)!!.toLocalDate())
     }
 
+    /** Insertar una fila deja el mismo orden que reescribir la lista entera, aunque estuviera desordenada. */
+    @Test
+    fun addingPlacesLikeRewritingTheWholeList() {
+        val random = kotlin.random.Random(10)
+        val expected = (0 until 30).map {
+            val month = random.nextInt(1, 13)
+            calc("s$it", createdAt = if (it % 7 == 0) "no-es-fecha" else "2026-%02d-10T10:00:00Z".format(month))
+        }.toMutableList()
+        calculations.replaceAll(expected)
+        repeat(200) {
+            if (random.nextInt(4) == 0) {
+                assertTrue(calculations.delete(expected.removeAt(random.nextInt(expected.size)).id))
+            } else {
+                val date = LocalDate.of(2026, random.nextInt(1, 13), random.nextInt(1, 29))
+                val saved = calculations.add(1000.0, 10, date)
+                val moment = parseDateTime(saved.createdAt)!!
+                val index = expected.indexOfFirst { parseDateTime(it.createdAt)?.isAfter(moment) == false }
+                expected.add(if (index < 0) expected.size else index, saved)
+                assertEquals(saved, calculations.get(saved.id))
+            }
+            assertEquals(expected, calculations.list())
+        }
+    }
+
     @Test
     fun notesAreArrangedByHand() {
         val first = notes.add("uno", "Nota 1", format = "[{\"k\":\"h1\"}]")

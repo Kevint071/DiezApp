@@ -1,11 +1,11 @@
 package com.diezapp.diezapp.ui.calculations
 
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -13,10 +13,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Calculate
 import androidx.compose.material.icons.outlined.EventBusy
@@ -25,14 +26,14 @@ import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -43,16 +44,15 @@ import com.diezapp.diezapp.domain.Calculation
 import com.diezapp.diezapp.domain.clock
 import com.diezapp.diezapp.domain.formatCurrency
 import com.diezapp.diezapp.domain.inLocalZone
+import com.diezapp.diezapp.domain.newestFirst
 import com.diezapp.diezapp.domain.parseDateTime
 import com.diezapp.diezapp.ui.AppScreen
 import com.diezapp.diezapp.ui.LocalApp
 import com.diezapp.diezapp.ui.calculator.MONTH_NAMES
 import com.diezapp.diezapp.ui.kit.Diez
 import com.diezapp.diezapp.ui.kit.DiezButton
-import com.diezapp.diezapp.ui.kit.Pager
 import com.diezapp.diezapp.ui.kit.ScrollDivider
 import com.diezapp.diezapp.ui.kit.ink
-import com.diezapp.diezapp.ui.kit.pageCount
 import com.diezapp.diezapp.ui.nav.Routes
 import com.diezapp.diezapp.ui.shareFile
 import java.time.LocalDate
@@ -62,9 +62,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-private const val PAGE_SIZE = 20
 private val Tile = 44.dp
-private val RowPad = 4.dp
+private val RowPad = 12.dp
+private val CardRadius = 16.dp
 
 private val WEEKDAYS_CAPS = listOf("LUN", "MAR", "MIÉ", "JUE", "VIE", "SÁB", "DOM")
 
@@ -77,7 +77,7 @@ private class Entry(val calculation: Calculation) {
 
 @Composable
 fun HistoryScreen() {
-    AppScreen(Routes.SAVED) { CalculationList(Routes.SAVED, Routes.SAVED_DETAIL, range = null) }
+    AppScreen(Routes.SAVED) { CalculationList(Routes.SAVED_DETAIL, range = null) }
 }
 
 /** La misma lista, con lo que va a entrar en el PDF. */
@@ -85,16 +85,16 @@ fun HistoryScreen() {
 fun PdfPreviewScreen() {
     val app = LocalApp.current
     AppScreen(Routes.PDF_PREVIEW) {
-        CalculationList(Routes.PDF_PREVIEW, Routes.PDF_PREVIEW_DETAIL, app.exportRange)
+        CalculationList(Routes.PDF_PREVIEW_DETAIL, app.exportRange)
     }
 }
 
 /** `build_saved_calculations_view`. */
 @Composable
-private fun CalculationList(route: String, detail: String, range: Pair<LocalDate, LocalDate>?) {
+private fun CalculationList(detail: String, range: Pair<LocalDate, LocalDate>?) {
     val app = LocalApp.current
     val entries = remember {
-        app.container.calculations.list().map(::Entry).filter { entry ->
+        app.container.calculations.list().newestFirst().map(::Entry).filter { entry ->
             range == null || (entry.day != null && entry.day >= range.first && entry.day <= range.second)
         }
     }
@@ -102,41 +102,33 @@ private fun CalculationList(route: String, detail: String, range: Pair<LocalDate
         EmptyHistory(filtered = range != null)
         return
     }
-    // Las cabeceras muestran el mes entero aunque se parta en dos páginas.
-    val totals = remember {
-        entries.groupBy { it.month }.mapValues { (_, items) ->
-            items.size to items.sumOf { it.calculation.amount }
-        }
-    }
-    val preview = route == Routes.PDF_PREVIEW
-    val pages = pageCount(entries.size, PAGE_SIZE)
-    var page by remember {
-        mutableIntStateOf((if (preview) app.previewPage else app.savedPage).coerceIn(0, pages - 1))
-    }
-    val scroll = rememberScrollState()
-    val scope = rememberCoroutineScope()
-    val start = page * PAGE_SIZE
-    val window = entries.subList(start, minOf(start + PAGE_SIZE, entries.size))
+    val months = remember { entries.groupBy { it.month }.toList() }
+    val scroll = rememberLazyListState()
 
     Column(Modifier.padding(top = 4.dp)) {
         ScrollDivider(scroll)
-        Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(scroll)) {
-            Column(Modifier.padding(start = 12.dp, end = 12.dp, bottom = 24.dp)) {
-                consecutive(window) { it.month }.forEachIndexed { index, group ->
-                    MonthSection(group, totals.getValue(group.first().month), first = index == 0) {
-                        app.calculationId = it
+        LazyColumn(
+            Modifier.weight(1f).fillMaxWidth(),
+            state = scroll,
+            contentPadding = PaddingValues(start = 12.dp, end = 12.dp, bottom = 24.dp),
+        ) {
+            months.forEach { (month, items) ->
+                // Con un rango, el mes puede estar recortado: su suma no es la del mes.
+                stickyHeader { MonthHeader(month, items, wholeMonth = month != null && range == null) }
+                itemsIndexed(items) { index, entry ->
+                    CalculationRow(
+                        entry,
+                        showDate = index == 0 || items[index - 1].day != entry.day,
+                        first = index == 0,
+                        last = index == items.lastIndex,
+                    ) {
+                        app.calculationId = entry.calculation.id
                         app.go(detail)
                     }
                 }
             }
         }
-        Pager(page, pages, start, window.size, entries.size) { delta ->
-            page = (page + delta).coerceIn(0, pages - 1)
-            if (preview) app.previewPage = page else app.savedPage = page
-            // Una página nueva empieza en su primera fila.
-            scope.launch { scroll.animateScrollTo(0, tween(260)) }
-        }
-        if (preview) ExportButton(entries.map { it.calculation })
+        if (range != null) ExportButton(entries.map { it.calculation })
     }
 }
 
@@ -164,68 +156,64 @@ private fun ExportButton(calculations: List<Calculation>) {
     }
 }
 
-private fun <T, K> consecutive(items: List<T>, key: (T) -> K): List<List<T>> {
-    val groups = mutableListOf<MutableList<T>>()
-    for (item in items) {
-        val last = groups.lastOrNull()
-        if (last != null && key(last.first()) == key(item)) last.add(item) else groups.add(mutableListOf(item))
-    }
-    return groups
-}
-
+/** Se queda fija mientras pasan sus filas: por eso lleva el fondo de la página. */
 @Composable
-private fun MonthSection(entries: List<Entry>, total: Pair<Int, Double>, first: Boolean, onOpen: (String) -> Unit) {
+private fun MonthHeader(month: YearMonth?, entries: List<Entry>, wholeMonth: Boolean) {
     val colors = Diez.colors
-    val (count, sum) = total
-    val month = entries.first().month
-    Column {
-        Row(
-            Modifier.fillMaxWidth()
-                .padding(start = 4.dp, end = 4.dp, top = if (first) 8.dp else 24.dp, bottom = 10.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.Bottom,
-        ) {
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(
-                    month?.let { "${MONTH_NAMES[it.monthValue - 1]} ${it.year}" } ?: "Sin fecha",
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight.Bold,
-                )
-                Text(
-                    "$count ${if (count == 1) "cálculo" else "cálculos"}",
-                    color = colors.onSurfaceVariant,
-                    fontSize = 12.sp,
-                )
-            }
-            Column(
-                verticalArrangement = Arrangement.spacedBy(2.dp),
-                horizontalAlignment = Alignment.End,
-            ) {
-                Text("Total", color = colors.onSurfaceVariant, fontSize = 12.sp)
-                Text(formatCurrency(sum), color = colors.button, fontSize = 15.sp, fontWeight = FontWeight.Bold)
-            }
-        }
-        consecutive(entries) { it.day }.forEachIndexed { dayIndex, items ->
-            items.forEachIndexed { index, entry ->
-                // Un día nuevo cruza de lado a lado; las filas del mismo día se sangran.
-                if (dayIndex > 0 || index > 0) {
-                    Box(
-                        Modifier.padding(start = if (index == 0) RowPad else RowPad + Tile + 14.dp, end = RowPad)
-                            .fillMaxWidth().height(1.dp).background(colors.outline),
-                    )
-                }
-                CalculationRow(entry, showDate = index == 0) { onOpen(entry.calculation.id) }
-            }
-        }
-    }
-}
-
-@Composable
-private fun CalculationRow(entry: Entry, showDate: Boolean, onClick: () -> Unit) {
-    val colors = Diez.colors
+    val sum = remember(entries) { entries.sumOf { it.calculation.amount } }
     Row(
         Modifier.fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
+            .background(colors.background)
+            .padding(start = 4.dp, end = 4.dp, top = 16.dp, bottom = 10.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(
+                month?.let { "${MONTH_NAMES[it.monthValue - 1]} ${it.year}" } ?: "Sin fecha",
+                fontSize = 15.sp,
+                fontWeight = FontWeight.Bold,
+            )
+            Text(
+                "${entries.size} ${if (entries.size == 1) "cálculo" else "cálculos"}",
+                color = colors.onSurfaceVariant,
+                fontSize = 12.sp,
+            )
+        }
+        Column(
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+            horizontalAlignment = Alignment.End,
+        ) {
+            Text(formatCurrency(sum), color = colors.button, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+            Text(
+                if (wholeMonth) "Total del mes" else "Total",
+                color = colors.onSurfaceVariant,
+                fontSize = 12.sp,
+            )
+        }
+    }
+}
+
+/** Cada fila pinta su trozo de la tarjeta del mes: [first] y [last] redondean sus esquinas. */
+@Composable
+private fun CalculationRow(entry: Entry, showDate: Boolean, first: Boolean, last: Boolean, onClick: () -> Unit) {
+    val colors = Diez.colors
+    val top = if (first) CardRadius else 0.dp
+    val bottom = if (last) CardRadius else 0.dp
+    Row(
+        Modifier.fillMaxWidth()
+            .clip(RoundedCornerShape(top, top, bottom, bottom))
+            // Relleno y no `cardBg`: en claro este es blanco como la página.
+            .background(colors.divider)
+            .drawBehind {
+                if (first) return@drawBehind
+                // Un día nuevo cruza de lado a lado; las filas del mismo día se sangran.
+                val start = if (showDate) RowPad else RowPad + Tile + 14.dp
+                drawRect(
+                    colors.outline,
+                    Offset(start.toPx(), 0f),
+                    Size(size.width - (start + RowPad).toPx(), 1.dp.toPx()),
+                )
+            }
             .ink(colors.primary, onClick = onClick)
             .padding(horizontal = RowPad, vertical = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(14.dp),

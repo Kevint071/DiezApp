@@ -19,6 +19,11 @@ data class Indicators(
         Indicators(amount / count, sostenimiento / count, envio21 / count, fondoLocal / count)
 }
 
+/** Por fecha, porque una copia importada puede venir en otro orden. Sin fecha válida, al final. */
+fun List<Calculation>.newestFirst(): List<Calculation> =
+    // La fecha se interpreta una vez por cálculo, no en cada comparación.
+    map { it to parseDateTime(it.createdAt)?.toInstant() }.sortedByDescending { it.second }.map { it.first }
+
 /** Los cálculos de un mes, del más antiguo al más nuevo según el orden guardado. */
 fun List<Calculation>.ofMonth(month: YearMonth): List<Calculation> =
     // A propósito con la zona ORIGINAL de la fecha, no la local (el historial sí usa la local).

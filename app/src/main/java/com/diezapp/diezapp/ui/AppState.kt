@@ -36,8 +36,6 @@ class AppState(
         private set
 
     var calculationId: String? = null
-    var savedPage = 0
-    var previewPage = 0
     var exportRange: Pair<LocalDate, LocalDate>? = null
     var noteId: String? = null
     var driveAccountId: String? = null

@@ -4,11 +4,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasScrollToIndexAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
 import androidx.test.platform.app.InstrumentationRegistry
@@ -17,6 +21,7 @@ import com.diezapp.diezapp.data.BackupContent
 import com.diezapp.diezapp.data.DriveFile
 import com.diezapp.diezapp.data.ImportMode
 import com.diezapp.diezapp.data.importBackup
+import com.diezapp.diezapp.domain.Calculation
 import com.diezapp.diezapp.domain.DriveAccount
 import com.diezapp.diezapp.domain.Note
 import com.diezapp.diezapp.ui.kit.DiezTheme
@@ -125,6 +130,30 @@ class NavigationTest {
         compose.onNodeWithContentDescription("Atrás").performClick()
         assertEquals(Routes.MONTHLY, current)
         assertEquals(Routes.HOME, previous)
+    }
+
+    /** Una copia puede traer abril antes que diciembre: cada mes sale una vez y la lista no salta al volver. */
+    @Test
+    fun historyShowsEachMonthOnceAndKeepsItsPlace() {
+        fun calc(id: String, date: String, amount: Double) =
+            Calculation(id, "${date}T12:00:00Z", amount, 0.0, 0.0, 0.0, 0.0, 1)
+        val december = (1..28).map { calc("d$it", "2025-12-%02d".format(it), 1000.0 + it) }
+        val stored = listOf(december.last(), calc("a", "2025-04-02", 5000.0)) + december.dropLast(1)
+        compose.runOnIdle {
+            container.database.importBackup(BackupContent(stored, emptyList()), ImportMode.REPLACE)
+        }
+        go(Routes.SAVED)
+        compose.onAllNodesWithText("Diciembre 2025").assertCountEquals(1)
+        compose.onNodeWithText("28 cálculos").assertIsDisplayed()
+        compose.onNodeWithText("Abril 2025").assertDoesNotExist()
+
+        compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText("Abril 2025"))
+        compose.onAllNodesWithText("Diciembre 2025").assertCountEquals(1)
+        compose.onNodeWithText("$1.002").performClick()
+        assertEquals(Routes.SAVED_DETAIL, current)
+        compose.onNodeWithContentDescription("Atrás").performClick()
+        assertEquals(Routes.SAVED, current)
+        compose.onNodeWithText("$1.002").assertIsDisplayed()
     }
 
     @Test
