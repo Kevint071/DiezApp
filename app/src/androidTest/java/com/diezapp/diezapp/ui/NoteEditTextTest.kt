@@ -14,6 +14,8 @@ import com.diezapp.diezapp.domain.NoteEditor
 import com.diezapp.diezapp.ui.notes.NoteColors
 import com.diezapp.diezapp.ui.notes.NoteEditText
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -103,6 +105,21 @@ class NoteEditTextTest {
         while (editor.canUndo) view.act { undo() }
         layOut(view)
         assertSame(view, editor, "\n")
+    }
+
+    @Test
+    fun theHintShowsOnlyWhileTheBodyIsEmpty() = typing { view, _, keyboard ->
+        assertEquals("Nota", view.hint)
+        assertTrue(view.showsHint)
+        view.act { toggleList("bullet") }
+        layOut(view)
+        assertTrue(view.showsHint)
+        keyboard.word("a")
+        assertFalse(view.showsHint)
+        keyboard.deleteSurroundingText(1, 0)
+        assertTrue(view.showsHint)
+        view.act { insertTable() }
+        assertFalse(view.showsHint)
     }
 
     @Test

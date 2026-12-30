@@ -139,6 +139,7 @@ class NoteEditText(context: Context, private val colors: NoteColors) : EditText(
         textSize = 16f
         setTextColor(colors.text)
         setHintTextColor(colors.muted)
+        // TalkBack lo lee de aquí; en pantalla lo pinta drawHint.
         hint = "Nota"
         letterSpacing = 0.25f / 16f
         includeFontPadding = false
@@ -632,8 +633,19 @@ class NoteEditText(context: Context, private val colors: NoteColors) : EditText(
     }
 
     /** La línea donde caería la tabla y la copia que sigue al dedo. */
+    // El documento siempre acaba en "\n", así que EditText nunca lo ve vacío y no pinta su `hint`.
+    internal val showsHint get() = text.toString() == "\n"
+
+    private val hintPaint by lazy { Paint(paint).apply { color = colors.muted } }
+
+    private fun drawHint(canvas: Canvas) {
+        // La x del cursor: en una lista vacía queda detrás de la viñeta.
+        canvas.drawText(hint.toString(), layout.getPrimaryHorizontal(0), baseline.toFloat(), hintPaint)
+    }
+
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
+        if (showsHint) drawHint(canvas)
         val current = drag ?: return
         val layout = layout ?: return
         val picture = tableSpan(current.from)?.picture ?: return
