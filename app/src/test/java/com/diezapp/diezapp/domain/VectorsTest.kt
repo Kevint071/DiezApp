@@ -5,7 +5,6 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.double
 import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonArray
@@ -16,7 +15,6 @@ import org.junit.Assert.assertEquals
 import org.junit.BeforeClass
 import org.junit.Test
 import java.time.OffsetDateTime
-import java.time.YearMonth
 import java.util.TimeZone
 
 /** Entradas y salidas de las funciones puras de la app Python. */
@@ -137,36 +135,4 @@ class VectorsTest {
         }
     }
 
-    @Test
-    fun summary() {
-        val vectors = load("summary")
-        val calculations: List<Calculation> =
-            Json.decodeFromJsonElement(vectors.getValue("calculations"))
-
-        fun assertTotals(message: String, expected: JsonElement?, actual: Indicators) {
-            val totals = expected!!.jsonObject
-            assertEquals("$message amount", totals.number("amount"), actual.amount, 0.0)
-            assertEquals("$message sostenimiento", totals.number("sostenimiento"), actual.sostenimiento, 0.0)
-            assertEquals("$message envio", totals.number("envio_21"), actual.envio21, 0.0)
-            assertEquals("$message fondo", totals.number("fondo_local"), actual.fondoLocal, 0.0)
-        }
-
-        for (month in vectors.list("months")) {
-            val yearMonth = YearMonth.of(month.number("year").toInt(), month.number("month").toInt())
-            assertEquals(
-                "ids $yearMonth",
-                month.getValue("ids").jsonArray.map { it.jsonPrimitive.content },
-                calculations.ofMonth(yearMonth).map { it.id },
-            )
-            assertTotals("$yearMonth", month["totals"], calculations.monthTotals(yearMonth))
-        }
-        for (selection in vectors.list("selections")) {
-            val months = selection.getValue("months").jsonArray.map {
-                YearMonth.of(it.jsonArray[0].jsonPrimitive.int, it.jsonArray[1].jsonPrimitive.int)
-            }
-            assertTotals("sum $months", selection["sum"], calculations.sumMonthTotals(months))
-            assertTotals("average $months", selection["average"], calculations.averageTotals(months))
-            assertTotals("general $months", selection["general"], calculations.generalTotals(months))
-        }
-    }
 }

@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -14,6 +15,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -45,11 +48,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.diezapp.diezapp.data.CalculationRepository
+import com.diezapp.diezapp.domain.Calculation
 import com.diezapp.diezapp.domain.Indicators
 import com.diezapp.diezapp.domain.formatCurrency
 import com.diezapp.diezapp.domain.generalTotals
-import com.diezapp.diezapp.domain.monthTotals
-import com.diezapp.diezapp.domain.ofMonth
 import com.diezapp.diezapp.domain.parseDateTime
 import com.diezapp.diezapp.ui.AppScreen
 import com.diezapp.diezapp.ui.LocalApp
@@ -59,6 +62,7 @@ import com.diezapp.diezapp.ui.kit.BottomTab
 import com.diezapp.diezapp.ui.kit.Diez
 import com.diezapp.diezapp.ui.kit.DiezButton
 import com.diezapp.diezapp.ui.kit.DiezIconButton
+import com.diezapp.diezapp.ui.kit.ScrollDivider
 import com.diezapp.diezapp.ui.kit.ScrollPage
 import com.diezapp.diezapp.ui.kit.ink
 import com.diezapp.diezapp.ui.nav.Routes
@@ -88,7 +92,8 @@ private val IndicatorTabs = listOf(
 fun MonthlyScreen() {
     val app = LocalApp.current
     val colors = Diez.colors
-    val calculations = remember { app.container.calculations.list() }
+    val balances = remember { mutableMapOf<YearMonth, Indicators>() }
+    fun totalsOf(month: YearMonth) = balances.getOrPut(month) { app.container.calculations.balance(month).totals }
     var year by remember { mutableIntStateOf(app.monthlyYear) }
     var general by remember { mutableStateOf(app.monthlyGeneral) }
     var one by remember { mutableStateOf(app.monthlySelected) }
@@ -145,11 +150,7 @@ fun MonthlyScreen() {
                     }
                 }
                 if (months.isNotEmpty()) {
-                    val totals = if (general) {
-                        calculations.generalTotals(months)
-                    } else {
-                        calculations.monthTotals(months.first())
-                    }
+                    val totals = if (general) generalTotals(months.map(::totalsOf)) else totalsOf(months.first())
                     SummaryCard(totals, general) {
                         app.monthlyMonths = months
                         app.go(Routes.MONTHLY_BREAKDOWN)
@@ -264,13 +265,32 @@ private fun SummaryCard(totals: Indicators, general: Boolean, onDetail: () -> Un
     }
 }
 
+/** Un mes del desglose: sus filas se leen al llegar a él, y su acumulado se suma una vez por indicador. */
+private class MonthDetail(calculations: CalculationRepository, month: YearMonth) {
+    val balance = calculations.balance(month)
+    val rows by lazy { calculations.balanceRows(month) }
+    private val accumulated = mutableMapOf<Indicator, List<Double>>()
+
+    fun accumulated(indicator: Indicator) = accumulated.getOrPut(indicator) {
+        var running = 0.0
+        rows.map { calculation ->
+            running += indicator.of(calculation)
+            running
+        }
+    }
+}
+
+private fun Indicator.of(calculation: Calculation) = value(
+    Indicators(calculation.amount, calculation.sostenimiento, calculation.envio21, calculation.fondoLocal),
+)
+
 /** El desglose por mes, con su propia barra de indicadores (`build_breakdown_view`). */
 @Composable
 fun MonthlyBreakdownScreen() {
     val app = LocalApp.current
     val colors = Diez.colors
-    val calculations = remember { app.container.calculations.list() }
-    val months = remember { app.monthlyMonths.sorted() }
+    val months = remember { app.monthlyMonths.sorted().map { MonthDetail(app.container.calculations, it) } }
+    val scroll = rememberLazyListState()
     var selected by remember { mutableIntStateOf(app.monthlyIndicator) }
     val indicator = Indicator.entries[selected]
 
@@ -284,87 +304,109 @@ fun MonthlyBreakdownScreen() {
             }
         },
     ) {
-        ScrollPage(top = 8.dp) {
-            Column(Modifier.padding(horizontal = 24.dp)) {
+        Column(Modifier.padding(top = 8.dp)) {
+            ScrollDivider(scroll)
+            LazyColumn(
+                Modifier.weight(1f).fillMaxWidth(),
+                state = scroll,
+                contentPadding = PaddingValues(horizontal = 24.dp),
+            ) {
                 if (months.isEmpty()) {
-                    Text(
-                        "Sin meses seleccionados",
-                        Modifier.fillMaxWidth().padding(top = 40.dp),
-                        color = colors.onSurfaceVariant,
-                        textAlign = TextAlign.Center,
-                    )
-                }
-                var grandTotal = 0.0
-                months.forEach { month ->
-                    val rows = calculations.ofMonth(month)
-                    var running = 0.0
-                    val accumulated = rows.map {
-                        val value = indicator.value(
-                            Indicators(it.amount, it.sostenimiento, it.envio21, it.fondoLocal),
-                        )
-                        running += value
-                        Triple(it, value, running)
-                    }
-                    grandTotal += running
-                    Text(
-                        "${MONTH_NAMES[month.monthValue - 1]} ${month.year}",
-                        fontSize = 15.sp,
-                        fontWeight = FontWeight.SemiBold,
-                    )
-                    Spacer(Modifier.height(8.dp))
-                    if (rows.isEmpty()) {
+                    item {
                         Text(
-                            "Sin cálculos en este mes",
-                            Modifier.fillMaxWidth().padding(vertical = 20.dp),
+                            "Sin meses seleccionados",
+                            Modifier.fillMaxWidth().padding(top = 40.dp),
                             color = colors.onSurfaceVariant,
                             textAlign = TextAlign.Center,
                         )
-                    } else {
-                        TableHeader(indicator)
-                        accumulated.forEach { (calculation, value, total) ->
-                            Row(
-                                Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                Row(
-                                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                ) {
-                                    Cell(shortDay(calculation.createdAt))
-                                    if (indicator == Indicator.FUND) Cell("${calculation.fundPercentage}%")
-                                    Text(formatCurrency(value), fontSize = 13.sp, fontWeight = FontWeight.Medium)
-                                }
+                    }
+                }
+                months.forEach { detail ->
+                    val month = detail.balance.month
+                    val count = detail.balance.count
+                    item {
+                        Column {
+                            Text(
+                                "${MONTH_NAMES[month.monthValue - 1]} ${month.year}",
+                                fontSize = 15.sp,
+                                fontWeight = FontWeight.SemiBold,
+                            )
+                            Spacer(Modifier.height(8.dp))
+                            if (count == 0) {
                                 Text(
-                                    formatCurrency(total),
-                                    color = colors.primary,
-                                    fontSize = 13.sp,
-                                    fontWeight = FontWeight.SemiBold,
+                                    "Sin cálculos en este mes",
+                                    Modifier.fillMaxWidth().padding(vertical = 20.dp),
+                                    color = colors.onSurfaceVariant,
+                                    textAlign = TextAlign.Center,
                                 )
+                            } else {
+                                TableHeader(indicator)
                             }
-                            Line(colors.divider)
                         }
-                        Spacer(Modifier.height(8.dp))
-                        Line(colors.divider)
-                        TotalRow("Total", running, vertical = 12)
-                        Line(colors.divider)
-                        Spacer(Modifier.height(20.dp))
+                    }
+                    items(count) { index ->
+                        // Null solo si la base cambió por debajo, como al terminar una importación.
+                        val calculation = detail.rows.getOrNull(index) ?: return@items
+                        BreakdownRow(indicator, calculation, detail.accumulated(indicator)[index])
+                    }
+                    if (count > 0) {
+                        item {
+                            Column {
+                                Spacer(Modifier.height(8.dp))
+                                Line(colors.divider)
+                                TotalRow("Total", indicator.value(detail.balance.totals), vertical = 12)
+                                Line(colors.divider)
+                                Spacer(Modifier.height(20.dp))
+                            }
+                        }
                     }
                 }
                 if (months.size > 1) {
-                    val fund = indicator == Indicator.FUND
-                    Spacer(Modifier.height(8.dp))
-                    Box(Modifier.fillMaxWidth().height(2.dp).background(colors.primary))
-                    TotalRow(
-                        if (fund) "Suma total" else "Promedio",
-                        if (fund) grandTotal else grandTotal / months.size,
-                        vertical = 14,
-                    )
-                    Line(colors.divider)
-                    Spacer(Modifier.height(24.dp))
+                    item {
+                        val fund = indicator == Indicator.FUND
+                        Column {
+                            Spacer(Modifier.height(8.dp))
+                            Box(Modifier.fillMaxWidth().height(2.dp).background(colors.primary))
+                            TotalRow(
+                                if (fund) "Suma total" else "Promedio",
+                                indicator.value(generalTotals(months.map { it.balance.totals })),
+                                vertical = 14,
+                            )
+                            Line(colors.divider)
+                            Spacer(Modifier.height(24.dp))
+                        }
+                    }
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun BreakdownRow(indicator: Indicator, calculation: Calculation, accumulated: Double) {
+    val colors = Diez.colors
+    Column {
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Cell(shortDay(calculation.createdAt))
+                if (indicator == Indicator.FUND) Cell("${calculation.fundPercentage}%")
+                Text(formatCurrency(indicator.of(calculation)), fontSize = 13.sp, fontWeight = FontWeight.Medium)
+            }
+            Text(
+                formatCurrency(accumulated),
+                color = colors.primary,
+                fontSize = 13.sp,
+                fontWeight = FontWeight.SemiBold,
+            )
+        }
+        Line(colors.divider)
     }
 }
 

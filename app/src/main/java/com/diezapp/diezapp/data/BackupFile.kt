@@ -2,7 +2,6 @@ package com.diezapp.diezapp.data
 
 import android.content.ContentValues
 import android.database.Cursor
-import android.database.sqlite.SQLiteDatabase
 import androidx.core.database.sqlite.transaction
 import com.diezapp.diezapp.domain.Calculation
 import com.diezapp.diezapp.domain.Note
@@ -75,9 +74,6 @@ object BackupFile {
     } catch (error: RuntimeException) {
         throw InvalidBackupException(error)
     }
-
-    private fun SQLiteDatabase.columnsOf(table: String): Set<String> =
-        select("PRAGMA table_info($table)") { it.getString(1) }.toSet()
 }
 
 /** La base en un solo archivo dentro de [directory] y sin los tokens de Google, para Drive. */
@@ -98,6 +94,14 @@ fun AppDatabase.snapshot(directory: File, now: LocalDateTime = LocalDateTime.now
             copy.disableWriteAheadLogging()
             copy.select("PRAGMA journal_mode = DELETE") { it.getString(0) }
             copy.execSQL("UPDATE gdrive_accounts SET access_token = NULL, refresh_token = NULL")
+            // La copia lleva la tabla de Flet, sin la columna `moment` ni su índice.
+            copy.transaction {
+                val columns = (CALCULATION_COLUMNS + "sort_index").joinToString()
+                execSQL("CREATE TABLE calculations_copy $CALCULATIONS_SCHEMA")
+                execSQL("INSERT INTO calculations_copy ($columns) SELECT $columns FROM calculations ORDER BY rowid")
+                execSQL("DROP TABLE calculations")
+                execSQL("ALTER TABLE calculations_copy RENAME TO calculations")
+            }
             // Rehace el archivo: los valores borrados siguen en las páginas libres.
             copy.execSQL("VACUUM")
         }

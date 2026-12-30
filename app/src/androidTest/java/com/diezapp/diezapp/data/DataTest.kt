@@ -7,9 +7,20 @@ import com.diezapp.diezapp.domain.AppSettings
 import com.diezapp.diezapp.domain.Calculation
 import com.diezapp.diezapp.domain.Conflict
 import com.diezapp.diezapp.domain.ConflictSet
+import com.diezapp.diezapp.domain.Indicators
 import com.diezapp.diezapp.domain.Note
+import com.diezapp.diezapp.domain.generalTotals
+import com.diezapp.diezapp.domain.inLocalZone
 import com.diezapp.diezapp.domain.parseDateTime
+import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.decodeFromJsonElement
+import kotlinx.serialization.json.double
+import kotlinx.serialization.json.int
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import org.junit.After
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
@@ -23,6 +34,7 @@ import org.junit.runner.RunWith
 import java.io.File
 import java.time.LocalDate
 import java.time.OffsetDateTime
+import java.time.YearMonth
 
 /** Los tests de Python de la capa de datos, sobre el SQLite de Android. */
 @RunWith(AndroidJUnit4::class)
@@ -147,6 +159,156 @@ class DataTest {
             }
             assertEquals(expected, calculations.list())
         }
+    }
+
+    /** Leer el historial por páginas da lo mismo que ordenar y agrupar la lista entera. */
+    @Test
+    fun historyPagesMatchSortingEverything() {
+        val random = kotlin.random.Random(10)
+        val offsets = listOf("Z", "-05:00", "+09:00", "")
+        val stored = (0 until 400).map {
+            val date = "%d-%02d-%02d".format(random.nextInt(2024, 2027), random.nextInt(1, 13), random.nextInt(1, 29))
+            // Pocas horas distintas, para que haya empates.
+            val time = "T%02d:30:00".format(random.nextInt(24)) + offsets.random(random)
+            calc("c$it", 1000.0 + it, if (it % 40 == 0) "no-es-fecha" else if (it % 41 == 0) date else date + time)
+        }
+        val original = java.util.TimeZone.getDefault()
+        try {
+            for (zone in listOf("America/Bogota", "Asia/Tokyo", "America/Havana", "UTC")) {
+                java.util.TimeZone.setDefault(java.util.TimeZone.getTimeZone(zone))
+                calculations.replaceAll(stored)
+                val ranges = List(20) {
+                    val first = LocalDate.of(2024, 1, 1).plusDays(random.nextLong(1000))
+                    first to first.plusDays(random.nextLong(90))
+                }
+                for (range in ranges + null) {
+                    val expected = stored.map { it to parseDateTime(it.createdAt)?.inLocalZone() }
+                        .sortedByDescending { it.second?.toInstant() }
+                        .filter { (_, date) ->
+                            range == null || date != null && date.toLocalDate() in range.first..range.second
+                        }
+                        .groupBy({ (_, date) -> date?.let(YearMonth::from) }, { it.first })
+                    val months = calculations.months(range)
+                    assertEquals("$zone $range", expected.keys.toList(), months.map { it.month })
+                    if (range != null) {
+                        val all = expected.values.flatten()
+                        val summary = calculations.summary(range.first, range.second)
+                        assertEquals("$zone $range", all.size to all.sumOf { it.amount }, summary)
+                    }
+                    months.forEach { month ->
+                        val items = expected.getValue(month.month)
+                        assertEquals(items.size, month.count)
+                        assertEquals(items.sumOf { it.amount }, month.total, 0.0)
+                        assertEquals(items, calculations.ofMonth(month))
+                        assertEquals(items, items.indices.step(7).flatMap { calculations.ofMonth(month, it, 7) })
+                    }
+                }
+            }
+        } finally {
+            java.util.TimeZone.setDefault(original)
+        }
+    }
+
+    /** Detalle Balances contra las salidas de la app Python (assets/summary.json). */
+    @Test
+    fun balancesMatchPython() {
+        val json = InstrumentationRegistry.getInstrumentation().context.assets.open("summary.json")
+            .reader().use { Json.parseToJsonElement(it.readText()).jsonObject }
+        calculations.replaceAll(Json.decodeFromJsonElement(json.getValue("calculations")))
+
+        fun assertTotals(message: String, expected: JsonElement?, actual: Indicators) {
+            val totals = expected!!.jsonObject.mapValues { it.value.jsonPrimitive.double }
+            assertEquals("$message amount", totals.getValue("amount"), actual.amount, 0.0)
+            assertEquals("$message sostenimiento", totals.getValue("sostenimiento"), actual.sostenimiento, 0.0)
+            assertEquals("$message envio", totals.getValue("envio_21"), actual.envio21, 0.0)
+            assertEquals("$message fondo", totals.getValue("fondo_local"), actual.fondoLocal, 0.0)
+        }
+
+        for (case in json.getValue("months").jsonArray.map { it.jsonObject }) {
+            val month = YearMonth.of(
+                case.getValue("year").jsonPrimitive.int,
+                case.getValue("month").jsonPrimitive.int,
+            )
+            val ids = case.getValue("ids").jsonArray.map { it.jsonPrimitive.content }
+            val balance = calculations.balance(month)
+            assertEquals("$month", ids, calculations.balanceRows(month).map { it.id })
+            assertEquals("$month", ids.size, balance.count)
+            assertTotals("$month", case["totals"], balance.totals)
+        }
+        for (case in json.getValue("selections").jsonArray.map { it.jsonObject }) {
+            val months = case.getValue("months").jsonArray.map {
+                YearMonth.of(it.jsonArray[0].jsonPrimitive.int, it.jsonArray[1].jsonPrimitive.int)
+            }
+            assertTotals("$months", case["general"], generalTotals(months.map { calculations.balance(it).totals }))
+        }
+    }
+
+    /** El mes es el escrito en la fecha, sea cual sea su zona, y en el orden guardado al revés. */
+    @Test
+    fun balancesUseTheOriginalZone() {
+        val random = kotlin.random.Random(10)
+        val offsets = listOf("Z", "-05:00", "+09:00", "+18:00", "-18:00", "")
+        val stored = (0 until 600).map {
+            // Pegadas al cambio de mes, que es donde la zona decide.
+            val day = LocalDate.of(2026, random.nextInt(1, 13), 1).minusDays(random.nextLong(2))
+            val time = listOf("T00:00:00", "T12:30:00", "T23:59:59.999999").random(random)
+            calc("c$it", 1000.0 + it, if (it % 50 == 0) "2026-13-01" else if (it % 51 == 0) "$day" else "$day$time" + offsets.random(random))
+        }
+        calculations.replaceAll(stored)
+        var month = YearMonth.of(2025, 11)
+        while (month <= YearMonth.of(2027, 1)) {
+            val expected = stored.filter { c -> parseDateTime(c.createdAt)?.let(YearMonth::from) == month }.asReversed()
+            assertEquals("$month", expected, calculations.balanceRows(month))
+            assertEquals("$month", expected.size, calculations.balance(month).count)
+            assertEquals("$month", expected.sumOf { it.amount }, calculations.balance(month).totals.amount, 0.0)
+            month = month.plusMonths(1)
+        }
+    }
+
+    /** Una base de la versión anterior, sin `moment`: al abrirla no pierde ni cambia nada. */
+    @Test
+    fun existingDatabaseIsUpgradedInPlace() {
+        val file = File(dir, "previous.db")
+        val stored = listOf(
+            calc("abril", createdAt = "2026-04-02T12:00:00-05:00"),
+            calc("nada", createdAt = "no-es-fecha"),
+            calc("diciembre", createdAt = "2026-12-15T12:00:00-05:00"),
+        )
+        SQLiteDatabase.openOrCreateDatabase(file, null).use { old ->
+            old.execSQL("CREATE TABLE calculations $CALCULATIONS_SCHEMA")
+            stored.forEachIndexed { index, calculation ->
+                old.insertOrThrow("calculations", null, calculation.toValues().apply { put("sort_index", index) })
+            }
+        }
+        repeat(2) {
+            AppDatabase(file).use { upgraded ->
+                val repository = CalculationRepository(upgraded)
+                assertEquals(stored, repository.list())
+                assertEquals(
+                    listOf("diciembre", "abril", "nada"),
+                    repository.months().flatMap(repository::ofMonth).map { it.id },
+                )
+            }
+        }
+    }
+
+    /** La copia de Drive conserva la tabla de siempre: `moment` es solo de este móvil. */
+    @Test
+    fun snapshotKeepsTheOriginalTable() {
+        val stored = listOf(calc("2"), calc("1"), calc("3", createdAt = "2026-12-15T12:00:00-05:00"))
+        calculations.replaceAll(stored)
+        val snapshot = db.snapshot(dir)
+        assertEquals(stored, BackupFile.readCalculations(snapshot))
+        SQLiteDatabase.openDatabase(snapshot.path, null, SQLiteDatabase.OPEN_READONLY).use { raw ->
+            assertEquals(
+                CALCULATION_COLUMNS + "sort_index",
+                raw.select("PRAGMA table_info(calculations)") { it.getString(1) },
+            )
+            val extra = raw.select("SELECT name FROM sqlite_master WHERE name LIKE 'calculations_%'") { it.getString(0) }
+            assertEquals(emptyList<String>(), extra)
+        }
+        assertEquals(stored, calculations.list())
+        assertEquals(3, calculations.months().sumOf { it.count })
     }
 
     @Test

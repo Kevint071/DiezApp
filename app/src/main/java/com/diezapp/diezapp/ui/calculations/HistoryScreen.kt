@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -39,12 +38,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.diezapp.diezapp.data.CalculationMonth
+import com.diezapp.diezapp.data.CalculationRepository
 import com.diezapp.diezapp.data.writeCalculationsPdf
 import com.diezapp.diezapp.domain.Calculation
 import com.diezapp.diezapp.domain.clock
 import com.diezapp.diezapp.domain.formatCurrency
 import com.diezapp.diezapp.domain.inLocalZone
-import com.diezapp.diezapp.domain.newestFirst
 import com.diezapp.diezapp.domain.parseDateTime
 import com.diezapp.diezapp.ui.AppScreen
 import com.diezapp.diezapp.ui.LocalApp
@@ -57,7 +57,6 @@ import com.diezapp.diezapp.ui.nav.Routes
 import com.diezapp.diezapp.ui.shareFile
 import java.time.LocalDate
 import java.time.OffsetDateTime
-import java.time.YearMonth
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -68,11 +67,22 @@ private val CardRadius = 16.dp
 
 private val WEEKDAYS_CAPS = listOf("LUN", "MAR", "MIÉ", "JUE", "VIE", "SÁB", "DOM")
 
+private const val PAGE_SIZE = 50
+
 /** Un cálculo con su fecha en hora local, que es la que agrupa el historial. */
 private class Entry(val calculation: Calculation) {
     val moment: OffsetDateTime? = parseDateTime(calculation.createdAt)?.inLocalZone()
     val day: LocalDate? = moment?.toLocalDate()
-    val month: YearMonth? = day?.let(YearMonth::from)
+}
+
+/** Las filas de un mes: se leen de la base por páginas, según se van viendo. */
+private class MonthRows(private val calculations: CalculationRepository, val month: CalculationMonth) {
+    private val pages = mutableMapOf<Int, List<Entry>>()
+
+    /** Null solo si la base cambió por debajo, como al terminar una importación. */
+    operator fun get(index: Int): Entry? = pages.getOrPut(index / PAGE_SIZE) {
+        calculations.ofMonth(month, index / PAGE_SIZE * PAGE_SIZE, PAGE_SIZE).map(::Entry)
+    }.getOrNull(index % PAGE_SIZE)
 }
 
 @Composable
@@ -93,16 +103,14 @@ fun PdfPreviewScreen() {
 @Composable
 private fun CalculationList(detail: String, range: Pair<LocalDate, LocalDate>?) {
     val app = LocalApp.current
-    val entries = remember {
-        app.container.calculations.list().newestFirst().map(::Entry).filter { entry ->
-            range == null || (entry.day != null && entry.day >= range.first && entry.day <= range.second)
-        }
+    val months = remember {
+        val calculations = app.container.calculations
+        calculations.months(range).map { MonthRows(calculations, it) }
     }
-    if (entries.isEmpty()) {
+    if (months.isEmpty()) {
         EmptyHistory(filtered = range != null)
         return
     }
-    val months = remember { entries.groupBy { it.month }.toList() }
     val scroll = rememberLazyListState()
 
     Column(Modifier.padding(top = 4.dp)) {
@@ -112,15 +120,17 @@ private fun CalculationList(detail: String, range: Pair<LocalDate, LocalDate>?) 
             state = scroll,
             contentPadding = PaddingValues(start = 12.dp, end = 12.dp, bottom = 24.dp),
         ) {
-            months.forEach { (month, items) ->
+            months.forEach { rows ->
+                val month = rows.month
                 // Con un rango, el mes puede estar recortado: su suma no es la del mes.
-                stickyHeader { MonthHeader(month, items, wholeMonth = month != null && range == null) }
-                itemsIndexed(items) { index, entry ->
+                stickyHeader { MonthHeader(month, wholeMonth = month.month != null && range == null) }
+                items(month.count) { index ->
+                    val entry = rows[index] ?: return@items
                     CalculationRow(
                         entry,
-                        showDate = index == 0 || items[index - 1].day != entry.day,
+                        showDate = index == 0 || rows[index - 1]?.day != entry.day,
                         first = index == 0,
-                        last = index == items.lastIndex,
+                        last = index == month.count - 1,
                     ) {
                         app.calculationId = entry.calculation.id
                         app.go(detail)
@@ -128,12 +138,14 @@ private fun CalculationList(detail: String, range: Pair<LocalDate, LocalDate>?) 
                 }
             }
         }
-        if (range != null) ExportButton(entries.map { it.calculation })
+        if (range != null) {
+            ExportButton { months.flatMap { app.container.calculations.ofMonth(it.month) } }
+        }
     }
 }
 
 @Composable
-private fun ExportButton(calculations: List<Calculation>) {
+private fun ExportButton(calculations: () -> List<Calculation>) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val colors = Diez.colors
@@ -141,7 +153,7 @@ private fun ExportButton(calculations: List<Calculation>) {
         DiezButton(
             onClick = {
                 scope.launch {
-                    val file = withContext(Dispatchers.IO) { writeCalculationsPdf(context.cacheDir, calculations) }
+                    val file = withContext(Dispatchers.IO) { writeCalculationsPdf(context.cacheDir, calculations()) }
                     shareFile(context, file, "application/pdf", "Exportar cálculos")
                 }
             },
@@ -158,9 +170,8 @@ private fun ExportButton(calculations: List<Calculation>) {
 
 /** Se queda fija mientras pasan sus filas: por eso lleva el fondo de la página. */
 @Composable
-private fun MonthHeader(month: YearMonth?, entries: List<Entry>, wholeMonth: Boolean) {
+private fun MonthHeader(group: CalculationMonth, wholeMonth: Boolean) {
     val colors = Diez.colors
-    val sum = remember(entries) { entries.sumOf { it.calculation.amount } }
     Row(
         Modifier.fillMaxWidth()
             .background(colors.background)
@@ -169,12 +180,12 @@ private fun MonthHeader(month: YearMonth?, entries: List<Entry>, wholeMonth: Boo
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(
-                month?.let { "${MONTH_NAMES[it.monthValue - 1]} ${it.year}" } ?: "Sin fecha",
+                group.month?.let { "${MONTH_NAMES[it.monthValue - 1]} ${it.year}" } ?: "Sin fecha",
                 fontSize = 15.sp,
                 fontWeight = FontWeight.Bold,
             )
             Text(
-                "${entries.size} ${if (entries.size == 1) "cálculo" else "cálculos"}",
+                "${group.count} ${if (group.count == 1) "cálculo" else "cálculos"}",
                 color = colors.onSurfaceVariant,
                 fontSize = 12.sp,
             )
@@ -183,7 +194,7 @@ private fun MonthHeader(month: YearMonth?, entries: List<Entry>, wholeMonth: Boo
             verticalArrangement = Arrangement.spacedBy(2.dp),
             horizontalAlignment = Alignment.End,
         ) {
-            Text(formatCurrency(sum), color = colors.button, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+            Text(formatCurrency(group.total), color = colors.button, fontSize = 15.sp, fontWeight = FontWeight.Bold)
             Text(
                 if (wholeMonth) "Total del mes" else "Total",
                 color = colors.onSurfaceVariant,

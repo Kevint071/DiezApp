@@ -3,8 +3,12 @@ package com.diezapp.diezapp.data
 import android.database.Cursor
 import android.database.DatabaseErrorHandler
 import android.database.sqlite.SQLiteDatabase
+import androidx.core.database.getStringOrNull
+import androidx.core.database.sqlite.transaction
+import com.diezapp.diezapp.domain.parseDateTime
 import java.io.Closeable
 import java.io.File
+import java.time.Instant
 
 private const val SCHEMA_VERSION = 6
 
@@ -26,6 +30,20 @@ internal fun <T> SQLiteDatabase.select(
     buildList { while (cursor.moveToNext()) add(map(cursor)) }
 }
 
+internal fun SQLiteDatabase.columnsOf(table: String): Set<String> =
+    select("PRAGMA table_info($table)") { it.getString(1) }.toSet()
+
+/** Las columnas de la app Flet; la base local añade `moment` (ver [AppDatabase.fillMoments]). */
+internal const val CALCULATIONS_SCHEMA =
+    "(id TEXT PRIMARY KEY, created_at TEXT, amount REAL, envio_21 REAL, " +
+        "restante REAL, fondo_local REAL, sostenimiento REAL, fund_percentage INTEGER, " +
+        "updated_at TEXT, sort_index INTEGER)"
+
+internal fun Instant.toMicros(): Long = epochSecond * 1_000_000 + nano / 1000
+
+/** Una fecha guardada, en microsegundos desde 1970; null si no es una fecha. */
+internal fun momentOf(createdAt: String): Long? = parseDateTime(createdAt)?.toInstant()?.toMicros()
+
 /**
  * La base local, con las mismas tablas que `schema.py` de la app Flet. Lanza si el archivo está
  * dañado (y lo deja donde está), para que la UI muestre «Error al iniciar la app».
@@ -40,6 +58,7 @@ class AppDatabase(val file: File) : Closeable {
             sql.enableWriteAheadLogging()
             sql.execSQL("PRAGMA synchronous = NORMAL")
             createSchema()
+            fillMoments()
         } catch (error: RuntimeException) {
             sql.close()
             throw error
@@ -49,9 +68,7 @@ class AppDatabase(val file: File) : Closeable {
     private fun createSchema() {
         listOf(
             "schema_version (version INTEGER NOT NULL)",
-            "calculations (id TEXT PRIMARY KEY, created_at TEXT, amount REAL, envio_21 REAL, " +
-                "restante REAL, fondo_local REAL, sostenimiento REAL, fund_percentage INTEGER, " +
-                "updated_at TEXT, sort_index INTEGER)",
+            "calculations $CALCULATIONS_SCHEMA",
             "notes (id TEXT PRIMARY KEY, title TEXT, content TEXT, created_at TEXT, " +
                 "updated_at TEXT, sort_index INTEGER, format TEXT, color TEXT)",
             "settings (key TEXT PRIMARY KEY, value TEXT)",
@@ -66,6 +83,30 @@ class AppDatabase(val file: File) : Closeable {
             "INSERT INTO schema_version (version) SELECT $SCHEMA_VERSION " +
                 "WHERE NOT EXISTS (SELECT 1 FROM schema_version)",
         )
+    }
+
+    /**
+     * `moment` es `created_at` como número: SQLite no sabe ordenar esos textos, que mezclan zonas.
+     * Al abrir se rellena lo que falte; solo quedan en null las filas sin una fecha válida.
+     */
+    private fun fillMoments() {
+        if ("moment" !in sql.columnsOf("calculations")) {
+            sql.execSQL("ALTER TABLE calculations ADD COLUMN moment INTEGER")
+        }
+        sql.execSQL("CREATE INDEX IF NOT EXISTS calculations_moment ON calculations (moment, amount)")
+        val missing = sql.select("SELECT rowid, created_at FROM calculations WHERE moment IS NULL") {
+            it.getLong(0) to it.getStringOrNull(1)?.let(::momentOf)
+        }.filter { it.second != null }
+        if (missing.isEmpty()) return
+        sql.transaction {
+            compileStatement("UPDATE calculations SET moment = ? WHERE rowid = ?").use { update ->
+                missing.forEach { (row, moment) ->
+                    update.bindLong(1, moment!!)
+                    update.bindLong(2, row)
+                    update.executeUpdateDelete()
+                }
+            }
+        }
     }
 
     fun getSetting(key: String): String? =

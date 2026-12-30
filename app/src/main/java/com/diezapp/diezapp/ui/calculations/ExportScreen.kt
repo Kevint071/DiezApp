@@ -43,8 +43,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.diezapp.diezapp.domain.formatCurrency
 import com.diezapp.diezapp.domain.fullDate
-import com.diezapp.diezapp.domain.inLocalZone
-import com.diezapp.diezapp.domain.parseDateTime
 import com.diezapp.diezapp.ui.AppScreen
 import com.diezapp.diezapp.ui.LocalApp
 import com.diezapp.diezapp.ui.calculator.MONTH_NAMES
@@ -73,13 +71,7 @@ fun ExportScreen() {
     val app = LocalApp.current
     val colors = Diez.colors
     val today = remember { LocalDate.now() }
-    // Cuántos cálculos y cuánto suman por día local: para los puntos y el pie.
-    val byDay = remember {
-        app.container.calculations.list()
-            .mapNotNull { c -> parseDateTime(c.createdAt)?.inLocalZone()?.let { it.toLocalDate() to c.amount } }
-            .groupBy({ it.first }, { it.second })
-            .mapValues { it.value.size to it.value.sum() }
-    }
+    val calculations = app.container.calculations
     var first by remember { mutableStateOf<LocalDate?>(null) }
     var last by remember { mutableStateOf<LocalDate?>(null) }
     var month by remember { mutableStateOf(YearMonth.from(today)) }
@@ -101,8 +93,11 @@ fun ExportScreen() {
         }
     }
 
-    val inRange = if (first != null && last != null) byDay.filterKeys { it >= first && it <= last } else emptyMap()
-    val count = inRange.values.sumOf { it.first }
+    val (count, total) = remember(first, last) {
+        val start = first
+        val end = last
+        if (start != null && end != null) calculations.summary(start, end) else 0 to 0.0
+    }
 
     AppScreen(Routes.PDF_EXPORT) {
         ScrollPage(top = 4.dp) {
@@ -162,13 +157,22 @@ fun ExportScreen() {
                             }
                         }
                     }
+                    // Los puntos: solo se consulta lo que está a la vista.
                     if (picking) {
-                        MonthPanel(pickerYear, month, first, last, byDay.keys, today) {
+                        val withData = remember(pickerYear) {
+                            (1..12).map { YearMonth.of(pickerYear, it) }
+                                .filter { calculations.summary(it.atDay(1), it.atEndOfMonth()).first > 0 }.toSet()
+                        }
+                        MonthPanel(pickerYear, month, first, last, withData, today) {
                             month = it
                             picking = false
                         }
                     } else {
-                        DayGrid(month, first, last, byDay.keys, today, ::tap)
+                        val withData = remember(month) {
+                            (1..month.lengthOfMonth()).map(month::atDay)
+                                .filter { calculations.summary(it, it).first > 0 }.toSet()
+                        }
+                        DayGrid(month, first, last, withData, today, ::tap)
                     }
                 }
                 // El separador expansible de Flet no crece dentro del scroll, pero suma su espaciado.
@@ -192,7 +196,7 @@ fun ExportScreen() {
                         )
                         if (count > 0) {
                             Text(
-                                formatCurrency(inRange.values.sumOf { it.second }),
+                                formatCurrency(total),
                                 fontSize = 17.sp,
                                 fontWeight = FontWeight.Bold,
                             )
@@ -438,13 +442,12 @@ private fun MonthPanel(
     shown: YearMonth,
     first: LocalDate?,
     last: LocalDate?,
-    withData: Set<LocalDate>,
+    withData: Set<YearMonth>,
     today: LocalDate,
     onPick: (YearMonth) -> Unit,
 ) {
     val colors = Diez.colors
     val onBadge = if (colors.isDark) Color(0xFF064E3B) else Color.White
-    val months = remember(withData) { withData.map(YearMonth::from).toSet() }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         (1..12).chunked(3).forEach { row ->
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -492,7 +495,7 @@ private fun MonthPanel(
                         Box(
                             Modifier.size(4.dp).background(
                                 when {
-                                    month !in months -> Color.Transparent
+                                    month !in withData -> Color.Transparent
                                     current -> onBadge
                                     else -> colors.primary
                                 },

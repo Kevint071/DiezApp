@@ -24,6 +24,7 @@ import com.diezapp.diezapp.data.importBackup
 import com.diezapp.diezapp.domain.Calculation
 import com.diezapp.diezapp.domain.DriveAccount
 import com.diezapp.diezapp.domain.Note
+import com.diezapp.diezapp.ui.calculator.MONTH_NAMES
 import com.diezapp.diezapp.ui.kit.DiezTheme
 import com.diezapp.diezapp.ui.kit.ToastState
 import com.diezapp.diezapp.ui.nav.DiezNavHost
@@ -39,6 +40,8 @@ import org.junit.Rule
 import org.junit.Test
 import java.io.File
 import java.io.IOException
+import java.time.LocalDate
+import java.time.YearMonth
 
 class NavigationTest {
     @get:Rule
@@ -154,6 +157,51 @@ class NavigationTest {
         compose.onNodeWithContentDescription("Atrás").performClick()
         assertEquals(Routes.SAVED, current)
         compose.onNodeWithText("$1.002").assertIsDisplayed()
+    }
+
+    @Test
+    fun breakdownAccumulatesEachMonthAndAveragesThem() {
+        val stored = (30 downTo 1).map {
+            Calculation("c$it", "2025-11-%02dT12:00:00Z".format(it), 1000.0, 210.0, 790.0, 79.0, 711.0, 10)
+        } + Calculation("o", "2025-10-05T12:00:00Z", 500.0, 105.0, 395.0, 40.0, 355.0, 10)
+        compose.runOnIdle {
+            container.database.importBackup(BackupContent(stored, emptyList()), ImportMode.REPLACE)
+            state.monthlyIndicator = 0
+            state.monthlyMonths = listOf(YearMonth.of(2025, 11), YearMonth.of(2025, 9), YearMonth.of(2025, 10))
+        }
+        go(Routes.MONTHLY_BREAKDOWN)
+        compose.onNodeWithText("Septiembre 2025").assertIsDisplayed()
+        compose.onNodeWithText("Sin cálculos en este mes").assertIsDisplayed()
+        compose.onNodeWithText("05/10").assertIsDisplayed()
+        compose.onNodeWithText("01/11").assertIsDisplayed()
+
+        val list = compose.onNode(hasScrollToIndexAction())
+        list.performScrollToNode(hasText("$29.000"))
+        compose.onNodeWithText("29/11").assertIsDisplayed()
+        // (30.000 + 500 + 0) / 3
+        list.performScrollToNode(hasText("Promedio"))
+        compose.onNodeWithText("$10.167").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Fondo local").performClick()
+        list.performScrollToNode(hasText("Suma total"))
+        compose.onNodeWithText("$2.410").assertIsDisplayed()
+    }
+
+    @Test
+    fun exportCountsTheChosenRange() {
+        compose.runOnIdle {
+            container.calculations.add(1000.0, 10)
+            container.calculations.add(2500.0, 10)
+            container.calculations.add(9000.0, 10, LocalDate.now().minusMonths(2))
+        }
+        go(Routes.PDF_EXPORT)
+        compose.onNodeWithText("Ver cálculos").assertIsDisplayed()
+        // El nombre del mes elige el mes entero.
+        compose.onNodeWithText(MONTH_NAMES[LocalDate.now().monthValue - 1]).performClick()
+        compose.onNodeWithText("$3.500").assertIsDisplayed()
+        compose.onNodeWithText("Ver 2 cálculos").performClick()
+        assertEquals(Routes.PDF_PREVIEW, current)
+        compose.onNodeWithText("2 cálculos").assertIsDisplayed()
+        compose.onNodeWithText("$9.000").assertDoesNotExist()
     }
 
     @Test
