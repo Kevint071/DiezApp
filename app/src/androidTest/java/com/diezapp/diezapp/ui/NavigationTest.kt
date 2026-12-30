@@ -1,0 +1,166 @@
+package com.diezapp.diezapp.ui
+
+import androidx.compose.runtime.remember
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.rememberNavController
+import androidx.test.platform.app.InstrumentationRegistry
+import com.diezapp.diezapp.AppContainer
+import com.diezapp.diezapp.data.BackupContent
+import com.diezapp.diezapp.data.DriveFile
+import com.diezapp.diezapp.data.ImportMode
+import com.diezapp.diezapp.data.importBackup
+import com.diezapp.diezapp.domain.DriveAccount
+import com.diezapp.diezapp.domain.Note
+import com.diezapp.diezapp.ui.kit.DiezTheme
+import com.diezapp.diezapp.ui.kit.ToastState
+import com.diezapp.diezapp.ui.nav.DiezNavHost
+import com.diezapp.diezapp.ui.nav.LeaveGuard
+import com.diezapp.diezapp.ui.nav.Routes
+import com.diezapp.diezapp.ui.nav.go
+import com.diezapp.diezapp.ui.nav.screens
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import java.io.File
+import java.io.IOException
+
+class NavigationTest {
+    @get:Rule
+    val compose = createComposeRule()
+
+    private lateinit var nav: NavHostController
+    private val guard = LeaveGuard()
+    private val dir = File(InstrumentationRegistry.getInstrumentation().targetContext.cacheDir, "navtest")
+    private lateinit var container: AppContainer
+    private lateinit var state: AppState
+
+    @Before
+    fun setUp() {
+        dir.deleteRecursively()
+        // Base propia y sin red: nada de esto toca los datos ni las cuentas del dispositivo.
+        container = AppContainer(File(dir, "app.db"), send = { throw IOException() })
+        compose.setContent {
+            nav = rememberNavController()
+            val app = remember { AppState(container, nav, ToastState(), guard) }
+            state = app
+            DiezTheme(dark = false) { DiezNavHost(app) }
+        }
+    }
+
+    @After
+    fun tearDown() {
+        container.database.close()
+        dir.deleteRecursively()
+    }
+
+    /** Lo que las pantallas de detalle necesitan para no volverse a su lista. */
+    private fun seed() = compose.runOnIdle {
+        val calculation = container.calculations.add(1000.0, 10)
+        val note = Note("n1", "Apunte", "Texto", "2026-08-17T10:00:00-05:00")
+        container.database.importBackup(BackupContent(emptyList(), listOf(note)), ImportMode.MERGE)
+        // El mismo cálculo con otro monto: un conflicto pendiente.
+        val changed = BackupContent(listOf(calculation.copy(amount = 2000.0)), emptyList())
+        container.database.importBackup(changed, ImportMode.MERGE)
+        state.calculationId = calculation.id
+        state.noteId = note.id
+        state.conflictIndex = 0
+        val account = DriveAccount("1", "u@x.com", "u", null, null, "a", "r", "", "")
+        state.driveCopy = account to DriveFile("f", "copia.db")
+    }
+
+    private fun go(route: String) = compose.runOnIdle { nav.go(route) }
+
+    private val current: String?
+        get() {
+            compose.waitForIdle()
+            return nav.currentDestination?.route
+        }
+
+    /** La ruta de debajo: a la que iría «atrás»; null si cerraría la app. */
+    private val previous: String?
+        get() {
+            compose.waitForIdle()
+            return nav.previousBackStackEntry?.destination?.route
+        }
+
+    @Test
+    fun everyRouteShowsItsTitleAndOnlyTabsHaveBottomBar() {
+        assertEquals(19, screens.size)
+        seed()
+        screens.forEach { (route, spec) ->
+            go(route)
+            assertEquals(route, current)
+            compose.onNodeWithText(spec.title).assertIsDisplayed()
+            compose.onAllNodesWithContentDescription("Historial")
+                .assertCountEquals(if (route in Routes.tabs) 1 else 0)
+        }
+    }
+
+    @Test
+    fun tabsReplaceTheStack() {
+        compose.onNodeWithContentDescription("Notas").performClick()
+        assertEquals(Routes.NOTES, current)
+        assertNull(previous)
+        compose.onNodeWithContentDescription("Notas").assertIsSelected()
+        compose.onNodeWithContentDescription("Ajustes").performClick()
+        assertEquals(Routes.SETTINGS, current)
+        assertNull(previous)
+    }
+
+    @Test
+    fun arrowGoesBackToItsRoute() {
+        go(Routes.MONTHLY)
+        go(Routes.MONTHLY_BREAKDOWN)
+        compose.onNodeWithContentDescription("Atrás").performClick()
+        assertEquals(Routes.MONTHLY, current)
+        assertEquals(Routes.HOME, previous)
+    }
+
+    @Test
+    fun driveIsARootAndItsArrowOpensSettings() {
+        go(Routes.SETTINGS)
+        go(Routes.GOOGLE_DRIVE)
+        assertNull(previous)
+        compose.onNodeWithContentDescription("Atrás").performClick()
+        assertEquals(Routes.SETTINGS, current)
+        assertNull(previous)
+    }
+
+    /** La pila de Flet solo depende de la ruta (`build_nested`), no de por dónde se llegó. */
+    @Test
+    fun theStackUnderAScreenIsItsParentsNotTheHistory() {
+        seed()
+        go(Routes.GOOGLE_DRIVE_BACKUP_DETAIL)
+        assertEquals(Routes.GOOGLE_DRIVE_HISTORY, previous)
+        // Tras restaurar una copia, la app vuelve a la lista: «atrás» no puede regresar al detalle.
+        go(Routes.GOOGLE_DRIVE_HISTORY)
+        assertEquals(Routes.GOOGLE_DRIVE_ACCOUNT, previous)
+        go(Routes.NOTES_NEW)
+        assertEquals(Routes.NOTES, previous)
+    }
+
+    @Test
+    fun theLeaveGuardHoldsArrowAndTabs() {
+        var pending: (() -> Unit)? = null
+        go(Routes.NOTES)
+        go(Routes.NOTES_NEW)
+        compose.runOnIdle { guard.check = { pending = it } }
+        compose.onNodeWithContentDescription("Atrás").performClick()
+        assertEquals(Routes.NOTES_NEW, current)
+        compose.runOnIdle { pending!!() }
+        assertEquals(Routes.NOTES, current)
+        compose.onNodeWithContentDescription("Inicio").performClick()
+        assertEquals(Routes.NOTES, current)
+    }
+}
