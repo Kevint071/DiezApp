@@ -95,7 +95,7 @@ internal fun Card(content: @Composable ColumnScope.() -> Unit) {
 
 @Composable
 internal fun CellDivider() {
-    Spacer(Modifier.padding(horizontal = 18.dp).fillMaxWidth().height(1.dp).background(Diez.colors.divider))
+    Spacer(Modifier.padding(horizontal = 18.dp).fillMaxWidth().height(1.dp).background(Diez.colors.outline))
 }
 
 @Composable

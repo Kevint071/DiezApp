@@ -48,9 +48,9 @@ class DomainTest {
         val raw = """{\"date\":\"15/11/2026\",\"rows\":[{\"description\":\"Agua\",\"value\":\"40.000\"}]}"""
         val ops = delta("""[{"insert":"Gastos\n"},{"insert":{"ledger":"$raw"}},{"insert":"\nfin\n"}]""")
         val (content, format) = serializeDelta(ops)
-        assertEquals("Gastos\nTabla · 15/11/2026\nAgua — 40.000\nTotal: $40.000\nfin", content)
+        assertEquals("Gastos\nTabla 15/11/2026\nAgua — 40.000\nTotal: $40.000\nfin", content)
         assertEquals(ops, toDelta(content, format))
-        assertTrue(deltaPreview(ops).startsWith("Gastos\nTabla · 15/11/2026\nAgua — 40.000"))
+        assertTrue(deltaPreview(ops).startsWith("Gastos\nTabla 15/11/2026\nAgua — 40.000"))
     }
 
     @Test

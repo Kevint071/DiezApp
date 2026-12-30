@@ -239,11 +239,10 @@ private fun Grid(count: Int, resolved: Set<Int>) {
             // El contenedor `expand` vacío de Flet: no mide nada, pero cuenta para la separación.
             Spacer(Modifier)
             val enabled = resolved.isNotEmpty()
-            val disabledInk = colors.onSurface.copy(alpha = 0.38f)
             DiezButton(
                 onClick = { app.applyChoices() },
-                container = if (enabled) colors.primary else colors.onSurface.copy(alpha = 0.12f),
-                content = if (enabled) colors.onPrimary else disabledInk,
+                container = if (enabled) colors.primary else colors.outline,
+                content = if (enabled) colors.onPrimary else colors.onSurfaceVariant,
                 modifier = Modifier.fillMaxWidth(),
                 radius = 12.dp,
                 enabled = enabled,
@@ -412,5 +411,5 @@ private fun TextBlock(label: String, value: String) {
 
 @Composable
 private fun RowLine() {
-    Box(Modifier.fillMaxWidth().height(1.dp).background(Diez.colors.divider))
+    Box(Modifier.fillMaxWidth().height(1.dp).background(Diez.colors.outline))
 }

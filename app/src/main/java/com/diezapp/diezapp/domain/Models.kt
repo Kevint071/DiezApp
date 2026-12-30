@@ -41,7 +41,7 @@ data class NoteCard(
     val color: String?,
 )
 
-data class AppSettings(val themeMode: String = "light", val fundPercentage: Int = 1)
+data class AppSettings(val themeMode: String = "dark", val fundPercentage: Int = 1)
 
 data class DriveAccount(
     val id: String,

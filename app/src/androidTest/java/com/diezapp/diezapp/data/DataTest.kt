@@ -69,10 +69,10 @@ class DataTest {
     @Test
     fun settingsAndBackupSchedule() {
         val settings = SettingsRepository(db)
-        assertEquals(AppSettings("light", 1), settings.load())
-        settings.save(AppSettings("dark", 12))
-        settings.save(AppSettings("dark", 15))
-        assertEquals(AppSettings("dark", 15), settings.load())
+        assertEquals(AppSettings("dark", 1), settings.load())
+        settings.save(AppSettings("light", 12))
+        settings.save(AppSettings("light", 15))
+        assertEquals(AppSettings("light", 15), settings.load())
 
         assertNull(settings.backupIntervalSeconds)
         assertNull(settings.lastBackupAt)

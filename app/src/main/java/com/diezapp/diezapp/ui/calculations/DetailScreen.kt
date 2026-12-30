@@ -185,7 +185,7 @@ fun CalculationDetailScreen(route: String) {
                             ) { inner ->
                                 Box {
                                     if (field.text.isEmpty()) {
-                                        Text("0", color = colors.onSurfaceVariant.copy(alpha = 0.35f), style = AmountStyle)
+                                        Text("0", color = colors.onSurfaceVariant.copy(alpha = 0.6f), style = AmountStyle)
                                     }
                                     inner()
                                 }

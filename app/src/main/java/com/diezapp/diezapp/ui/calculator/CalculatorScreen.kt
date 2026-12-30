@@ -88,7 +88,7 @@ private val MONTHS =
     listOf("ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic")
 private val WEEKDAYS = listOf("Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom")
 
-/** `Hoy, 8 oct 2026` · `Ayer, 7 oct 2026` · `Vie, 15 mar 2024`. */
+/** `Hoy, 8 oct 2026`, `Ayer, 7 oct 2026` o `Vie, 15 mar 2024`. */
 internal fun dateRowLabel(value: LocalDate, today: LocalDate): String {
     val prefix = when (value) {
         today -> "Hoy"
@@ -230,7 +230,7 @@ private fun AmountInput(
                 interactionSource = interaction,
             ) { inner ->
                 Box {
-                    if (!hasValue) Text("0", color = colors.onSurfaceVariant.copy(alpha = 0.35f), style = big)
+                    if (!hasValue) Text("0", color = colors.onSurfaceVariant.copy(alpha = 0.6f), style = big)
                     inner()
                 }
             }
@@ -266,7 +266,7 @@ private fun AmountInput(
                 when {
                     error != null -> colors.error
                     focused -> colors.primary
-                    else -> colors.outline
+                    else -> colors.inputBorder
                 },
             ),
         )

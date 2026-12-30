@@ -164,7 +164,7 @@ private fun MonthButton(back: Boolean, visible: Boolean, inRange: Boolean, onCli
         if (back) Icons.Rounded.ChevronLeft else Icons.Rounded.ChevronRight,
         if (back) "Mes anterior" else "Mes siguiente",
         onClick,
-        tint = if (enabled) colors.onSurface else colors.onSurfaceVariant.copy(alpha = 0.3f),
+        tint = if (enabled) colors.onSurface else colors.onSurfaceVariant.copy(alpha = 0.5f),
         size = 40.dp,
         iconSize = 22.dp,
         enabled = enabled,
@@ -216,7 +216,7 @@ private fun Days(month: YearMonth, selected: LocalDate, today: LocalDate, onPick
                             Box(
                                 Modifier
                                     .size(34.dp)
-                                    .alpha(if (future) 0.3f else 1f)
+                                    .alpha(if (future) 0.5f else 1f)
                                     .clip(CircleShape)
                                     .then(
                                         when {
@@ -263,7 +263,7 @@ private fun Tile(label: String, active: Boolean, faded: Boolean, onClick: () -> 
     val colors = Diez.colors
     Box(
         Modifier
-            .alpha(if (faded) 0.3f else 1f)
+            .alpha(if (faded) 0.5f else 1f)
             .clip(RoundedCornerShape(12.dp))
             .then(if (active) Modifier.background(colors.button) else Modifier)
             .ink(colors.primary, enabled = !faded, onClick = onClick),

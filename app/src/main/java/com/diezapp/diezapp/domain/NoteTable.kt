@@ -146,7 +146,7 @@ val Ledger.totalCents: Long
 /** Texto plano para la búsqueda y la vista previa de la lista. */
 fun Ledger.textLines(): List<String> = buildList {
     val title = date.trim { it.isBlankSpace() }
-    add(if (title.isEmpty()) "Tabla" else "Tabla · $title")
+    add(if (title.isEmpty()) "Tabla" else "Tabla $title")
     for (row in rows) {
         when (row) {
             is LedgerRow.Date ->

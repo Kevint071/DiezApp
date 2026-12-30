@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <style name="Theme.DiezApp" parent="android:Theme.Material.Light.NoActionBar" />
+    <style name="Theme.DiezApp" parent="android:Theme.Material.Light.NoActionBar">
+        <!-- El fondo del tema oscuro, el de fábrica: sin él, la app abre con un destello blanco. -->
+        <item name="android:windowBackground">@color/window_background</item>
+    </style>
 </resources>

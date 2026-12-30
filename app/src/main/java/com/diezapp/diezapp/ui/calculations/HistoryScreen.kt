@@ -239,7 +239,7 @@ private fun CalculationRow(entry: Entry, showDate: Boolean, first: Boolean, onCl
                 letterSpacing = (-0.2).sp,
             )
             Text(
-                "${entry.moment?.let(::clock) ?: "--:--"}  ·  Fondo ${entry.calculation.fundPercentage}%",
+                "${entry.moment?.let(::clock) ?: "--:--"}  Fondo ${entry.calculation.fundPercentage}%",
                 color = colors.onSurfaceVariant,
                 fontSize = 12.sp,
             )

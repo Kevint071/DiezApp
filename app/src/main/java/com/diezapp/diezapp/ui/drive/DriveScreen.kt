@@ -114,7 +114,7 @@ fun DriveScreen() {
                         DiezIconButton(Icons.Filled.ChevronRight, "Ver cuenta", { open(account.id) }, iconSize = 20.dp)
                     }
                     if (index < accounts.lastIndex) {
-                        Spacer(Modifier.fillMaxWidth().height(1.dp).background(colors.divider))
+                        Spacer(Modifier.fillMaxWidth().height(1.dp).background(colors.outline))
                     }
                 }
             }

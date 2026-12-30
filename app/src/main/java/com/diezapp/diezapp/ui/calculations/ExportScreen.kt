@@ -203,9 +203,6 @@ fun ExportScreen() {
                         }
                     }
                     val enabled = count > 0
-                    // Los grises del botón apagado, medidos en las capturas de Flet.
-                    val off = if (colors.isDark) Color(0xFF29292A) else Color(0xFFABADAF)
-                    val offText = if (colors.isDark) Color(0xFF757779) else Color(0xFF757B83)
                     DiezButton(
                         onClick = {
                             val start = first ?: return@DiezButton
@@ -213,8 +210,8 @@ fun ExportScreen() {
                             app.exportRange = start to end
                             app.go(Routes.PDF_PREVIEW)
                         },
-                        container = if (enabled) colors.primary else off,
-                        content = if (enabled) colors.onPrimary else offText,
+                        container = if (enabled) colors.primary else colors.outline,
+                        content = if (enabled) colors.onPrimary else colors.onSurfaceVariant,
                         elevation = if (enabled) 0.dp else 1.dp,
                         modifier = Modifier.fillMaxWidth(),
                         radius = 12.dp,
@@ -255,7 +252,7 @@ private fun RangeHeader(first: LocalDate?, last: LocalDate?) {
                 SpanDot(first != null)
                 Box(
                     Modifier.weight(1f).height(1.5.dp)
-                        .background(if (first != null && last != null) colors.primary else colors.outline),
+                        .background(if (first != null && last != null) colors.primary else colors.inputBorder),
                 )
                 SpanDot(last != null)
             }
@@ -292,11 +289,11 @@ private fun DateSlot(day: LocalDate?, hint: String, active: Boolean, align: Alig
                     softWrap = false,
                 )
             } else {
-                Box(Modifier.width(22.dp).height(3.dp).background(colors.outline, RoundedCornerShape(2.dp)))
+                Box(Modifier.width(22.dp).height(3.dp).background(colors.inputBorder, RoundedCornerShape(2.dp)))
             }
         }
         Text(
-            day?.let { "${WEEKDAYS[it.dayOfWeek.value - 1]} · ${it.year}" } ?: hint,
+            day?.let { "${WEEKDAYS[it.dayOfWeek.value - 1]} ${it.year}" } ?: hint,
             color = if (active) colors.primary else colors.onSurfaceVariant,
             fontSize = 12.sp,
             fontWeight = FontWeight.Medium,
@@ -312,7 +309,7 @@ private fun SpanDot(filled: Boolean) {
     Box(
         Modifier.size(8.dp).then(
             if (filled) Modifier.background(colors.primary, CircleShape)
-            else Modifier.border(1.5.dp, colors.outline, CircleShape),
+            else Modifier.border(1.5.dp, colors.inputBorder, CircleShape),
         ),
     )
 }
@@ -356,7 +353,7 @@ private fun DayGrid(
                 Box(Modifier.width(Cell).height(28.dp), contentAlignment = Alignment.Center) {
                     Text(
                         it,
-                        color = colors.onSurfaceVariant.copy(alpha = 0.7f),
+                        color = colors.onSurfaceVariant,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Medium,
                     )

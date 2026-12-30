@@ -328,7 +328,7 @@ fun MonthlyBreakdownScreen() {
                             if (indicator == Indicator.FUND) "Suma total" else "Promedio",
                             indicator.value(generalTotals(months.map { it.balance.totals })),
                         )
-                        Line(colors.divider)
+                        Line(colors.outline)
                     }
                 }
                 months.forEach { detail ->
@@ -344,7 +344,7 @@ fun MonthlyBreakdownScreen() {
                             )
                             if (count > 0) {
                                 TableHeader(indicator)
-                                Line(colors.divider)
+                                Line(colors.outline)
                             }
                         }
                     }
@@ -393,7 +393,7 @@ private fun BreakdownRow(indicator: Indicator, calculation: Calculation, accumul
                 fontWeight = FontWeight.SemiBold,
             )
         }
-        Line(colors.divider)
+        Line(colors.outline)
     }
 }
 

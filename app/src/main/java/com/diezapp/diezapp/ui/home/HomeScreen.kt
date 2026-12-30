@@ -107,7 +107,7 @@ private fun HomeCard(
             Icons.Rounded.ChevronRight,
             contentDescription = null,
             Modifier.size(20.dp),
-            tint = colors.onSurfaceVariant.copy(alpha = 0.45f),
+            tint = colors.onSurfaceVariant,
         )
     }
 }

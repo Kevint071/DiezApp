@@ -485,7 +485,7 @@ private fun NoteItem(
 ) {
     val colors = Diez.colors
     val light = !colors.isDark
-    val muted = if (light) Color(0xFF475569) else Color(0xFFCBD5E1)
+    val muted = colors.onSurfaceVariant
     val tone = CARD_COLORS.firstOrNull { it.key == note.color }
     val background = tone?.let { if (light) it.light else it.dark } ?: colors.divider
     val shape = RoundedCornerShape(12.dp)

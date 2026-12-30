@@ -205,7 +205,7 @@
    }
   },
   {
-   "content": "Ofrendas de la semana\nTabla · 15/11/2026\nCulto de domingo — 1.200.000\nGastos — -50.000\n18/11/2026\nCulto de jóvenes — 12,5\nSin valor\n300.000\nTotal: $1.450.012,50\nTexto después de la tabla",
+   "content": "Ofrendas de la semana\nTabla 15/11/2026\nCulto de domingo — 1.200.000\nGastos — -50.000\n18/11/2026\nCulto de jóvenes — 12,5\nSin valor\n300.000\nTotal: $1.450.012,50\nTexto después de la tabla",
    "format": "{\"v\":2,\"delta\":[{\"insert\":\"Ofrendas de la semana\"},{\"insert\":\"\\n\"},{\"insert\":{\"ledger\":\"{\\\"date\\\":\\\"15/11/2026\\\",\\\"rows\\\":[{\\\"description\\\":\\\"Culto de domingo\\\",\\\"value\\\":\\\"1.200.000\\\"},{\\\"description\\\":\\\"Gastos\\\",\\\"value\\\":\\\"-50.000\\\"},{\\\"date\\\":\\\"18/11/2026\\\"},{\\\"description\\\":\\\"Culto de j\\u00f3venes\\\",\\\"value\\\":\\\"12,5\\\"},{\\\"description\\\":\\\"Sin valor\\\",\\\"value\\\":\\\"\\\"},{\\\"description\\\":\\\"\\\",\\\"value\\\":\\\"300.000\\\"}]}\"}},{\"insert\":\"\\n\"},{\"insert\":\"Texto despu\\u00e9s de la tabla\"},{\"insert\":\"\\n\"}]}",
    "delta": [
     {
@@ -229,9 +229,9 @@
      "insert": "\n"
     }
    ],
-   "preview": "Ofrendas de la semana\nTabla · 15/11/2026\nCulto de domingo — 1.200.000\nGastos — -50.000\n18/11/2026\nCulto de jóvenes — 12,5\nSin valor\n300.000\nTotal: $1.450.012,50\nTexto después de la tabla",
+   "preview": "Ofrendas de la semana\nTabla 15/11/2026\nCulto de domingo — 1.200.000\nGastos — -50.000\n18/11/2026\nCulto de jóvenes — 12,5\nSin valor\n300.000\nTotal: $1.450.012,50\nTexto después de la tabla",
    "serialized": {
-    "content": "Ofrendas de la semana\nTabla · 15/11/2026\nCulto de domingo — 1.200.000\nGastos — -50.000\n18/11/2026\nCulto de jóvenes — 12,5\nSin valor\n300.000\nTotal: $1.450.012,50\nTexto después de la tabla",
+    "content": "Ofrendas de la semana\nTabla 15/11/2026\nCulto de domingo — 1.200.000\nGastos — -50.000\n18/11/2026\nCulto de jóvenes — 12,5\nSin valor\n300.000\nTotal: $1.450.012,50\nTexto después de la tabla",
     "format": "{\"v\":2,\"delta\":[{\"insert\":\"Ofrendas de la semana\"},{\"insert\":\"\\n\"},{\"insert\":{\"ledger\":\"{\\\"date\\\":\\\"15/11/2026\\\",\\\"rows\\\":[{\\\"description\\\":\\\"Culto de domingo\\\",\\\"value\\\":\\\"1.200.000\\\"},{\\\"description\\\":\\\"Gastos\\\",\\\"value\\\":\\\"-50.000\\\"},{\\\"date\\\":\\\"18/11/2026\\\"},{\\\"description\\\":\\\"Culto de j\\u00f3venes\\\",\\\"value\\\":\\\"12,5\\\"},{\\\"description\\\":\\\"Sin valor\\\",\\\"value\\\":\\\"\\\"},{\\\"description\\\":\\\"\\\",\\\"value\\\":\\\"300.000\\\"}]}\"}},{\"insert\":\"\\n\"},{\"insert\":\"Texto despu\\u00e9s de la tabla\"},{\"insert\":\"\\n\"}]}"
    }
   },

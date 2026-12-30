@@ -131,7 +131,7 @@ fun EmptyState(
     message: String? = null,
     iconSize: Dp = 48.dp,
     titleSize: TextUnit = 16.sp,
-    iconTint: Color = Diez.colors.outline,
+    iconTint: Color = Diez.colors.onSurfaceVariant,
 ) {
     Column(
         modifier.fillMaxWidth().padding(horizontal = 24.dp),
