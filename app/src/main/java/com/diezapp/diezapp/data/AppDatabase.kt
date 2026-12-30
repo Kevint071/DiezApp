@@ -39,6 +39,11 @@ internal const val CALCULATIONS_SCHEMA =
         "restante REAL, fondo_local REAL, sostenimiento REAL, fund_percentage INTEGER, " +
         "updated_at TEXT, sort_index INTEGER)"
 
+/** Igual con las notas: la base local añade `preview` (ver [NoteRepository.cards]). */
+internal const val NOTES_SCHEMA =
+    "(id TEXT PRIMARY KEY, title TEXT, content TEXT, created_at TEXT, " +
+        "updated_at TEXT, sort_index INTEGER, format TEXT, color TEXT)"
+
 internal fun Instant.toMicros(): Long = epochSecond * 1_000_000 + nano / 1000
 
 /** Una fecha guardada, en microsegundos desde 1970; null si no es una fecha. */
@@ -59,6 +64,7 @@ class AppDatabase(val file: File) : Closeable {
             sql.execSQL("PRAGMA synchronous = NORMAL")
             createSchema()
             fillMoments()
+            addPreviews()
         } catch (error: RuntimeException) {
             sql.close()
             throw error
@@ -69,8 +75,7 @@ class AppDatabase(val file: File) : Closeable {
         listOf(
             "schema_version (version INTEGER NOT NULL)",
             "calculations $CALCULATIONS_SCHEMA",
-            "notes (id TEXT PRIMARY KEY, title TEXT, content TEXT, created_at TEXT, " +
-                "updated_at TEXT, sort_index INTEGER, format TEXT, color TEXT)",
+            "notes $NOTES_SCHEMA",
             "settings (key TEXT PRIMARY KEY, value TEXT)",
             "pending_conflicts (kind TEXT PRIMARY KEY, payload TEXT)",
             "gdrive_accounts (id TEXT PRIMARY KEY, google_account_email TEXT, display_label TEXT, " +
@@ -107,6 +112,15 @@ class AppDatabase(val file: File) : Closeable {
                 }
             }
         }
+    }
+
+    /** El índice lleva la tarjeta entera: la lista se lee sin pasar por el texto de las notas. */
+    private fun addPreviews() {
+        if ("preview" !in sql.columnsOf("notes")) sql.execSQL("ALTER TABLE notes ADD COLUMN preview TEXT")
+        sql.execSQL(
+            "CREATE INDEX IF NOT EXISTS notes_card ON notes " +
+                "(sort_index, id, title, preview, created_at, updated_at, color)",
+        )
     }
 
     fun getSetting(key: String): String? =

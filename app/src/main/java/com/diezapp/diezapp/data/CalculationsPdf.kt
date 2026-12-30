@@ -5,8 +5,10 @@ import com.diezapp.diezapp.domain.formatCurrency
 import com.diezapp.diezapp.domain.pdfDate
 import java.io.ByteArrayOutputStream
 import java.io.File
+import java.io.OutputStream
 import java.time.LocalDate
 import java.util.Locale
+import java.util.zip.DeflaterOutputStream
 
 /*
  * `pdf_generator.py` sin fpdf: A4, rectángulos, líneas y las Helvetica estándar (que todo lector
@@ -39,15 +41,24 @@ private val BOLD_WIDTHS = mapOf(
 private fun boldWidth(text: String, size: Double) =
     text.sumOf { BOLD_WIDTHS[it] ?: 556 } * size / 1000 * 25.4 / 72
 
-private fun number(value: Double) = String.format(Locale.US, "%.2f", value)
+/** Las medidas ya escritas: se repiten en cada tarjeta y `String.format` es lo más lento del PDF. */
+private class Measures {
+    private val written = HashMap<Double, String>()
 
-private fun points(mm: Double) = number(mm * 72 / 25.4)
+    fun number(value: Double) = written.getOrPut(value) { String.format(Locale.US, "%.2f", value) }
 
-private fun fromTop(mm: Double) = points(PAGE_HEIGHT - mm)
+    fun points(mm: Double) = number(mm * 72 / 25.4)
+
+    fun fromTop(mm: Double) = points(PAGE_HEIGHT - mm)
+}
 
 /** Las instrucciones de una página. */
-private class Page {
+private class Page(private val measures: Measures) {
     val content = StringBuilder()
+
+    private fun number(value: Double) = measures.number(value)
+    private fun points(mm: Double) = measures.points(mm)
+    private fun fromTop(mm: Double) = measures.fromTop(mm)
 
     fun fill(x: Double, y: Double, width: Double, height: Double) {
         content.append("0.961 g ${points(x)} ${fromTop(y + height)} ${points(width)} ${points(height)} re f\n")
@@ -88,54 +99,80 @@ private fun Page.card(x: Double, y: Double, calculation: Calculation) {
     }
 }
 
-private fun pages(calculations: List<Calculation>): List<Page> =
-    // Del más antiguo al más nuevo.
-    calculations.asReversed().chunked(CARDS_PER_COLUMN * 2).ifEmpty { listOf(emptyList()) }.map { onPage ->
-        Page().apply {
-            val title = "Calculos Porcentuales de Diezmo"
-            text(title, (PAGE_WIDTH - boldWidth(title, 14.0)) / 2, MARGIN, 8.0, 14.0, bold = true)
-            onPage.forEachIndexed { index, calculation ->
-                val x = MARGIN + (index / CARDS_PER_COLUMN) * (COLUMN_WIDTH + COLUMN_GAP)
-                val y = MARGIN + TITLE_HEIGHT + (index % CARDS_PER_COLUMN) * (CARD_HEIGHT + CARD_SPACING)
-                card(x, y, calculation)
-            }
-        }
+private fun Page.fill(calculations: List<Calculation>) {
+    val title = "Calculos Porcentuales de Diezmo"
+    text(title, (PAGE_WIDTH - boldWidth(title, 14.0)) / 2, MARGIN, 8.0, 14.0, bold = true)
+    calculations.forEachIndexed { index, calculation ->
+        val x = MARGIN + (index / CARDS_PER_COLUMN) * (COLUMN_WIDTH + COLUMN_GAP)
+        val y = MARGIN + TITLE_HEIGHT + (index % CARDS_PER_COLUMN) * (CARD_HEIGHT + CARD_SPACING)
+        card(x, y, calculation)
     }
-
-internal fun calculationsPdfBytes(calculations: List<Calculation>): ByteArray {
-    val pages = pages(calculations)
-    // 1 catálogo, 2 árbol de páginas, 3 y 4 fuentes; luego, por página, la hoja y su contenido.
-    val kids = pages.indices.joinToString(" ") { "${5 + it * 2} 0 R" }
-    fun font(name: String) =
-        "<< /Type /Font /Subtype /Type1 /BaseFont /$name /Encoding /WinAnsiEncoding >>"
-    val objects = mutableListOf(
-        "<< /Type /Catalog /Pages 2 0 R >>",
-        "<< /Type /Pages /Kids [$kids] /Count ${pages.size} >>",
-        font("Helvetica"),
-        font("Helvetica-Bold"),
-    )
-    pages.forEachIndexed { index, page ->
-        objects += "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${points(PAGE_WIDTH)} ${points(PAGE_HEIGHT)}] " +
-            "/Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${6 + index * 2} 0 R >>"
-        // Todo es ASCII o Latin-1: un byte por carácter.
-        objects += "<< /Length ${page.content.length} >>\nstream\n${page.content}endstream"
-    }
-
-    val out = ByteArrayOutputStream()
-    fun write(text: String) = out.write(text.toByteArray(Charsets.ISO_8859_1))
-    write("%PDF-1.4\n")
-    val offsets = objects.mapIndexed { index, body ->
-        out.size().also { write("${index + 1} 0 obj\n$body\nendobj\n") }
-    }
-    val xref = out.size()
-    write("xref\n0 ${objects.size + 1}\n0000000000 65535 f \n")
-    offsets.forEach { write(String.format(Locale.US, "%010d 00000 n \n", it)) }
-    write("trailer\n<< /Size ${objects.size + 1} /Root 1 0 R >>\nstartxref\n$xref\n%%EOF\n")
-    return out.toByteArray()
 }
 
-/** [calculations] del más nuevo al más antiguo, como el historial. */
-fun writeCalculationsPdf(cacheDir: File, calculations: List<Calculation>, today: LocalDate = LocalDate.now()): File {
+/** Los objetos del PDF, escritos según llegan; solo se recuerda dónde empieza cada uno. */
+private class PdfObjects(private val out: OutputStream) {
+    private var position = 0L
+    private val offsets = mutableMapOf<Int, Long>()
+
+    fun write(text: String) = write(text.toByteArray(Charsets.ISO_8859_1))
+
+    private fun write(bytes: ByteArray) {
+        out.write(bytes)
+        position += bytes.size
+    }
+
+    fun add(number: Int, body: String) {
+        offsets[number] = position
+        write("$number 0 obj\n$body\nendobj\n")
+    }
+
+    fun addStream(number: Int, content: String) {
+        val packed = ByteArrayOutputStream()
+        DeflaterOutputStream(packed).use { it.write(content.toByteArray(Charsets.ISO_8859_1)) }
+        offsets[number] = position
+        write("$number 0 obj\n<< /Length ${packed.size()} /Filter /FlateDecode >>\nstream\n")
+        write(packed.toByteArray())
+        write("\nendstream\nendobj\n")
+    }
+
+    fun finish() {
+        val xref = position
+        val size = offsets.size + 1
+        write("xref\n0 $size\n0000000000 65535 f \n")
+        for (number in 1 until size) write("${offsets.getValue(number).toString().padStart(10, '0')} 00000 n \n")
+        write("trailer\n<< /Size $size /Root 1 0 R >>\nstartxref\n$xref\n%%EOF\n")
+    }
+}
+
+/** Página a página: con decenas de miles de cálculos el PDF entero no cabe en memoria. */
+internal fun writePdf(out: OutputStream, calculations: Sequence<Calculation>) {
+    val measures = Measures()
+    val objects = PdfObjects(out)
+    fun font(name: String) =
+        "<< /Type /Font /Subtype /Type1 /BaseFont /$name /Encoding /WinAnsiEncoding >>"
+    val sheet = "/MediaBox [0 0 ${measures.points(PAGE_WIDTH)} ${measures.points(PAGE_HEIGHT)}] " +
+        "/Resources << /Font << /F1 3 0 R /F2 4 0 R >> >>"
+    // 1 catálogo, 2 árbol de páginas, 3 y 4 fuentes; luego, por página, la hoja y su contenido.
+    objects.write("%PDF-1.4\n")
+    objects.add(1, "<< /Type /Catalog /Pages 2 0 R >>")
+    objects.add(3, font("Helvetica"))
+    objects.add(4, font("Helvetica-Bold"))
+    var pages = 0
+    calculations.chunked(CARDS_PER_COLUMN * 2).ifEmpty { sequenceOf(emptyList()) }.forEach { onPage ->
+        val number = 5 + 2 * pages++
+        objects.add(number, "<< /Type /Page /Parent 2 0 R $sheet /Contents ${number + 1} 0 R >>")
+        objects.addStream(number + 1, Page(measures).apply { fill(onPage) }.content.toString())
+    }
+    // El árbol va el último: hasta aquí no se sabe cuántas páginas hay.
+    val kids = (0 until pages).joinToString(" ") { "${5 + it * 2} 0 R" }
+    objects.add(2, "<< /Type /Pages /Kids [$kids] /Count $pages >>")
+    objects.finish()
+}
+
+/** [calculations] del más antiguo al más nuevo. */
+fun writeCalculationsPdf(cacheDir: File, calculations: Sequence<Calculation>, today: LocalDate = LocalDate.now()): File {
     val directory = File(cacheDir, "share").apply { mkdirs() }
-    return File(directory, "diezmos_$today.pdf").apply { writeBytes(calculationsPdfBytes(calculations)) }
+    return File(directory, "diezmos_$today.pdf").apply {
+        outputStream().buffered().use { writePdf(it, calculations) }
+    }
 }

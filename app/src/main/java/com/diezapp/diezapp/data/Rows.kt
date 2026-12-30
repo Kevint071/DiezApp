@@ -5,15 +5,17 @@ import android.database.Cursor
 import androidx.core.database.getStringOrNull
 import com.diezapp.diezapp.domain.Calculation
 import com.diezapp.diezapp.domain.Note
+import com.diezapp.diezapp.domain.NoteCard
 import java.util.UUID
 
-// Las columnas de la base y de las copias .db. El orden es el que leen toCalculation() y toNote().
+// Las columnas de la base y de las copias .db. El orden es el que leen toCalculation(), toNote() y toNoteCard().
 internal val CALCULATION_COLUMNS = listOf(
     "id", "created_at", "amount", "envio_21", "restante",
     "fondo_local", "sostenimiento", "fund_percentage", "updated_at",
 )
 internal val NOTE_COLUMNS =
     listOf("id", "title", "content", "created_at", "updated_at", "format", "color")
+internal val NOTE_CARD_COLUMNS = listOf("id", "title", "preview", "created_at", "updated_at", "color")
 
 private fun Cursor.text(column: Int) = getStringOrNull(column).orEmpty()
 
@@ -40,6 +42,15 @@ internal fun Cursor.toNote() = Note(
     updatedAt = getStringOrNull(4),
     format = getStringOrNull(5),
     color = getStringOrNull(6),
+)
+
+internal fun Cursor.toNoteCard() = NoteCard(
+    id = id(),
+    title = text(1),
+    preview = getStringOrNull(2),
+    createdAt = text(3),
+    updatedAt = getStringOrNull(4),
+    color = getStringOrNull(5),
 )
 
 internal fun Calculation.toValues() = ContentValues().apply {

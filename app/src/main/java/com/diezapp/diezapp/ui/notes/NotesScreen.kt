@@ -76,10 +76,8 @@ import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
-import com.diezapp.diezapp.domain.Note
-import com.diezapp.diezapp.domain.deltaPreview
+import com.diezapp.diezapp.domain.NoteCard
 import com.diezapp.diezapp.domain.noteDate
-import com.diezapp.diezapp.domain.toDelta
 import com.diezapp.diezapp.ui.AppScreen
 import com.diezapp.diezapp.ui.LocalApp
 import com.diezapp.diezapp.ui.kit.Diez
@@ -92,8 +90,13 @@ import com.diezapp.diezapp.ui.kit.DiezIconButton
 import com.diezapp.diezapp.ui.kit.ToastKind
 import com.diezapp.diezapp.ui.kit.ink
 import com.diezapp.diezapp.ui.nav.Routes
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.withContext
 
-private const val PREVIEW_LIMIT = 100
+/** Lo que se espera a que se deje de escribir antes de buscar. */
+private const val SEARCH_DELAY_MS = 150L
 
 /** `NOTE_COLORS`: clave guardada, nombre, tono claro y tono oscuro. */
 private val CARD_COLORS = listOf(
@@ -108,21 +111,6 @@ private val CARD_COLORS = listOf(
 )
 
 private class CardColor(val key: String, val label: String, val light: Color, val dark: Color)
-
-/** El texto de la tarjeta: como mucho 100 caracteres, cortando en una palabra. */
-internal fun truncatePreview(text: String): String {
-    val trimmed = text.trim()
-    if (trimmed.codePointCount(0, trimmed.length) <= PREVIEW_LIMIT) return trimmed
-    var cut = trimmed.substring(0, trimmed.offsetByCodePoints(0, PREVIEW_LIMIT)).trimEnd()
-    val space = cut.lastIndexOf(' ')
-    if (space > 0) cut = cut.substring(0, space)
-    return cut.trimEnd() + "…"
-}
-
-private fun Note.matches(query: String): Boolean {
-    val q = query.trim().lowercase()
-    return q.isEmpty() || q in title.lowercase() || q in content.lowercase()
-}
 
 /** El arrastre de una nota en el modo «Reordenar». */
 private class Reorder(
@@ -166,18 +154,36 @@ private class Reorder(
 fun NotesScreen() {
     val app = LocalApp.current
     val colors = Diez.colors
-    var notes by remember { mutableStateOf(app.container.notes.list()) }
+    var notes by remember { mutableStateOf(app.container.notes.cards()) }
     var query by remember { mutableStateOf("") }
+    // Las que encontró la última búsqueda; null mientras no haya terminado ninguna.
+    var found by remember { mutableStateOf<Set<String>?>(null) }
     var selected by remember { mutableStateOf(emptySet<String>()) }
     var reordering by remember { mutableStateOf(false) }
     var painting by remember { mutableStateOf<Set<String>?>(null) }
     var deleting by remember { mutableStateOf<Set<String>?>(null) }
     val listState = remember { LazyListState() }
-    val visible = if (reordering) notes else notes.filter { it.matches(query) }
+    val matches = found.takeUnless { reordering || query.isBlank() }
+    val visible = if (matches == null) notes else notes.filter { it.id in matches }
     val reorder = remember {
         Reorder(listState, { id -> notes.indexOfFirst { it.id == id } }) { from, to ->
             notes = notes.toMutableList().apply { add(to, removeAt(from)) }
         }
+    }
+
+    // Los resúmenes que falten, para la próxima vez; mientras, cada tarjeta visible calcula el suyo.
+    LaunchedEffect(Unit) {
+        withContext(Dispatchers.IO) { app.container.notes.fillPreviews { ensureActive() } }
+    }
+    // Con otra letra se cancela y empieza de nuevo.
+    LaunchedEffect(query) {
+        if (query.isBlank()) {
+            found = null
+            return@LaunchedEffect
+        }
+        delay(SEARCH_DELAY_MS)
+        found = withContext(Dispatchers.IO) { app.container.notes.search(query) { ensureActive() } }
+        listState.requestScrollToItem(0)
     }
 
     /** Cambiar notas con conflictos pendientes los enredaría. */
@@ -188,7 +194,7 @@ fun NotesScreen() {
     }
 
     fun reload() {
-        notes = app.container.notes.list()
+        notes = app.container.notes.cards()
         selected = emptySet()
     }
 
@@ -219,7 +225,7 @@ fun NotesScreen() {
 
     fun move(id: String, to: Int) {
         app.container.notes.move(id, to)
-        notes = app.container.notes.list()
+        notes = app.container.notes.cards()
     }
 
     AppScreen(Routes.NOTES) {
@@ -465,7 +471,7 @@ private fun SelectionBar(
 
 @Composable
 private fun NoteItem(
-    note: Note,
+    note: NoteCard,
     selecting: Boolean,
     selected: Boolean,
     reorder: Reorder?,
@@ -485,12 +491,8 @@ private fun NoteItem(
     val shape = RoundedCornerShape(12.dp)
     val dragged = reorder?.dragging == note.id
     val title = note.title.trim()
-    val preview = remember(note.content, note.format) {
-        // Flutter no pone "…" si el corte cae en un salto de línea; Compose sí, así que
-        // solo se le pasan las dos líneas que se ven.
-        truncatePreview(deltaPreview(toDelta(note.content, note.format)))
-            .lineSequence().take(2).joinToString("\n")
-    }
+    val notes = LocalApp.current.container.notes
+    val preview = note.preview ?: remember(note.id) { notes.preview(note.id) }
     val gestures = when {
         reorder != null -> Modifier
         selecting -> Modifier.combinedClickable(onClick = onToggle, onLongClick = onToggle)

@@ -22,11 +22,15 @@ import androidx.compose.material.icons.outlined.Calculate
 import androidx.compose.material.icons.outlined.EventBusy
 import androidx.compose.material.icons.outlined.PictureAsPdf
 import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -51,19 +55,23 @@ import com.diezapp.diezapp.ui.LocalApp
 import com.diezapp.diezapp.ui.calculator.MONTH_NAMES
 import com.diezapp.diezapp.ui.kit.Diez
 import com.diezapp.diezapp.ui.kit.DiezButton
+import com.diezapp.diezapp.ui.kit.MonthHeader
 import com.diezapp.diezapp.ui.kit.ScrollDivider
+import com.diezapp.diezapp.ui.kit.ToastKind
 import com.diezapp.diezapp.ui.kit.ink
 import com.diezapp.diezapp.ui.nav.Routes
 import com.diezapp.diezapp.ui.shareFile
+import java.io.IOException
 import java.time.LocalDate
 import java.time.OffsetDateTime
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 private val Tile = 44.dp
-private val RowPad = 12.dp
-private val CardRadius = 16.dp
+/** El mismo margen que la cabecera del mes, para que todo caiga a plomo. */
+private val RowPad = 4.dp
 
 private val WEEKDAYS_CAPS = listOf("LUN", "MAR", "MIÉ", "JUE", "VIE", "SÁB", "DOM")
 
@@ -123,14 +131,20 @@ private fun CalculationList(detail: String, range: Pair<LocalDate, LocalDate>?) 
             months.forEach { rows ->
                 val month = rows.month
                 // Con un rango, el mes puede estar recortado: su suma no es la del mes.
-                stickyHeader { MonthHeader(month, wholeMonth = month.month != null && range == null) }
+                stickyHeader {
+                    MonthHeader(
+                        month.month?.let { "${MONTH_NAMES[it.monthValue - 1]} ${it.year}" } ?: "Sin fecha",
+                        month.count,
+                        month.total,
+                        if (month.month != null && range == null) "Total del mes" else "Total",
+                    )
+                }
                 items(month.count) { index ->
                     val entry = rows[index] ?: return@items
                     CalculationRow(
                         entry,
                         showDate = index == 0 || rows[index - 1]?.day != entry.day,
                         first = index == 0,
-                        last = index == month.count - 1,
                     ) {
                         app.calculationId = entry.calculation.id
                         app.go(detail)
@@ -139,92 +153,78 @@ private fun CalculationList(detail: String, range: Pair<LocalDate, LocalDate>?) 
             }
         }
         if (range != null) {
-            ExportButton { months.flatMap { app.container.calculations.ofMonth(it.month) } }
+            // Del más antiguo al más nuevo, con un solo mes en memoria cada vez.
+            ExportButton {
+                months.asReversed().asSequence()
+                    .flatMap { app.container.calculations.ofMonth(it.month).asReversed() }
+            }
         }
     }
 }
 
 @Composable
-private fun ExportButton(calculations: () -> List<Calculation>) {
+private fun ExportButton(calculations: () -> Sequence<Calculation>) {
+    val app = LocalApp.current
     val context = LocalContext.current
+    var exporting by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val colors = Diez.colors
     Box(Modifier.padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 20.dp)) {
         DiezButton(
             onClick = {
+                exporting = true
                 scope.launch {
-                    val file = withContext(Dispatchers.IO) { writeCalculationsPdf(context.cacheDir, calculations()) }
-                    shareFile(context, file, "application/pdf", "Exportar cálculos")
+                    try {
+                        val file = withContext(Dispatchers.IO) {
+                            // Al salir de la pantalla deja de escribir.
+                            writeCalculationsPdf(context.cacheDir, calculations().onEach { ensureActive() })
+                        }
+                        shareFile(context, file, "application/pdf", "Exportar cálculos")
+                    } catch (_: IOException) {
+                        app.showToast("No se pudo crear el PDF", ToastKind.Error)
+                    } finally {
+                        exporting = false
+                    }
                 }
             },
+            enabled = !exporting,
             container = colors.button,
             content = colors.onButton,
             modifier = Modifier.fillMaxWidth().height(52.dp),
             radius = 14.dp,
         ) {
-            Icon(Icons.Outlined.PictureAsPdf, contentDescription = null, Modifier.size(18.dp))
-            Text("Exportar PDF", color = colors.onButton, fontSize = 15.sp, fontWeight = FontWeight.Bold)
-        }
-    }
-}
-
-/** Se queda fija mientras pasan sus filas: por eso lleva el fondo de la página. */
-@Composable
-private fun MonthHeader(group: CalculationMonth, wholeMonth: Boolean) {
-    val colors = Diez.colors
-    Row(
-        Modifier.fillMaxWidth()
-            .background(colors.background)
-            .padding(start = 4.dp, end = 4.dp, top = 16.dp, bottom = 10.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-    ) {
-        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            if (exporting) {
+                CircularProgressIndicator(Modifier.size(18.dp), color = colors.onButton, strokeWidth = 2.dp)
+            } else {
+                Icon(Icons.Outlined.PictureAsPdf, contentDescription = null, Modifier.size(18.dp))
+            }
             Text(
-                group.month?.let { "${MONTH_NAMES[it.monthValue - 1]} ${it.year}" } ?: "Sin fecha",
+                if (exporting) "Generando PDF…" else "Exportar PDF",
+                color = colors.onButton,
                 fontSize = 15.sp,
                 fontWeight = FontWeight.Bold,
             )
-            Text(
-                "${group.count} ${if (group.count == 1) "cálculo" else "cálculos"}",
-                color = colors.onSurfaceVariant,
-                fontSize = 12.sp,
-            )
-        }
-        Column(
-            verticalArrangement = Arrangement.spacedBy(2.dp),
-            horizontalAlignment = Alignment.End,
-        ) {
-            Text(formatCurrency(group.total), color = colors.button, fontSize = 15.sp, fontWeight = FontWeight.Bold)
-            Text(
-                if (wholeMonth) "Total del mes" else "Total",
-                color = colors.onSurfaceVariant,
-                fontSize = 12.sp,
-            )
         }
     }
 }
 
-/** Cada fila pinta su trozo de la tarjeta del mes: [first] y [last] redondean sus esquinas. */
+/** Va directa sobre la página: solo una línea fina separa un día del anterior. */
 @Composable
-private fun CalculationRow(entry: Entry, showDate: Boolean, first: Boolean, last: Boolean, onClick: () -> Unit) {
+private fun CalculationRow(entry: Entry, showDate: Boolean, first: Boolean, onClick: () -> Unit) {
     val colors = Diez.colors
-    val top = if (first) CardRadius else 0.dp
-    val bottom = if (last) CardRadius else 0.dp
+    val newDay = showDate && !first
     Row(
         Modifier.fillMaxWidth()
-            .clip(RoundedCornerShape(top, top, bottom, bottom))
-            // Relleno y no `cardBg`: en claro este es blanco como la página.
-            .background(colors.divider)
             .drawBehind {
-                if (first) return@drawBehind
-                // Un día nuevo cruza de lado a lado; las filas del mismo día se sangran.
-                val start = if (showDate) RowPad else RowPad + Tile + 14.dp
+                if (!newDay) return@drawBehind
                 drawRect(
-                    colors.outline,
-                    Offset(start.toPx(), 0f),
-                    Size(size.width - (start + RowPad).toPx(), 1.dp.toPx()),
+                    colors.headerDivider,
+                    Offset(RowPad.toPx(), 6.dp.toPx()),
+                    Size(size.width - (RowPad * 2).toPx(), 1.dp.toPx()),
                 )
             }
+            .padding(top = if (newDay) 13.dp else 0.dp)
+            .clip(RoundedCornerShape(12.dp))
             .ink(colors.primary, onClick = onClick)
             .padding(horizontal = RowPad, vertical = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(14.dp),

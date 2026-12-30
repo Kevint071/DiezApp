@@ -2,6 +2,7 @@ package com.diezapp.diezapp.data
 
 import android.content.ContentValues
 import android.database.Cursor
+import android.database.sqlite.SQLiteDatabase
 import androidx.core.database.sqlite.transaction
 import com.diezapp.diezapp.domain.Calculation
 import com.diezapp.diezapp.domain.Note
@@ -76,6 +77,15 @@ object BackupFile {
     }
 }
 
+/** Rehace [table] con [schema]: se queda sin las columnas ni los índices que solo usa este móvil. */
+private fun SQLiteDatabase.keepOnly(table: String, schema: String, columns: List<String>) {
+    val kept = (columns + "sort_index").joinToString()
+    execSQL("CREATE TABLE ${table}_copy $schema")
+    execSQL("INSERT INTO ${table}_copy ($kept) SELECT $kept FROM $table ORDER BY rowid")
+    execSQL("DROP TABLE $table")
+    execSQL("ALTER TABLE ${table}_copy RENAME TO $table")
+}
+
 /** La base en un solo archivo dentro de [directory] y sin los tokens de Google, para Drive. */
 fun AppDatabase.snapshot(directory: File, now: LocalDateTime = LocalDateTime.now()): File {
     val target = File(directory, SNAPSHOT_NAME.format(now))
@@ -94,13 +104,10 @@ fun AppDatabase.snapshot(directory: File, now: LocalDateTime = LocalDateTime.now
             copy.disableWriteAheadLogging()
             copy.select("PRAGMA journal_mode = DELETE") { it.getString(0) }
             copy.execSQL("UPDATE gdrive_accounts SET access_token = NULL, refresh_token = NULL")
-            // La copia lleva la tabla de Flet, sin la columna `moment` ni su índice.
+            // La copia lleva las tablas de Flet, sin `moment`, `preview` ni sus índices.
             copy.transaction {
-                val columns = (CALCULATION_COLUMNS + "sort_index").joinToString()
-                execSQL("CREATE TABLE calculations_copy $CALCULATIONS_SCHEMA")
-                execSQL("INSERT INTO calculations_copy ($columns) SELECT $columns FROM calculations ORDER BY rowid")
-                execSQL("DROP TABLE calculations")
-                execSQL("ALTER TABLE calculations_copy RENAME TO calculations")
+                keepOnly("calculations", CALCULATIONS_SCHEMA, CALCULATION_COLUMNS)
+                keepOnly("notes", NOTES_SCHEMA, NOTE_COLUMNS)
             }
             // Rehace el archivo: los valores borrados siguen en las páginas libres.
             copy.execSQL("VACUUM")

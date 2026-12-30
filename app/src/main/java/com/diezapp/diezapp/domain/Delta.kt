@@ -176,3 +176,23 @@ fun deltaPreview(delta: JsonArray): String {
         }
     }
 }
+
+private const val PREVIEW_LIMIT = 100
+
+/** El texto de la tarjeta: como mucho 100 caracteres, cortando en una palabra. */
+internal fun truncatePreview(text: String): String {
+    val trimmed = text.trim()
+    if (trimmed.codePointCount(0, trimmed.length) <= PREVIEW_LIMIT) return trimmed
+    var cut = trimmed.substring(0, trimmed.offsetByCodePoints(0, PREVIEW_LIMIT)).trimEnd()
+    val space = cut.lastIndexOf(' ')
+    if (space > 0) cut = cut.substring(0, space)
+    return cut.trimEnd() + "…"
+}
+
+/** Lo que se ve de una nota en la lista. Un formato que no se puede leer enseña el texto plano. */
+fun notePreview(content: String, format: String?): String {
+    val text = runCatching { deltaPreview(toDelta(content, format)) }.getOrDefault(content)
+    // Flutter no pone "…" si el corte cae en un salto de línea; Compose sí, así que
+    // solo se le pasan las dos líneas que se ven.
+    return truncatePreview(text).lineSequence().take(2).joinToString("\n")
+}

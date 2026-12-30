@@ -62,6 +62,7 @@ import com.diezapp.diezapp.ui.kit.BottomTab
 import com.diezapp.diezapp.ui.kit.Diez
 import com.diezapp.diezapp.ui.kit.DiezButton
 import com.diezapp.diezapp.ui.kit.DiezIconButton
+import com.diezapp.diezapp.ui.kit.MonthHeader
 import com.diezapp.diezapp.ui.kit.ScrollDivider
 import com.diezapp.diezapp.ui.kit.ScrollPage
 import com.diezapp.diezapp.ui.kit.ink
@@ -309,7 +310,7 @@ fun MonthlyBreakdownScreen() {
             LazyColumn(
                 Modifier.weight(1f).fillMaxWidth(),
                 state = scroll,
-                contentPadding = PaddingValues(horizontal = 24.dp),
+                contentPadding = PaddingValues(start = 12.dp, end = 12.dp, bottom = 24.dp),
             ) {
                 if (months.isEmpty()) {
                     item {
@@ -321,60 +322,46 @@ fun MonthlyBreakdownScreen() {
                         )
                     }
                 }
+                if (months.size > 1) {
+                    item {
+                        TotalRow(
+                            if (indicator == Indicator.FUND) "Suma total" else "Promedio",
+                            indicator.value(generalTotals(months.map { it.balance.totals })),
+                        )
+                        Line(colors.divider)
+                    }
+                }
                 months.forEach { detail ->
                     val month = detail.balance.month
                     val count = detail.balance.count
-                    item {
-                        Column {
-                            Text(
+                    stickyHeader {
+                        Column(Modifier.background(colors.background)) {
+                            MonthHeader(
                                 "${MONTH_NAMES[month.monthValue - 1]} ${month.year}",
-                                fontSize = 15.sp,
-                                fontWeight = FontWeight.SemiBold,
+                                count,
+                                indicator.value(detail.balance.totals),
+                                "Total del mes",
                             )
-                            Spacer(Modifier.height(8.dp))
-                            if (count == 0) {
-                                Text(
-                                    "Sin cálculos en este mes",
-                                    Modifier.fillMaxWidth().padding(vertical = 20.dp),
-                                    color = colors.onSurfaceVariant,
-                                    textAlign = TextAlign.Center,
-                                )
-                            } else {
+                            if (count > 0) {
                                 TableHeader(indicator)
+                                Line(colors.divider)
                             }
+                        }
+                    }
+                    if (count == 0) {
+                        item {
+                            Text(
+                                "Sin cálculos en este mes",
+                                Modifier.fillMaxWidth().padding(vertical = 20.dp),
+                                color = colors.onSurfaceVariant,
+                                textAlign = TextAlign.Center,
+                            )
                         }
                     }
                     items(count) { index ->
                         // Null solo si la base cambió por debajo, como al terminar una importación.
                         val calculation = detail.rows.getOrNull(index) ?: return@items
                         BreakdownRow(indicator, calculation, detail.accumulated(indicator)[index])
-                    }
-                    if (count > 0) {
-                        item {
-                            Column {
-                                Spacer(Modifier.height(8.dp))
-                                Line(colors.divider)
-                                TotalRow("Total", indicator.value(detail.balance.totals), vertical = 12)
-                                Line(colors.divider)
-                                Spacer(Modifier.height(20.dp))
-                            }
-                        }
-                    }
-                }
-                if (months.size > 1) {
-                    item {
-                        val fund = indicator == Indicator.FUND
-                        Column {
-                            Spacer(Modifier.height(8.dp))
-                            Box(Modifier.fillMaxWidth().height(2.dp).background(colors.primary))
-                            TotalRow(
-                                if (fund) "Suma total" else "Promedio",
-                                indicator.value(generalTotals(months.map { it.balance.totals })),
-                                vertical = 14,
-                            )
-                            Line(colors.divider)
-                            Spacer(Modifier.height(24.dp))
-                        }
                     }
                 }
             }
@@ -387,7 +374,7 @@ private fun BreakdownRow(indicator: Indicator, calculation: Calculation, accumul
     val colors = Diez.colors
     Column {
         Row(
-            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
+            Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 10.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -436,7 +423,7 @@ private fun TableHeader(indicator: Indicator) {
         maxLines = 1,
     )
     Row(
-        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+        Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 8.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -449,9 +436,9 @@ private fun TableHeader(indicator: Indicator) {
 }
 
 @Composable
-private fun TotalRow(label: String, value: Double, vertical: Int) {
+private fun TotalRow(label: String, value: Double) {
     Row(
-        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = vertical.dp),
+        Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 14.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {

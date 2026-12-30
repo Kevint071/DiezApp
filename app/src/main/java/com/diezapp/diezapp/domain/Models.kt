@@ -30,6 +30,17 @@ data class Note(
     val color: String? = null,
 )
 
+/** Lo que enseña la lista de una nota, sin su texto entero. */
+data class NoteCard(
+    val id: String,
+    val title: String,
+    /** Null si aún no se ha calculado desde el último cambio. */
+    val preview: String?,
+    val createdAt: String,
+    val updatedAt: String?,
+    val color: String?,
+)
+
 data class AppSettings(val themeMode: String = "light", val fundPercentage: Int = 1)
 
 data class DriveAccount(

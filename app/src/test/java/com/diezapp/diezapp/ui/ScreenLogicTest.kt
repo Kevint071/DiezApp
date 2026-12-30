@@ -3,19 +3,22 @@ package com.diezapp.diezapp.ui
 import com.diezapp.diezapp.data.BackupContent
 import com.diezapp.diezapp.data.ImportMode
 import com.diezapp.diezapp.data.ImportResult
-import com.diezapp.diezapp.data.calculationsPdfBytes
+import com.diezapp.diezapp.data.writePdf
 import com.diezapp.diezapp.domain.Calculation
 import com.diezapp.diezapp.domain.Note
+import com.diezapp.diezapp.domain.notePreview
+import com.diezapp.diezapp.domain.truncatePreview
 import com.diezapp.diezapp.ui.calculator.monthWeeks
-import com.diezapp.diezapp.ui.notes.truncatePreview
 import com.diezapp.diezapp.ui.settings.importMessage
 import com.diezapp.diezapp.ui.settings.percentageError
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.ByteArrayOutputStream
 import java.time.LocalDate
 import java.time.YearMonth
+import java.util.zip.InflaterInputStream
 
 class ScreenLogicTest {
     private val calculation =
@@ -56,9 +59,38 @@ class ScreenLogicTest {
     }
 
     @Test
-    fun thePdfIsAPdf() {
-        val bytes = calculationsPdfBytes(List(80) { calculation })
-        assertEquals("%PDF", bytes.copyOf(4).decodeToString())
-        assertTrue(bytes.decodeToString().trimEnd().endsWith("%%EOF"))
+    fun theCardShowsTwoLinesWithTheirBullets() {
+        assertEquals("uno\ndos", notePreview("\nuno\ndos\ntres", null))
+        assertEquals("• pan\n☐ leche", notePreview("pan\nleche", "[{\"k\":\"bullet\"},{\"k\":\"check\"}]"))
+        assertEquals("texto", notePreview("texto", "{esto no es json"))
+        assertEquals("", notePreview("", null))
+    }
+
+    @Test
+    fun thePdfHasEveryCalculationInOrder() {
+        for ((count, pages) in listOf(0 to 1, 1 to 1, 12 to 1, 13 to 2, 80 to 7)) {
+            val out = ByteArrayOutputStream()
+            writePdf(out, List(count) { calculation.copy(amount = 5000.0 + it) }.asSequence())
+            // Latin-1: un carácter por byte, así los índices son posiciones del archivo.
+            val pdf = out.toByteArray().toString(Charsets.ISO_8859_1)
+            assertTrue(pdf.startsWith("%PDF-1.4\n") && pdf.endsWith("%%EOF\n"))
+            assertTrue("/Count $pages >>" in pdf)
+
+            val xref = pdf.substringAfterLast("startxref\n").substringBefore("\n").toInt()
+            val table = pdf.substring(xref).substringBefore("trailer").lines().filter { it.endsWith(" n ") }
+            assertEquals(4 + pages * 2, table.size)
+            table.forEachIndexed { index, line ->
+                assertTrue(pdf.startsWith("${index + 1} 0 obj\n", line.take(10).toInt()))
+            }
+            val text = Regex("/Length (\\d+) /Filter /FlateDecode >>\nstream\n").findAll(pdf).joinToString("") {
+                val start = it.range.last + 1
+                val end = start + it.groupValues[1].toInt()
+                assertTrue(pdf.startsWith("\nendstream", end))
+                InflaterInputStream(pdf.substring(start, end).byteInputStream(Charsets.ISO_8859_1))
+                    .reader(Charsets.ISO_8859_1).readText()
+            }
+            val amounts = Regex("\\(\\$(5\\.0\\d\\d)\\)").findAll(text).map { it.groupValues[1] }.toList()
+            assertEquals(List(count) { "5.%03d".format(it) }, amounts)
+        }
     }
 }

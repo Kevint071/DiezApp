@@ -1,6 +1,7 @@
 package com.diezapp.diezapp.data
 
 import android.database.sqlite.SQLiteDatabase
+import androidx.core.database.sqlite.transaction
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.diezapp.diezapp.domain.AppSettings
@@ -9,8 +10,10 @@ import com.diezapp.diezapp.domain.Conflict
 import com.diezapp.diezapp.domain.ConflictSet
 import com.diezapp.diezapp.domain.Indicators
 import com.diezapp.diezapp.domain.Note
+import com.diezapp.diezapp.domain.NoteCard
 import com.diezapp.diezapp.domain.generalTotals
 import com.diezapp.diezapp.domain.inLocalZone
+import com.diezapp.diezapp.domain.notePreview
 import com.diezapp.diezapp.domain.parseDateTime
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -341,6 +344,144 @@ class DataTest {
 
         assertEquals(2, notes.delete(setOf(first.id, third.id, "missing")))
         assertEquals(listOf(second.id), ids())
+    }
+
+    private fun card(note: Note) = NoteCard(
+        note.id, note.title, notePreview(note.content, note.format), note.createdAt, note.updatedAt, note.color,
+    )
+
+    /** Tocar solo las filas que cambian deja lo mismo que reescribir la lista entera. */
+    @Test
+    fun arrangingNotesMatchesRewritingTheWholeList() {
+        val random = kotlin.random.Random(10)
+        val expected = (0 until 12).map { note("n$it") }.toMutableList()
+        notes.replaceAll(expected)
+        repeat(400) { round ->
+            val at = if (expected.isEmpty()) -1 else random.nextInt(expected.size)
+            when (if (at < 0) 0 else random.nextInt(6)) {
+                0 -> expected.add(0, notes.add("texto $round", "T$round"))
+                1 -> {
+                    val saved = expected.removeAt(at)
+                    val format = "[{\"k\":\"bullet\"}]".takeIf { random.nextBoolean() }
+                    expected.add(0, notes.update(saved.id) { it.copy(content = "editada $round", format = format) }!!)
+                }
+                2, 3 -> {
+                    // También fuera de los límites, como «Subir» en la primera.
+                    val to = random.nextInt(-1, expected.size + 2)
+                    val moved = expected.removeAt(at)
+                    expected.add(to.coerceIn(0, expected.size), moved)
+                    notes.move(moved.id, to)
+                }
+                4 -> {
+                    val color = listOf("red", "blue", null).random(random)
+                    val ids = expected.shuffled(random).take(3).map { it.id }.toSet()
+                    expected.replaceAll { if (it.id in ids) it.copy(color = color) else it }
+                    notes.setColor(ids, color)
+                }
+                else -> assertEquals(1, notes.delete(setOf(expected.removeAt(at).id)))
+            }
+            assertEquals("ronda $round", expected, notes.list())
+            if (random.nextInt(3) == 0) notes.fillPreviews()
+            // Un resumen guardado nunca es el de antes de editar: o falta o está al día.
+            val cards = notes.cards().map { it.copy(preview = it.preview ?: notes.preview(it.id)) }
+            assertEquals("ronda $round", expected.map(::card), cards)
+        }
+    }
+
+    /** Con muchas notas, cada cambio escribe un puñado de filas y la lista no lee los textos. */
+    @Test
+    fun changingOneNoteLeavesTheRestAlone() {
+        // En una transacción, para que lo cuente la conexión que escribe.
+        fun written() = db.sql.transaction { select("SELECT total_changes()") { it.getInt(0) }.single() }
+        fun assertWrites(rows: Int, change: () -> Unit) {
+            val before = written()
+            change()
+            assertEquals(rows, written() - before)
+        }
+        notes.replaceAll(List(200) { note("n$it") })
+        notes.fillPreviews()
+        assertWrites(1) { notes.add("nueva") }
+        assertWrites(1) { notes.setColor(setOf("n7"), "red") }
+        // La nota y su sitio; después, solo la nota.
+        assertWrites(2) { notes.update("n150") { it.copy(content = "a") } }
+        assertWrites(1) { notes.update("n150") { it.copy(content = "ab") } }
+        assertWrites(1) { notes.move("n199", 0) }
+        assertWrites(3) { notes.move("n10", notes.list().indexOfFirst { it.id == "n10" } + 2) }
+        // Los resúmenes pendientes: el de la nueva y el de la editada.
+        assertWrites(2) { notes.fillPreviews() }
+        assertWrites(0) { notes.fillPreviews() }
+        // Al salir de la pantalla se deja a medias, y sigue la próxima vez.
+        notes.replaceAll(List(5) { note("n$it") })
+        var rows = 0
+        assertThrows(IllegalStateException::class.java) { notes.fillPreviews { check(++rows < 4) } }
+        assertEquals(2, notes.cards().count { it.preview == null })
+        assertWrites(2) { notes.fillPreviews() }
+
+        for (query in listOf(
+            "SELECT id FROM notes WHERE preview IS NULL",
+            "SELECT id FROM notes ORDER BY sort_index LIMIT 1",
+            "SELECT ${NOTE_CARD_COLUMNS.joinToString()} FROM notes ORDER BY sort_index",
+        )) {
+            val plan = db.sql.select("EXPLAIN QUERY PLAN $query") { it.getString(3) }.joinToString()
+            assertTrue("$query: $plan", "COVERING INDEX notes_card" in plan && "TEMP B-TREE" !in plan)
+        }
+    }
+
+    @Test
+    fun searchFindsTitlesAndWholeTexts() {
+        val stored = listOf(
+            Note("a", "ÁRBOL", "x".repeat(5000) + " canción", "2026-08-17"),
+            Note("b", "Compra", "100% de Árboles_", "2026-08-17"),
+            Note("c", "", "nada", "2026-08-17"),
+        )
+        notes.replaceAll(stored)
+        assertEquals(setOf("a", "b"), notes.search(" árbol "))
+        assertEquals(setOf("a"), notes.search("CIÓN"))
+        // Para LIKE serían comodines.
+        assertEquals(setOf("b"), notes.search("%"))
+        assertEquals(setOf("b"), notes.search("_"))
+        assertEquals(setOf("a", "b"), notes.search("arbol"))
+        assertEquals(setOf("b"), notes.search("100 dé, arboles"))
+        assertEquals(emptySet<String>(), notes.search("arbolito"))
+        // Al seguir escribiendo se deja a medias.
+        var rows = 0
+        assertThrows(IllegalStateException::class.java) { notes.search("a") { check(++rows < 2) } }
+        assertEquals(2, rows)
+    }
+
+    /** Una base de la versión anterior, sin `preview`; y la copia de Drive vuelve a esa tabla. */
+    @Test
+    fun previewsStayOnThisPhone() {
+        val file = File(dir, "previous.db")
+        val stored = listOf(
+            note("b", "uno\ndos\ntres").copy(format = "[{\"k\":\"bullet\"}]", color = "red"),
+            note("a", ""),
+        )
+        SQLiteDatabase.openOrCreateDatabase(file, null).use { old ->
+            old.execSQL("CREATE TABLE notes $NOTES_SCHEMA")
+            stored.forEachIndexed { index, note ->
+                old.insertOrThrow("notes", null, note.toValues().apply { put("sort_index", index) })
+            }
+        }
+        repeat(2) {
+            AppDatabase(file).use { upgraded ->
+                val repository = NoteRepository(upgraded)
+                assertEquals(stored, repository.list())
+                repository.fillPreviews()
+                assertEquals(stored.map(::card), repository.cards())
+                assertEquals("• uno\ndos", repository.cards().first().preview)
+            }
+        }
+        AppDatabase(file).use { upgraded ->
+            val added = NoteRepository(upgraded).add("nueva")
+            val snapshot = upgraded.snapshot(dir)
+            assertEquals(listOf(added) + stored, BackupFile.readNotes(snapshot))
+            SQLiteDatabase.openDatabase(snapshot.path, null, SQLiteDatabase.OPEN_READONLY).use { raw ->
+                assertEquals(NOTE_COLUMNS.toSet() + "sort_index", raw.columnsOf("notes"))
+                val extra = raw.select("SELECT name FROM sqlite_master WHERE name LIKE 'notes_%'") { it.getString(0) }
+                assertEquals(emptyList<String>(), extra)
+            }
+        }
     }
 
     @Test
