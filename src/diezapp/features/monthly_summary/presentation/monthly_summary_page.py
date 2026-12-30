@@ -600,7 +600,7 @@ def build_monthly_summary_view(
                 )
 
     def _on_mode_change(e):
-        state["mode"] = e.control.selected[0]
+        state["mode"] = next(iter(e.control.selected))
         _save_monthly_state()
         _refresh_grid()
         _refresh_summary()

@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+from typing import Annotated
 
 import flet as ft
 
@@ -23,10 +24,10 @@ class NoteEditor(ft.LayoutControl):
     nothing is selected, like a word processor.
     """
 
-    value: str = ""
+    value: Annotated[str, ft.ClientPolicy.WRITABLE] = ""
     """Body as a Quill Delta, JSON-encoded. Kept in sync while typing."""
 
-    title: str = ""
+    title: Annotated[str, ft.ClientPolicy.WRITABLE] = ""
     """Title text. Kept in sync while typing."""
 
     header: ft.Control | None = None

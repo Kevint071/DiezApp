@@ -5,7 +5,7 @@ description = "Add to calculate the total of a bill"
 readme = "README.md"
 requires-python = ">=3.14"
 dependencies = [
-    "flet>=1.0.4",
+    "flet==1.2.2",
     "flet-note-editor",
     "fpdf2>=2.8.3",
     "httpx>=0.28.0",
@@ -50,9 +50,9 @@ host = "oauth2redirect"
 
 [dependency-groups]
 dev = [
-    "flet-cli>=1.0.4",
-    "flet-desktop>=1.0.4",
-    "flet-web>=1.0.4",
+    "flet-cli==1.2.2",
+    "flet-desktop==1.2.2",
+    "flet-web==1.2.2",
     "playwright>=1.62.0",
     "pytest>=9.1.1",
     "ruff>=0.16.1",

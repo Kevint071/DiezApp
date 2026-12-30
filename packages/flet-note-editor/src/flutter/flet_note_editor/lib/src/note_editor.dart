@@ -4,10 +4,12 @@ import 'dart:math' as math;
 
 import 'package:flet/flet.dart';
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_quill/flutter_quill.dart';
 import 'package:flutter_quill/quill_delta.dart';
+
+import 'sdk_material.dart';
 
 part 'ledger.dart';
 
@@ -794,6 +796,9 @@ class _NoteEditorControlState extends State<NoteEditorControl> {
       config: QuillEditorConfig(
         scrollable: false,
         padding: EdgeInsets.zero,
+        // The menu lives in the overlay, outside the editor's SdkMaterial.
+        contextMenuBuilder: (context, state) => _sdk(colors,
+            QuillRawEditorConfig.defaultContextMenuBuilder(context, state)),
         placeholder: control.getString("placeholder"),
         textCapitalization: TextCapitalization.sentences,
         customStyles: _styles(colors),
@@ -821,7 +826,7 @@ class _NoteEditorControlState extends State<NoteEditorControl> {
       key: _editorAreaKey,
       clipBehavior: Clip.none,
       children: [
-        editor,
+        _sdk(colors, editor),
         ValueListenableBuilder<double?>(
           valueListenable: _dropLine,
           builder: (context, y, _) => y == null
@@ -875,6 +880,13 @@ class _NoteEditorControlState extends State<NoteEditorControl> {
       ),
     );
   }
+
+  Widget _sdk(_Palette colors, Widget child) => SdkMaterial(
+        brightness: Theme.of(context).brightness,
+        accent: colors.accent,
+        surface: colors.bar,
+        child: child,
+      );
 
   DefaultStyles _styles(_Palette colors) {
     final base = TextStyle(

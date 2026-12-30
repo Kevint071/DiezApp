@@ -2,8 +2,9 @@ import 'dart:convert';
 
 import 'package:flet/flet.dart';
 import 'package:flet_note_editor/src/note_editor.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/material.dart' as sdk;
 import 'package:flutter_quill/flutter_quill.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -411,5 +412,27 @@ void main() {
       expect(find.text('T 2'), findsOneWidget);
       await _close(tester);
     });
+  });
+
+  // flutter_quill draws with the SDK's Material, which a Flet app (material_ui)
+  // does not provide.
+  testWidgets('the copy menu draws, in the app colours', (tester) async {
+    final quill = await _open(tester, [_text('hola mundo\n')]);
+    await tester.tap(find.byType(QuillEditor));
+    quill.updateSelection(
+        const TextSelection(baseOffset: 0, extentOffset: 4),
+        ChangeSource.local);
+    await tester.pump();
+    tester
+        .state<QuillRawEditorState>(find.byType(QuillRawEditor))
+        .showToolbar();
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('Copy'), findsOneWidget);
+    final editor = tester.element(find.byType(QuillEditor));
+    expect(sdk.Theme.of(editor).colorScheme.primary,
+        Theme.of(editor).colorScheme.primary);
+    await _close(tester);
   });
 }
