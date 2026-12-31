@@ -218,7 +218,7 @@ private fun CalculationList(detail: String, range: Pair<LocalDate, LocalDate>?) 
         }
         if (range != null) {
             // Del más antiguo al más nuevo, con un solo mes en memoria cada vez.
-            ExportButton {
+            ExportButton(range) {
                 months.asReversed().asSequence()
                     .flatMap { app.container.calculations.ofMonth(it.month).asReversed() }
             }
@@ -235,7 +235,7 @@ private fun Modifier.folding(fold: Fold) = clipToBounds().layout { measurable, c
 }
 
 @Composable
-private fun ExportButton(calculations: () -> Sequence<Calculation>) {
+private fun ExportButton(range: Pair<LocalDate, LocalDate>, calculations: () -> Sequence<Calculation>) {
     val app = LocalApp.current
     val context = LocalContext.current
     var exporting by remember { mutableStateOf(false) }
@@ -249,7 +249,7 @@ private fun ExportButton(calculations: () -> Sequence<Calculation>) {
                     try {
                         val file = withContext(Dispatchers.IO) {
                             // Al salir de la pantalla deja de escribir.
-                            writeCalculationsPdf(context.cacheDir, calculations().onEach { ensureActive() })
+                            writeCalculationsPdf(context.cacheDir, calculations().onEach { ensureActive() }, range)
                         }
                         shareFile(context, file, "application/pdf", "Exportar cálculos")
                     } catch (_: IOException) {

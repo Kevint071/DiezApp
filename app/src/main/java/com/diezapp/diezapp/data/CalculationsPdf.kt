@@ -7,6 +7,8 @@ import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.OutputStream
 import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
 import java.util.Locale
 import java.util.zip.DeflaterOutputStream
 
@@ -169,10 +171,18 @@ internal fun writePdf(out: OutputStream, calculations: Sequence<Calculation>) {
     objects.finish()
 }
 
-/** [calculations] del más antiguo al más nuevo. */
-fun writeCalculationsPdf(cacheDir: File, calculations: Sequence<Calculation>, today: LocalDate = LocalDate.now()): File {
+private val STAMP = DateTimeFormatter.ofPattern("uuuu-MM-dd_HHmm", Locale.US)
+
+/** [calculations] del más antiguo al más nuevo; el nombre dice cuándo se creó y qué días contiene. */
+fun writeCalculationsPdf(
+    cacheDir: File,
+    calculations: Sequence<Calculation>,
+    range: Pair<LocalDate, LocalDate>,
+    now: LocalDateTime = LocalDateTime.now(),
+): File {
     val directory = File(cacheDir, "share").apply { mkdirs() }
-    return File(directory, "diezmos_$today.pdf").apply {
+    val (from, to) = range
+    return File(directory, "diezmos_${now.format(STAMP)}_${from}_$to.pdf").apply {
         outputStream().buffered().use { writePdf(it, calculations) }
     }
 }
