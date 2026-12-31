@@ -1,0 +1,48 @@
+name: Build APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write # crear la release
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "25" # el de gradle/gradle-daemon-jvm.properties
+          cache: gradle
+
+      # app/build.gradle.kts lee la firma de keys/, que no está en git.
+      - name: Preparar la firma
+        env:
+          KEYSTORE_B64: ${{ secrets.DIEZAPP_KEYSTORE_B64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.DIEZAPP_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_B64" ] || [ -z "$KEYSTORE_PASSWORD" ]; then
+            echo "::error::Faltan los secrets DIEZAPP_KEYSTORE_B64 y DIEZAPP_KEYSTORE_PASSWORD"
+            exit 1
+          fi
+          mkdir keys
+          echo "$KEYSTORE_B64" | base64 -di > keys/diezapp-release.jks
+          printf '%s' "$KEYSTORE_PASSWORD" > keys/keystore.password
+
+      - name: Compilar el APK
+        run: bash gradlew :app:assembleRelease
+
+      - name: Publicar como prelanzamiento
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp app/build/outputs/apk/release/app-release.apk DiezApp.apk
+          gh release create "apk-$GITHUB_RUN_NUMBER" DiezApp.apk \
+            --prerelease --target "$GITHUB_SHA" \
+            --title "DiezApp APK #$GITHUB_RUN_NUMBER" \
+            --notes "Build desde $GITHUB_REF_NAME ($GITHUB_SHA)"
