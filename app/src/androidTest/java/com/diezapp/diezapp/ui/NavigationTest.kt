@@ -261,7 +261,7 @@ class NavigationTest {
             "user":{"emailAddress":"u@x.com"}}"""
         send = {
             if ("/upload/" in it.url) {
-                it.onSent(it.body!!.size / 2)
+                it.onSent((it.length / 2).toInt())
                 finish.await(20, TimeUnit.SECONDS)
             }
             HttpResponse(200, answer.encodeToByteArray())
@@ -420,7 +420,10 @@ class NavigationTest {
     @Test
     fun aDriveCopyCanReplaceOnlyTheNotes() {
         lateinit var backup: ByteArray
-        send = { HttpResponse(200, backup) }
+        send = {
+            it.destination?.writeBytes(backup)
+            HttpResponse(200, ByteArray(0))
+        }
         compose.runOnIdle {
             container.calculations.add(1000.0, 10)
             val note = Note("n1", "Vieja", "Texto", "2026-08-17T10:00:00-05:00")

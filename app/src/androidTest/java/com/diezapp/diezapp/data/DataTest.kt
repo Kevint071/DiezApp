@@ -38,6 +38,7 @@ import java.io.File
 import java.time.LocalDate
 import java.time.OffsetDateTime
 import java.time.YearMonth
+import kotlin.concurrent.thread
 
 /** Los tests de Python de la capa de datos, sobre el SQLite de Android. */
 @RunWith(AndroidJUnit4::class)
@@ -526,6 +527,27 @@ class DataTest {
         assertEquals(ConflictSet<Note>(), store.load())
     }
 
+    /** Se cuentan en varias pantallas, y el bloque puede llevar miles de notas nuevas. */
+    @Test
+    fun countingPendingConflictsDoesNotReadThem() {
+        val store = ConflictStore.notes(db)
+        store.save(ConflictSet(listOf(Conflict(note("1"), note("1", "otro")))))
+        db.sql.execSQL("UPDATE pending_conflicts SET payload = 'ilegible' WHERE kind = 'notes'")
+        assertEquals(1, store.count())
+        // Al no poder leerlos deja de contarlos: nada queda bloqueado por conflictos que no se ven.
+        assertEquals(ConflictSet<Note>(), store.load())
+        assertEquals(0, store.count())
+    }
+
+    /** Los que dejó pendientes una versión anterior no tienen el número aparte. */
+    @Test
+    fun conflictsSavedWithoutANumberStillCount() {
+        val store = ConflictStore.notes(db)
+        store.save(ConflictSet(listOf(Conflict(note("1"), note("1", "otro")))))
+        db.sql.delete("pending_conflicts", "kind <> 'notes'", null)
+        assertEquals(1, store.count())
+    }
+
     @Test
     fun backupRoundTrip() {
         val file = File(dir, "backup.db")
@@ -534,8 +556,9 @@ class DataTest {
             note("note-1").copy(format = "[{\"k\":\"h1\"}]", color = "yellow"),
             note("note-2"),
         )
-        BackupFile.exportCalculations(file, calcs)
-        BackupFile.exportNotes(file, saved)
+        db.importBackup(BackupContent(calcs, saved), ImportMode.REPLACE)
+        // Dos veces sobre el mismo archivo: la segunda lo sustituye.
+        repeat(2) { BackupFile.export(db, file) }
         assertEquals(calcs, BackupFile.readCalculations(file))
         assertEquals(saved, BackupFile.readNotes(file))
         assertEquals(false, File("${file.path}-wal").exists())
@@ -546,6 +569,30 @@ class DataTest {
             }
             assertEquals(listOf("calculations", "notes"), tables)
         }
+    }
+
+    @Test
+    fun exportNeitherWaitsForWhoIsWritingNorTakesUnfinishedWrites() {
+        val file = File(dir, "backup.db")
+        notes.add("guardada")
+        db.sql.transaction {
+            notes.add("a medias")
+            val export = thread { BackupFile.export(db, file) }
+            export.join(10_000)
+            assertEquals("la exportación se quedó esperando", false, export.isAlive)
+        }
+        assertEquals(listOf("guardada"), BackupFile.readNotes(file).map { it.content })
+    }
+
+    /** Las filas viejas con huecos se restauran igual que se leen en la app. */
+    @Test
+    fun exportKeepsOldRowsWithMissingValues() {
+        val file = File(dir, "backup.db")
+        db.sql.execSQL("INSERT INTO calculations (id, amount) VALUES ('viejo', 5)")
+        db.sql.execSQL("INSERT INTO notes (id, content) VALUES ('vieja', 'solo texto')")
+        BackupFile.export(db, file)
+        assertEquals(calculations.list(), BackupFile.readCalculations(file))
+        assertEquals(notes.list(), BackupFile.readNotes(file))
     }
 
     @Test
@@ -580,8 +627,9 @@ class DataTest {
     @Test
     fun mangledBackupsOnlyFailAsInvalid() {
         val good = File(dir, "good.db")
-        BackupFile.exportCalculations(good, listOf(calc("1"), calc("2")))
-        BackupFile.exportNotes(good, listOf(note("a", "x".repeat(9000))))
+        val content = BackupContent(listOf(calc("1"), calc("2")), listOf(note("a", "x".repeat(9000))))
+        db.importBackup(content, ImportMode.REPLACE)
+        BackupFile.export(db, good)
         val bytes = good.readBytes()
         val random = kotlin.random.Random(10)
         val file = File(dir, "mangled.db")
@@ -610,7 +658,8 @@ class DataTest {
     @Test
     fun nonUtf8SchemaIsRejectedWithoutCrashing() {
         val file = File(dir, "schema.db")
-        BackupFile.exportCalculations(file, listOf(calc("1")))
+        db.importBackup(BackupContent(listOf(calc("1"))), ImportMode.REPLACE)
+        BackupFile.export(db, file)
         val bytes = file.readBytes()
         bytes[String(bytes, Charsets.ISO_8859_1).indexOf("calculations") + 9] = 0x97.toByte()
         file.writeBytes(bytes)

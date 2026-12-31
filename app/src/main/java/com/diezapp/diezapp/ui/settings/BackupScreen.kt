@@ -537,15 +537,11 @@ private fun rememberFileCopy(): (save: Boolean) -> Unit {
         scope.launch {
             val file = try {
                 withContext(Dispatchers.IO) {
-                    val calculations = app.container.calculations.list()
-                    val notes = app.container.notes.list()
-                    if (calculations.isEmpty() && notes.isEmpty()) return@withContext null
+                    if (!app.container.database.hasContent()) return@withContext null
                     // La carpeta que `FileProvider` deja compartir.
                     val directory = File(context.cacheDir, "share").apply { mkdirs() }
                     File(directory, BACKUP_NAME.format(LocalDateTime.now())).also {
-                        it.delete()
-                        BackupFile.exportCalculations(it, calculations)
-                        BackupFile.exportNotes(it, notes)
+                        BackupFile.export(app.container.database, it)
                     }
                 }
             } finally {

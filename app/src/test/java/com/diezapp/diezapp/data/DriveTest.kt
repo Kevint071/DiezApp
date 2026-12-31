@@ -9,9 +9,11 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.yield
 import kotlinx.serialization.json.JsonArray
+import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 import java.io.IOException
@@ -130,6 +132,115 @@ class DriveTest {
             assertEquals(200, httpSend(HttpRequest("POST", url, body = body, onSent = { sent += it })).status)
         }
         assertEquals(listOf(65536, 131072, 196608, 200_000), sent)
+    }
+
+    /** Con copias grandes, tener el archivo entero en memoria cierra la app. */
+    @Test
+    fun uploadingDoesNotLoadTheFileIntoMemory() {
+        val file = File.createTempFile("copia", ".db").apply { deleteOnExit(); writeBytes(ByteArray(1 shl 20)) }
+        var sent: HttpRequest? = null
+        DriveApi { sent = it; HttpResponse(200, """{"id":"x"}""".encodeToByteArray()) }
+            .upload("t", "f", file, "copia.db")
+        assertTrue("en memoria: ${sent!!.body!!.size} bytes", sent!!.body!!.size < 1_000)
+    }
+
+    /** Lo que llega por la red, byte a byte: los datos de Drive, el archivo entero y el cierre. */
+    @Test(timeout = 20_000)
+    fun theUploadArrivesWithTheWholeFile() {
+        val content = kotlin.random.Random(10).nextBytes(200_000)
+        val file = File.createTempFile("copia", ".db").apply { deleteOnExit(); writeBytes(content) }
+        var received = ByteArray(0)
+        var progress = 0 to 0
+        ServerSocket(0).use { server ->
+            val reader = thread {
+                server.accept().use { socket ->
+                    val input = socket.getInputStream().buffered()
+                    var head = ""
+                    while (!head.endsWith("\r\n\r\n")) head += input.read().toChar()
+                    val length = Regex("(?i)content-length: (\\d+)").find(head)!!.groupValues[1].toInt()
+                    received = ByteArray(length)
+                    java.io.DataInputStream(input).readFully(received)
+                    val answer = """{"id":"x"}"""
+                    socket.getOutputStream().write(
+                        "HTTP/1.1 200 OK\r\nContent-Length: ${answer.length}\r\n\r\n$answer".encodeToByteArray(),
+                    )
+                }
+            }
+            val url = "http://127.0.0.1:${server.localPort}"
+            val api = DriveApi { r ->
+                httpSend(HttpRequest(r.method, url, r.headers, r.body, r.timeoutSeconds, r.onSent, r.file, r.tail))
+            }
+            assertEquals("x", api.upload("t", "f", file, "copia.db") { sent, total -> progress = sent to total })
+            reader.join()
+        }
+        val head = "--diezapp_backup_boundary\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n" +
+            """{"name":"copia.db","parents":["f"]}""" + "\r\n" +
+            "--diezapp_backup_boundary\r\nContent-Type: application/octet-stream\r\n\r\n"
+        val expected = head.encodeToByteArray() + content + "\r\n--diezapp_backup_boundary--".encodeToByteArray()
+        assertArrayEquals(expected, received)
+        assertEquals(expected.size to expected.size, progress)
+    }
+
+    /** Sirve [status] y [content] una vez, con un [DriveApi] que habla con ese servidor. */
+    private fun served(status: String, content: ByteArray, block: (DriveApi, () -> HttpResponse) -> Unit) {
+        ServerSocket(0).use { server ->
+            thread {
+                server.accept().use { socket ->
+                    val input = socket.getInputStream().buffered()
+                    var head = ""
+                    while (!head.endsWith("\r\n\r\n")) head += input.read().toChar()
+                    val output = socket.getOutputStream()
+                    output.write("HTTP/1.1 $status\r\nContent-Length: ${content.size}\r\n\r\n".encodeToByteArray())
+                    output.write(content)
+                }
+            }
+            val url = "http://127.0.0.1:${server.localPort}"
+            var answered: HttpResponse? = null
+            val api = DriveApi { r ->
+                httpSend(HttpRequest(r.method, url, r.headers, r.body, r.timeoutSeconds, destination = r.destination))
+                    .also { answered = it }
+            }
+            block(api) { answered!! }
+        }
+    }
+
+    private fun emptyFolder() = java.nio.file.Files.createTempDirectory("descarga").toFile().apply { deleteOnExit() }
+
+    @Test(timeout = 20_000)
+    fun downloadingDoesNotLoadTheCopyIntoMemory() {
+        val content = kotlin.random.Random(10).nextBytes(200_000)
+        val folder = emptyFolder()
+        val target = File(folder, "copia.db")
+        served("200 OK", content) { api, answered ->
+            api.download("t", "f", target)
+            assertEquals("bytes en memoria", 0, answered().body.size)
+        }
+        assertArrayEquals(content, target.readBytes())
+        assertEquals(listOf("copia.db"), folder.list()!!.toList())
+    }
+
+    @Test(timeout = 20_000)
+    fun aRefusedDownloadSaysWhyAndWritesNothing() {
+        val folder = emptyFolder()
+        val answer = """{"error":{"message":"No existe","errors":[{"reason":"notFound"}]}}"""
+        served("404 Not Found", answer.encodeToByteArray()) { api, _ ->
+            val error = assertThrows(DriveException::class.java) { api.download("t", "f", File(folder, "copia.db")) }
+            assertEquals("404 notFound: No existe", error.describe())
+        }
+        assertEquals(emptyList<String>(), folder.list()!!.toList())
+    }
+
+    @Test
+    fun aCutDownloadLeavesThePreviousCopyAlone() {
+        val folder = emptyFolder()
+        val target = File(folder, "copia.db").apply { writeText("la de antes") }
+        val api = DriveApi { r ->
+            r.destination!!.writeText("a medias")
+            throw IOException("se cortó")
+        }
+        assertThrows(DriveException::class.java) { api.download("t", "f", target) }
+        assertEquals("la de antes", target.readText())
+        assertEquals(listOf("copia.db"), folder.list()!!.toList())
     }
 
     @Test

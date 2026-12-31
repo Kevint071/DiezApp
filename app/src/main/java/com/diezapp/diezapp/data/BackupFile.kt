@@ -1,6 +1,5 @@
 package com.diezapp.diezapp.data
 
-import android.content.ContentValues
 import android.database.Cursor
 import android.database.sqlite.SQLiteDatabase
 import androidx.core.database.sqlite.transaction
@@ -18,32 +17,35 @@ private val SNAPSHOT_NAME = DateTimeFormatter.ofPattern("'backup_'uuuuMMdd_HHmms
 
 /** Las copias `.db` que la app exporta e importa, con el mismo formato que la app Flet. */
 object BackupFile {
-    fun exportCalculations(file: File, calculations: List<Calculation>) = export(
-        file,
-        "calculations",
-        "id TEXT PRIMARY KEY, created_at TEXT, amount REAL, envio_21 REAL, restante REAL, " +
-            "fondo_local REAL, sostenimiento REAL, fund_percentage INTEGER, updated_at TEXT",
-        calculations.map { it.toValues() },
-    )
-
-    fun exportNotes(file: File, notes: List<Note>) = export(
-        file,
-        "notes",
-        "id TEXT PRIMARY KEY, title TEXT, content TEXT, created_at TEXT, updated_at TEXT, " +
-            "format TEXT, color TEXT",
-        notes.map { it.toValues() },
-    )
-
-    private fun export(file: File, table: String, columns: String, rows: List<ContentValues>) {
+    /**
+     * La copia .db. SQLite pasa las filas de [source] al archivo sin cargarlas en memoria. Cada tabla
+     * es una sola sentencia: sale entera de un instante y, con WAL, no frena a quien escribe.
+     */
+    fun export(source: AppDatabase, file: File) {
+        file.delete()
         openSqlite(file, create = true).use { db ->
             // Sin WAL: la copia tiene que ser un solo archivo.
             db.disableWriteAheadLogging()
-            db.transaction {
-                execSQL("DROP TABLE IF EXISTS $table")
-                execSQL("CREATE TABLE $table ($columns)")
-                rows.forEach { insertOrThrow(table, null, it) }
-            }
+            db.execSQL("ATTACH DATABASE ? AS app", arrayOf(source.file.path))
+            db.copyTable(
+                "calculations",
+                "id TEXT PRIMARY KEY, created_at TEXT, amount REAL, envio_21 REAL, restante REAL, " +
+                    "fondo_local REAL, sostenimiento REAL, fund_percentage INTEGER, updated_at TEXT",
+                CALCULATION_COLUMNS,
+            )
+            db.copyTable(
+                "notes",
+                "id TEXT PRIMARY KEY, title TEXT, content TEXT, created_at TEXT, updated_at TEXT, " +
+                    "format TEXT, color TEXT",
+                NOTE_COLUMNS,
+            )
         }
+    }
+
+    private fun SQLiteDatabase.copyTable(table: String, schema: String, columns: List<String>) {
+        val names = columns.joinToString()
+        execSQL("CREATE TABLE $table ($schema)")
+        execSQL("INSERT INTO $table ($names) SELECT $names FROM app.$table ORDER BY sort_index")
     }
 
     /** [file] tiene que ser una copia privada: SQLite puede escribir en él al abrirlo. */
@@ -103,6 +105,8 @@ fun AppDatabase.snapshot(directory: File, now: LocalDateTime = LocalDateTime.now
             // Se vuelca el WAL dentro de la copia.
             copy.disableWriteAheadLogging()
             copy.select("PRAGMA journal_mode = DELETE") { it.getString(0) }
+            // Sin esperar al disco: es una copia temporal, y con la espera el VACUUM tarda muchísimo.
+            copy.execSQL("PRAGMA synchronous = OFF")
             copy.execSQL("UPDATE gdrive_accounts SET access_token = NULL, refresh_token = NULL")
             // La copia lleva las tablas de Flet, sin `moment`, `preview` ni sus índices.
             copy.transaction {

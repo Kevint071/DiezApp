@@ -10,9 +10,12 @@ import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.put
 import java.io.File
 import java.io.IOException
+import java.io.InputStream
+import java.io.SequenceInputStream
 import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
+import java.util.Collections
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 
@@ -38,9 +41,22 @@ class HttpRequest(
     val headers: Map<String, String> = emptyMap(),
     val body: ByteArray? = null,
     val timeoutSeconds: Int = TIMEOUT,
-    /** Los bytes de [body] enviados hasta el momento, según salen. */
+    /** Los bytes enviados hasta el momento, según salen. */
     val onSent: (Int) -> Unit = {},
-)
+    /** Si va, se envían [body], este archivo y [tail]; el archivo se lee por trozos. */
+    val file: File? = null,
+    val tail: ByteArray = ByteArray(0),
+    /** Si va y la respuesta es buena, el cuerpo se guarda aquí y no en memoria. */
+    val destination: File? = null,
+) {
+    val length: Long get() = (body?.size ?: 0) + (file?.length() ?: 0) + tail.size
+
+    fun open(): InputStream {
+        val head = (body ?: ByteArray(0)).inputStream()
+        val file = file ?: return head
+        return SequenceInputStream(Collections.enumeration(listOf(head, file.inputStream(), tail.inputStream())))
+    }
+}
 
 class HttpResponse(val status: Int, val body: ByteArray) {
     val ok get() = status in 200..299
@@ -58,34 +74,62 @@ fun httpSend(request: HttpRequest): HttpResponse {
         // Una redirección no puede llevarse el token a otro sitio.
         connection.instanceFollowRedirects = false
         request.headers.forEach(connection::setRequestProperty)
-        request.body?.let { body ->
+        if (request.body != null) {
             connection.doOutput = true
-            connection.setFixedLengthStreamingMode(body.size)
-            connection.send(body, request.timeoutSeconds, request.onSent)
+            connection.setFixedLengthStreamingMode(request.length)
+            connection.send(request)
         }
         val status = connection.responseCode
         val stream = if (status < 400) connection.inputStream else connection.errorStream
+        val destination = request.destination?.takeIf { status in 200..299 }
+        if (destination != null) {
+            stream.use { it.saveTo(destination) }
+            return HttpResponse(status, ByteArray(0))
+        }
         return HttpResponse(status, stream?.use { it.readBytes() } ?: ByteArray(0))
     } finally {
         connection.disconnect()
     }
 }
 
+/** Un fallo al escribir (no queda espacio) no es un fallo de la red, y se dice aparte. */
+private fun InputStream.saveTo(file: File) {
+    fun <T> writing(block: () -> T): T = try {
+        block()
+    } catch (_: IOException) {
+        throw DriveException("No se pudo guardar la copia en este dispositivo")
+    }
+    writing { file.outputStream() }.use { output ->
+        val chunk = ByteArray(CHUNK)
+        while (true) {
+            val size = read(chunk)
+            if (size < 0) break
+            writing { output.write(chunk, 0, size) }
+        }
+    }
+}
+
 /**
  * `HttpURLConnection` no limita el tiempo de envío: si la red se corta a medias, se queda colgado
- * para siempre. Si un trozo no avanza en [timeoutSeconds], se corta la conexión.
+ * para siempre. Si un trozo no avanza en el tiempo de la petición, se corta la conexión.
  */
-private fun HttpURLConnection.send(body: ByteArray, timeoutSeconds: Int, onSent: (Int) -> Unit) {
-    fun arm() = watchdog.schedule(::disconnect, timeoutSeconds.toLong(), TimeUnit.SECONDS)
+private fun HttpURLConnection.send(request: HttpRequest) {
+    fun arm() = watchdog.schedule(::disconnect, request.timeoutSeconds.toLong(), TimeUnit.SECONDS)
     var alarm = arm()
     try {
-        outputStream.use { output ->
-            for (start in body.indices step CHUNK) {
-                val size = minOf(CHUNK, body.size - start)
-                output.write(body, start, size)
-                alarm.cancel(false)
-                alarm = arm()
-                onSent(start + size)
+        request.open().use { input ->
+            outputStream.use { output ->
+                val chunk = ByteArray(CHUNK)
+                var sent = 0
+                while (true) {
+                    val size = input.read(chunk)
+                    if (size < 0) break
+                    output.write(chunk, 0, size)
+                    alarm.cancel(false)
+                    alarm = arm()
+                    sent += size
+                    request.onSent(sent)
+                }
             }
         }
     } finally {
@@ -134,6 +178,9 @@ class DriveApi(private val send: HttpSend = ::httpSend) {
         body: ByteArray? = null,
         contentType: String = "application/json",
         timeout: Int = TIMEOUT,
+        file: File? = null,
+        tail: ByteArray = ByteArray(0),
+        destination: File? = null,
         onSent: (Int) -> Unit = {},
     ): HttpResponse {
         val headers = buildMap {
@@ -141,7 +188,9 @@ class DriveApi(private val send: HttpSend = ::httpSend) {
             if (body != null) put("Content-Type", contentType)
         }
         val response = try {
-            send(HttpRequest(method, url, headers, body, timeout, onSent))
+            send(HttpRequest(method, url, headers, body, timeout, onSent, file, tail, destination))
+        } catch (error: DriveException) {
+            throw error
         } catch (_: IOException) {
             throw DriveException("No se pudo conectar con Google Drive")
         }
@@ -248,7 +297,14 @@ class DriveApi(private val send: HttpSend = ::httpSend) {
 
     fun download(token: String, fileId: String, destination: File) {
         val url = "$FILES/${encode(fileId)}?alt=media"
-        destination.writeBytes(call(token, "GET", url, timeout = TRANSFER_TIMEOUT).body)
+        // Se baja aparte: si se corta a medias, lo que hubiera en [destination] sigue entero.
+        val partial = File("${destination.path}.part")
+        try {
+            call(token, "GET", url, timeout = TRANSFER_TIMEOUT, destination = partial)
+            if (!partial.renameTo(destination)) throw DriveException("No se pudo guardar la copia en este dispositivo")
+        } finally {
+            partial.delete()
+        }
     }
 
     fun upload(
@@ -264,7 +320,9 @@ class DriveApi(private val send: HttpSend = ::httpSend) {
         }
         val head = "--$BOUNDARY\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n$metadata\r\n" +
             "--$BOUNDARY\r\nContent-Type: application/octet-stream\r\n\r\n"
-        val body = head.encodeToByteArray() + file.readBytes() + "\r\n--$BOUNDARY--".encodeToByteArray()
+        val body = head.encodeToByteArray()
+        val tail = "\r\n--$BOUNDARY--".encodeToByteArray()
+        val total = body.size + file.length().toInt() + tail.size
         return call(
             token,
             "POST",
@@ -272,7 +330,9 @@ class DriveApi(private val send: HttpSend = ::httpSend) {
             body,
             "multipart/related; boundary=$BOUNDARY",
             TRANSFER_TIMEOUT,
-        ) { onSent(it, body.size) }.json().require("id")
+            file,
+            tail,
+        ) { onSent(it, total) }.json().require("id")
     }
 
     /** Un token de acceso nuevo desde el backend; null si no se pudo. */

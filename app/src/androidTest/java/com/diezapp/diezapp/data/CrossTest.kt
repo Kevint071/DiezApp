@@ -46,8 +46,7 @@ class CrossTest {
                 assertEquals("$name notas", expected.notes, notes)
 
                 val export = File(out, "$name-kotlin.db")
-                BackupFile.exportCalculations(export, calculations)
-                BackupFile.exportNotes(export, notes)
+                BackupFile.export(db, export)
                 db.snapshot(out).renameTo(File(out, "$name-snapshot.db"))
             }
         }
