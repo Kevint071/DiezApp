@@ -330,13 +330,13 @@ private fun MessageState(
 }
 
 @Composable
-internal fun RetryButton(onClick: () -> Unit) {
+internal fun RetryButton(label: String = "Reintentar", onClick: () -> Unit) {
     DiezButton(
         onClick,
         container = MaterialTheme.colorScheme.secondaryContainer,
         content = MaterialTheme.colorScheme.onSecondaryContainer,
     ) {
         Icon(Icons.Filled.Refresh, null, Modifier.size(18.dp))
-        Text("Reintentar")
+        Text(label)
     }
 }

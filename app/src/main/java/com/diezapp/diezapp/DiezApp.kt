@@ -25,7 +25,7 @@ import java.io.File
 
 /** `dependencies.py`, a mano. Crece según lo pidan las pantallas. */
 class AppContainer(
-    databaseFile: File,
+    private val databaseFile: File,
     cacheDirectory: File = databaseFile.absoluteFile.parentFile!!,
     send: HttpSend = ::httpSend,
 ) {
@@ -47,10 +47,16 @@ class AppContainer(
         listAccounts = driveAccounts::list,
         snapshot = { database.snapshot(cacheDirectory) },
         token = { freshToken(it, driveAccounts, driveApi) },
-        upload = { token, folderId, file, onSent -> driveApi.upload(token, folderId, file, file.name, onSent) },
+        upload = { token, folderId, file, onSent ->
+            driveApi.requireSpace(token, file.length())
+            driveApi.upload(token, folderId, file, file.name, onSent)
+        },
         writeHistory = backupHistory::save,
         saveSuccessAt = { settings.lastBackupAt = it },
     )
+
+    /** Lo que ocupará más o menos una copia, en bytes. */
+    val copySize get() = databaseFile.length()
 
     /** Para lo que sigue aunque se salga de la pantalla: copias y descargas. */
     val background = CoroutineScope(SupervisorJob() + Dispatchers.IO)

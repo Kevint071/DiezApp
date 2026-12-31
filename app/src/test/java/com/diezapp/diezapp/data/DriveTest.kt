@@ -1,6 +1,7 @@
 package com.diezapp.diezapp.data
 
 import com.diezapp.diezapp.domain.DriveAccount
+import com.diezapp.diezapp.domain.formatBytes
 import com.diezapp.diezapp.domain.formatInterval
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.async
@@ -39,7 +40,22 @@ class DriveTest {
         val error = assertThrows(DriveException::class.java) { api.folder("t", "x") }
         assertEquals("404 notFound: No existe", error.describe())
         val offline = DriveApi { throw IOException("sin red") }
-        assertNull(assertThrows(DriveException::class.java) { offline.email("t") }.status)
+        assertNull(assertThrows(DriveException::class.java) { offline.about("t") }.status)
+    }
+
+    @Test
+    fun theAccountTellsItsFreeSpaceUnlessItHasNoLimit() {
+        fun storage(quota: String) = DriveApi {
+            HttpResponse(200, """{"user":{"emailAddress":"u@x.com"}$quota}""".encodeToByteArray())
+        }.about("t").storage
+        val some = storage(""","storageQuota":{"limit":"16106127360","usage":"2899102925"}""")!!
+        assertEquals("12,3 GB", formatBytes("${some.free}"))
+        assertEquals("15 GB", formatBytes("${some.limit}"))
+        assertEquals("2 TB", formatBytes("${2L shl 40}"))
+        // Pasarse del límite es no tener nada libre.
+        assertEquals(0L, storage(""","storageQuota":{"limit":"10","usage":"20"}""")!!.free)
+        assertNull(storage(""","storageQuota":{"usage":"20"}"""))
+        assertNull(storage(""))
     }
 
     @Test
@@ -188,6 +204,21 @@ class DriveTest {
         assertEquals(3, attempts)
         assertEquals(listOf(5, 30), waits)
         assertEquals(listOf("failed"), history)
+    }
+
+    /** Esperar no libera espacio, y antes de subir ya se sabe si cabe. */
+    @Test
+    fun aFullAccountIsNotRetried(): Unit = runBlocking {
+        val waits = mutableListOf<Int>()
+        val about = """{"user":{"emailAddress":"u@x.com"},"storageQuota":{"limit":"100","usage":"90"}}"""
+        val api = DriveApi { HttpResponse(200, about.encodeToByteArray()) }
+        api.requireSpace("t", 10)
+        val result = runner({ api.requireSpace("t", 11) }, waits).run()
+        assertEquals(BackupStatus.FAILED, result.status)
+        assertEquals(listOf("u@x.com"), result.full)
+        assertEquals(emptyList<Int>(), waits)
+        // Si no se puede saber, que decida la subida.
+        DriveApi { throw IOException("sin red") }.requireSpace("t", 11)
     }
 
     @Test

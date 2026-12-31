@@ -337,7 +337,7 @@ class FolderPicker(
                     color = colors.onSurfaceVariant,
                     textAlign = TextAlign.Center,
                 )
-                RetryButton(::reload)
+                RetryButton(onClick = ::reload)
             }
             else -> Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 if (list.isEmpty()) {

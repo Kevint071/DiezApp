@@ -123,13 +123,18 @@ fun ScrollPage(
     }
 }
 
-/** El vacío de una pantalla: dibujo, título y explicación, algo por encima del centro. */
+/** El vacío de una pantalla: dibujo, título y explicación, algo por encima del centro; con [action], menos. */
 @Composable
-fun EmptyState(title: String, message: String? = null, art: @Composable () -> Unit) {
+fun EmptyState(
+    title: String,
+    message: String? = null,
+    action: (@Composable () -> Unit)? = null,
+    art: @Composable () -> Unit,
+) {
     Column(
         // Si no cabe, como en horizontal, se desplaza.
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 32.dp, vertical = 24.dp),
-        verticalArrangement = Arrangement.aligned(BiasAlignment.Vertical(-0.3f)),
+        verticalArrangement = Arrangement.aligned(BiasAlignment.Vertical(if (action == null) -0.3f else -0.22f)),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         art()
@@ -138,6 +143,10 @@ fun EmptyState(title: String, message: String? = null, art: @Composable () -> Un
         if (message != null) {
             Spacer(Modifier.height(6.dp))
             Text(message, color = Diez.colors.onSurfaceVariant, textAlign = TextAlign.Center)
+        }
+        if (action != null) {
+            Spacer(Modifier.height(20.dp))
+            action()
         }
     }
 }

@@ -30,10 +30,14 @@ fun parseAmount(text: String?): Double? =
 
 fun formatBytes(size: String?): String {
     val bytes = size?.trim()?.toLongOrNull() ?: return "Tamaño desconocido"
+    fun inUnits(unit: Long) = BigDecimal(bytes / unit.toDouble()).setScale(1, RoundingMode.HALF_EVEN)
+        .toPlainString().replace('.', ',')
     return when {
         bytes < 1024 -> "$bytes B"
-        bytes < 1024 * 1024 -> "${maxOf(1, bytes / 1024)} KB"
-        else -> BigDecimal(bytes / (1024.0 * 1024)).setScale(1, RoundingMode.HALF_EVEN)
-            .toPlainString().replace('.', ',') + " MB"
+        bytes < 1L shl 20 -> "${maxOf(1, bytes / 1024)} KB"
+        bytes < 1L shl 30 -> "${inUnits(1L shl 20)} MB"
+        // «15 GB», como lo escribe Google, y no «15,0 GB».
+        bytes < 1L shl 40 -> "${inUnits(1L shl 30).removeSuffix(",0")} GB"
+        else -> "${inUnits(1L shl 40).removeSuffix(",0")} TB"
     }
 }

@@ -5,18 +5,21 @@ import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -33,6 +36,8 @@ import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.Smartphone
 import androidx.compose.material.icons.outlined.SyncProblem
+import androidx.compose.material.icons.rounded.CheckBox
+import androidx.compose.material.icons.rounded.CheckBoxOutlineBlank
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -50,7 +55,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -58,10 +65,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.diezapp.diezapp.R
 import com.diezapp.diezapp.data.BackupFile
 import com.diezapp.diezapp.data.BackupProgress
 import com.diezapp.diezapp.data.BackupStatus
+import com.diezapp.diezapp.data.BackupSummary
 import com.diezapp.diezapp.data.MIN_BACKUP_INTERVAL
+import com.diezapp.diezapp.domain.DriveAccount
 import com.diezapp.diezapp.domain.formatInterval
 import com.diezapp.diezapp.domain.inLocalZone
 import com.diezapp.diezapp.domain.relativeLabel
@@ -69,7 +79,6 @@ import com.diezapp.diezapp.ui.AppScreen
 import com.diezapp.diezapp.ui.LocalApp
 import com.diezapp.diezapp.ui.drive.BackupProgressDialog
 import com.diezapp.diezapp.ui.kit.DialogCancelButton
-import com.diezapp.diezapp.ui.kit.DialogOptionPadding
 import com.diezapp.diezapp.ui.kit.DialogPrimaryButton
 import com.diezapp.diezapp.ui.kit.Diez
 import com.diezapp.diezapp.ui.kit.DiezButton
@@ -95,7 +104,7 @@ import java.util.Locale
 private const val DB_MIME = "application/octet-stream"
 private val BACKUP_NAME = DateTimeFormatter.ofPattern("'respaldo_'uuuu_MM_dd_HH_mm_ss'.db'", Locale.US)
 
-private enum class Choice { CREATE, RESTORE, CONFLICTS }
+private enum class Choice { CREATE, ACCOUNTS, RESTORE, CONFLICTS }
 
 /** Todo lo de las copias: crearlas y restaurarlas, en Drive o en un archivo. */
 @Composable
@@ -115,21 +124,32 @@ fun BackupScreen() {
     /** Null si no se está subiendo una copia a Drive. */
     var progress by remember { mutableStateOf<BackupProgress?>(null) }
     var hidden by remember { mutableStateOf(false) }
+    /** El resultado si la copia no cabía; el diálogo lo enseña hasta que se cierra. */
+    var noSpace by remember { mutableStateOf<BackupSummary?>(null) }
 
     val saveOrShare = rememberFileCopy()
     val restoreFile = rememberRestoreFile()
 
-    fun upload() {
+    fun upload(accountIds: Set<String>) {
         progress = BackupProgress("Preparando la copia…")
         hidden = false
         // La copia sigue aunque se salga de la pantalla.
         container.background.launch {
             val result = runCatching {
-                container.driveBackup.run(ready.map { it.id }.toSet()) { progress = it }
+                container.driveBackup.run(accountIds) { progress = it }
             }.getOrNull()
             withContext(Dispatchers.Main) {
-                progress = null
                 version++
+                val full = result?.full.orEmpty().joinToString(" y ")
+                if (full.isNotEmpty() && !hidden) {
+                    noSpace = result
+                    return@withContext
+                }
+                progress = null
+                if (full.isNotEmpty()) {
+                    app.showToast("No queda espacio en Google Drive: $full", ToastKind.Error)
+                    return@withContext
+                }
                 when (result?.status) {
                     BackupStatus.SKIPPED ->
                         app.showToast(result.message ?: "No hay cuentas configuradas", ToastKind.Warning)
@@ -180,7 +200,7 @@ fun BackupScreen() {
                 )
             }
             Row(Modifier.padding(horizontal = 24.dp, vertical = 24.dp), Arrangement.spacedBy(12.dp)) {
-                val uploading = progress != null
+                val uploading = progress != null && noSpace == null
                 DiezButton(
                     { if (uploading) hidden = false else choice = Choice.CREATE },
                     container = colors.primary,
@@ -236,47 +256,88 @@ fun BackupScreen() {
         }
     }
 
-    progress?.let { if (!hidden) BackupProgressDialog(it) { hidden = true } }
+    progress?.let {
+        if (!hidden) {
+            BackupProgressDialog(it, noSpace) {
+                if (noSpace == null) {
+                    hidden = true
+                } else {
+                    progress = null
+                    noSpace = null
+                }
+            }
+        }
+    }
     val close = { choice = null }
     when (choice) {
         null -> {}
         Choice.CREATE -> OptionsDialog("Crear copia", close) {
-            DialogOption(
-                "Google Drive",
-                Icons.Outlined.Cloud,
+            DriveOption(
                 when {
                     accounts.isEmpty() -> "Conecta una cuenta primero"
                     ready.isEmpty() -> "Elige una carpeta en tu cuenta"
-                    else -> ready.joinToString(" y ") { it.email }
+                    else -> "Elige a qué cuenta exportar"
                 },
             ) {
-                close()
-                if (ready.isEmpty()) app.go(Routes.GOOGLE_DRIVE) else upload()
+                if (ready.isEmpty()) {
+                    close()
+                    app.go(Routes.GOOGLE_DRIVE)
+                } else {
+                    choice = Choice.ACCOUNTS
+                }
             }
-            DialogOption("Guardar en el teléfono", Icons.Outlined.Smartphone, "Elige dónde dejar el archivo") {
+            DialogOption("Guardar en el teléfono", Icons.Outlined.Smartphone, "Elige dónde dejar el archivo", colors.chartEnvio) {
                 close()
                 saveOrShare(true)
             }
-            DialogOption("Compartir", Icons.Outlined.Share, "Envía el archivo a otra app") {
+            DialogOption("Compartir", Icons.Outlined.Share, "Envía el archivo a otra app", colors.primary) {
                 close()
                 saveOrShare(false)
             }
         }
+        Choice.ACCOUNTS -> {
+            var picked by remember { mutableStateOf(ready.map { it.id }.toSet()) }
+            DiezDialog(
+                "Exportar a Google Drive",
+                close,
+                // Con los 12 de cada fila, las cuentas quedan a 24 como el título y entra el correo entero.
+                contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 12.dp, bottom = 8.dp),
+                actions = {
+                    DialogCancelButton("Cancelar", close)
+                    DialogPrimaryButton(
+                        "Exportar",
+                        {
+                            close()
+                            upload(picked)
+                        },
+                        enabled = picked.isNotEmpty(),
+                    )
+                },
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    ready.forEach { account ->
+                        AccountCheck(account, account.id in picked) {
+                            picked = if (it) picked + account.id else picked - account.id
+                        }
+                    }
+                }
+            }
+        }
         Choice.RESTORE -> OptionsDialog("Restaurar desde", close) {
             if (accounts.isEmpty()) {
-                DialogOption("Google Drive", Icons.Outlined.Cloud, "Conecta una cuenta primero") {
+                DriveOption("Conecta una cuenta primero") {
                     close()
                     app.go(Routes.GOOGLE_DRIVE)
                 }
             }
             accounts.forEach { account ->
-                DialogOption("Google Drive", Icons.Outlined.Cloud, account.email) {
+                DriveOption(account.email) {
                     close()
                     app.driveAccountId = account.id
                     app.go(Routes.GOOGLE_DRIVE_HISTORY)
                 }
             }
-            DialogOption("Un archivo", Icons.Outlined.FolderOpen, "Una copia guardada o que te enviaron") {
+            DialogOption("Un archivo", Icons.Outlined.FolderOpen, "Una copia guardada o que te enviaron", colors.chartFondo) {
                 close()
                 restoreFile()
             }
@@ -296,28 +357,79 @@ fun BackupScreen() {
 
 @Composable
 private fun OptionsDialog(title: String, onDismiss: () -> Unit, options: @Composable () -> Unit) {
-    DiezDialog(title, onDismiss, contentPadding = DialogOptionPadding, actions = {}) {
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) { options() }
+    // Con los 12 de cada opción, los iconos quedan a 24, alineados con el título.
+    DiezDialog(title, onDismiss, contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 12.dp, bottom = 24.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) { options() }
     }
 }
 
 @Composable
-private fun DialogOption(label: String, icon: ImageVector, subtitle: String, onClick: () -> Unit) {
+private fun DialogOption(
+    label: String,
+    icon: ImageVector,
+    subtitle: String,
+    tint: Color = Diez.colors.onSurfaceVariant,
+    onClick: () -> Unit,
+) {
     val colors = Diez.colors
     Row(
         Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(12.dp))
             .clickable(onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 10.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+            .padding(horizontal = 12.dp, vertical = 12.dp),
+        horizontalArrangement = Arrangement.spacedBy(18.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(icon, contentDescription = null, Modifier.size(20.dp), tint = colors.onSurfaceVariant)
+        Icon(icon, contentDescription = null, Modifier.size(24.dp), tint = tint)
         Column {
             Text(label, fontSize = 15.sp, fontWeight = FontWeight.Medium)
-            Text(subtitle, color = colors.onSurfaceVariant, fontSize = 12.sp)
+            Text(subtitle, color = colors.onSurfaceVariant, fontSize = 13.sp)
         }
+    }
+}
+
+/** Google Drive con su logo, sin teñir: lleva sus colores de marca. */
+@Composable
+private fun DriveOption(subtitle: String, onClick: () -> Unit) {
+    val logo = ImageVector.vectorResource(R.drawable.ic_google_drive)
+    DialogOption("Google Drive", logo, subtitle, Color.Unspecified, onClick)
+}
+
+/** Una cuenta de destino: se marcan las que se quiera. */
+@Composable
+private fun AccountCheck(account: DriveAccount, checked: Boolean, onChange: (Boolean) -> Unit) {
+    val colors = Diez.colors
+    val background by animateColorAsState(colors.primary.copy(alpha = if (checked) 0.14f else 0f), label = "account")
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .background(background)
+            .toggleable(checked, role = Role.Checkbox, onValueChange = onChange)
+            .padding(horizontal = 12.dp, vertical = 10.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(Modifier.size(32.dp).background(colors.heroBg, CircleShape), contentAlignment = Alignment.Center) {
+            Text(
+                account.email.take(1).uppercase(),
+                // La inicial es adorno: TalkBack ya lee el correo.
+                Modifier.clearAndSetSemantics {},
+                color = colors.primary,
+                fontWeight = FontWeight.Bold,
+            )
+        }
+        Column(Modifier.weight(1f)) {
+            Text(account.email, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+            account.folderName?.let { Text(it, color = colors.onSurfaceVariant, fontSize = 12.sp) }
+        }
+        Icon(
+            if (checked) Icons.Rounded.CheckBox else Icons.Rounded.CheckBoxOutlineBlank,
+            contentDescription = null,
+            Modifier.size(22.dp),
+            tint = if (checked) colors.primary else colors.onSurfaceVariant,
+        )
     }
 }
 

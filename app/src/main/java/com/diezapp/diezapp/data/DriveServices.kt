@@ -109,7 +109,8 @@ enum class BackupStatus(val stored: String) {
     SUCCESS("success"), PARTIAL("partial"), FAILED("failed"), SKIPPED("skipped")
 }
 
-class BackupSummary(val status: BackupStatus, val message: String? = null)
+/** [full]: los correos de las cuentas en las que no cabía. */
+class BackupSummary(val status: BackupStatus, val message: String? = null, val full: List<String> = emptyList())
 
 /** Por dónde va una copia; [total] es 0 mientras no se está subiendo. */
 class BackupProgress(val message: String, val sent: Int = 0, val total: Int = 0) {
@@ -124,7 +125,7 @@ private fun List<BackupProgress>.combined(): BackupProgress? {
     return BackupProgress(slowest.message, sumOf { it.sent }, maxOf { it.total } * size)
 }
 
-private class UploadResult(val email: String, val error: String?)
+private class UploadResult(val email: String, val error: String?, val noSpace: Boolean = false)
 
 /** `GoogleDriveBackupService`: una foto de la base a cada cuenta con carpeta. */
 class BackupRunner(
@@ -206,7 +207,7 @@ class BackupRunner(
             }
         }
         writeHistory(startedAt, finishedAt, status.stored, details)
-        return BackupSummary(status)
+        return BackupSummary(status, full = results.filter { it.noSpace }.map { it.email })
     }
 
     private suspend fun uploadWithRetry(
@@ -237,6 +238,8 @@ class BackupRunner(
             } catch (error: Exception) {
                 // Cualquier fallo de subida se reintenta.
                 lastError = (error as? DriveException)?.describe() ?: error.message.orEmpty()
+                // Menos la falta de espacio, que no se arregla esperando.
+                if (error is DriveException && error.noSpace) return UploadResult(account.email, lastError, true)
             }
         }
         return UploadResult(account.email, lastError)
@@ -255,25 +258,24 @@ fun secondsUntilBackup(interval: Int, last: OffsetDateTime?, now: OffsetDateTime
 
 enum class AccountStatus { VALID, NO_FOLDER, UNAUTHENTICATED, UNAVAILABLE, FOLDER_UNAVAILABLE }
 
-class AccountCheck(val status: AccountStatus, val folderName: String? = null)
+class AccountCheck(val status: AccountStatus, val folderName: String? = null, val storage: DriveStorage? = null)
 
 /** `ValidateDriveAccount`: el token sirve para esa cuenta y la carpeta sigue ahí. */
 fun checkAccount(api: DriveApi, token: String, email: String, folderId: String?): AccountCheck {
-    val actual = try {
-        api.email(token)
+    val about = try {
+        api.about(token)
     } catch (error: DriveException) {
         val rejected = error.status == 401 || error.status == 403
         return AccountCheck(if (rejected) AccountStatus.UNAUTHENTICATED else AccountStatus.UNAVAILABLE)
     }
-    if (!actual.equals(email, ignoreCase = true)) return AccountCheck(AccountStatus.UNAUTHENTICATED)
-    if (folderId.isNullOrEmpty()) return AccountCheck(AccountStatus.NO_FOLDER)
+    if (!about.email.equals(email, ignoreCase = true)) return AccountCheck(AccountStatus.UNAUTHENTICATED)
+    val noFolder = AccountCheck(AccountStatus.NO_FOLDER, storage = about.storage)
+    if (folderId.isNullOrEmpty()) return noFolder
     val folder = try {
         api.folder(token, folderId)
     } catch (error: DriveException) {
-        return AccountCheck(if (error.status == 404) AccountStatus.NO_FOLDER else AccountStatus.FOLDER_UNAVAILABLE)
+        return if (error.status == 404) noFolder else AccountCheck(AccountStatus.FOLDER_UNAVAILABLE)
     }
-    if (folder.trashed || folder.mimeType != FOLDER_MIME || folder.name.isNullOrEmpty()) {
-        return AccountCheck(AccountStatus.NO_FOLDER)
-    }
-    return AccountCheck(AccountStatus.VALID, folder.name)
+    if (folder.trashed || folder.mimeType != FOLDER_MIME || folder.name.isNullOrEmpty()) return noFolder
+    return AccountCheck(AccountStatus.VALID, folder.name, about.storage)
 }

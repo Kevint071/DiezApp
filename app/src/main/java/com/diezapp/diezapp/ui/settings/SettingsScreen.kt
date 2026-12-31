@@ -4,11 +4,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -84,23 +81,6 @@ private fun SectionTitle(text: String) {
         fontSize = 13.sp,
         fontWeight = FontWeight.SemiBold,
     )
-}
-
-@Composable
-internal fun Card(content: @Composable ColumnScope.() -> Unit) {
-    Column(
-        Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
-            .background(Diez.colors.cardBg)
-            .padding(vertical = 6.dp),
-        content = content,
-    )
-}
-
-@Composable
-internal fun CellDivider() {
-    Spacer(Modifier.padding(horizontal = 18.dp).fillMaxWidth().height(1.dp).background(Diez.colors.outline))
 }
 
 @Composable

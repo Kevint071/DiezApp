@@ -10,10 +10,12 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
@@ -26,6 +28,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -45,12 +48,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.diezapp.diezapp.domain.formatCurrency
@@ -63,7 +68,6 @@ import com.diezapp.diezapp.ui.calculator.monthWeeks
 import com.diezapp.diezapp.ui.kit.Diez
 import com.diezapp.diezapp.ui.kit.DiezButton
 import com.diezapp.diezapp.ui.kit.DiezIconButton
-import com.diezapp.diezapp.ui.kit.ScrollPage
 import com.diezapp.diezapp.ui.kit.ink
 import com.diezapp.diezapp.ui.nav.Routes
 import java.time.DayOfWeek
@@ -72,7 +76,6 @@ import java.time.YearMonth
 import java.time.ZoneOffset
 import java.time.temporal.ChronoUnit
 
-private val CellHeight = 54.dp
 private val Badge = 40.dp
 private val WeekdayRowHeight = 28.dp
 private val DAY_NAMES = listOf("Lu", "Ma", "Mi", "Ju", "Vi", "Sá", "Do")
@@ -80,7 +83,7 @@ private val MONTHS =
     listOf("ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic")
 private val WEEKDAYS = listOf("lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo")
 
-/** El rango de fechas del PDF: el rango arriba, el calendario y el resultado fijo abajo. */
+/** El rango de fechas del PDF: el rango arriba, el calendario y el resultado abajo. */
 @Composable
 fun ExportScreen() {
     val app = LocalApp.current
@@ -110,111 +113,117 @@ fun ExportScreen() {
 
     AppScreen(Routes.PDF_EXPORT) {
         BoxWithConstraints {
-            // En pantallas bajas el pie fijo taparía el calendario: ahí se desplaza con él.
-            val pinned = maxHeight >= 620.dp
-            val footer = @Composable {
+            // En pantallas bajas no cabe todo: ahí la página se desplaza.
+            val height = maxOf(maxHeight, 545.dp * LocalDensity.current.fontScale)
+            // La semana crece con la pantalla, con tope para que no se abra más que los huecos.
+            val week = ((height - 400.dp) / 5).coerceIn(43.dp, 66.dp)
+            Column(Modifier.verticalScroll(rememberScrollState()).height(height)) {
+                Gap()
+                RangeHeader(first, last)
+                Gap(24.dp)
+                val shownMonth = if (picking) YearMonth.of(pickerYear, month.monthValue) else month
+                val periods = listOf(
+                    "Mes entero" to (shownMonth.atDay(1) to shownMonth.atEndOfMonth()),
+                    "Año entero" to (LocalDate.of(shownMonth.year, 1, 1) to LocalDate.of(shownMonth.year, 12, 31)),
+                )
+                PeriodSelector(periods, first to last) {
+                    first = it.first
+                    last = it.second
+                }
+                Gap(16.dp)
+                Row(
+                    Modifier.padding(start = 14.dp, end = 16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Row(
+                        Modifier
+                            .clip(RoundedCornerShape(10.dp))
+                            .ink(colors.primary) {
+                                picking = !picking
+                                pickerYear = month.year
+                            }
+                            .padding(horizontal = 10.dp, vertical = 6.dp),
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            if (picking) "$pickerYear" else "${MONTH_NAMES[month.monthValue - 1]} ${month.year}",
+                            fontSize = 17.sp,
+                            fontWeight = FontWeight.Bold,
+                        )
+                        val turn by animateFloatAsState(
+                            if (picking) 180f else 0f,
+                            tween(220, easing = EaseOut),
+                            label = "turn",
+                        )
+                        Icon(
+                            Icons.Rounded.ExpandMore,
+                            contentDescription = "Cambiar mes o año",
+                            Modifier.size(20.dp).rotate(turn),
+                            tint = colors.onSurfaceVariant,
+                        )
+                    }
+                    Spacer(Modifier.weight(1f))
+                    // Se puede avanzar a años futuros, como en Flet.
+                    DiezIconButton(
+                        Icons.Rounded.ChevronLeft,
+                        "Anterior",
+                        { if (picking) pickerYear-- else month = month.minusMonths(1) },
+                        tint = colors.onSurface,
+                        size = 40.dp,
+                    )
+                    DiezIconButton(
+                        Icons.Rounded.ChevronRight,
+                        "Siguiente",
+                        { if (picking) pickerYear++ else month = month.plusMonths(1) },
+                        tint = colors.onSurface,
+                        size = 40.dp,
+                    )
+                }
+                AnimatedContent(
+                    picking to shownMonth,
+                    // El mismo alto en todos los meses: las semanas se lo reparten.
+                    Modifier.padding(horizontal = 16.dp).height(WeekdayRowHeight + week * 5),
+                    transitionSpec = { fadeIn(tween(200)) togetherWith fadeOut(tween(120)) },
+                    label = "calendario",
+                ) { (months, shown) ->
+                    // Los puntos: solo se consulta lo que está a la vista.
+                    if (months) {
+                        val withData = remember(shown.year) {
+                            (1..12).map { YearMonth.of(shown.year, it) }
+                                .filter { calculations.summary(it.atDay(1), it.atEndOfMonth()).first > 0 }.toSet()
+                        }
+                        MonthPanel(shown.year, month, first, last, withData, today) {
+                            month = it
+                            picking = false
+                        }
+                    } else {
+                        val withData = remember(shown) {
+                            (1..shown.lengthOfMonth()).map(shown::atDay)
+                                .filter { calculations.summary(it, it).first > 0 }.toSet()
+                        }
+                        DayGrid(shown, first, last, withData, today, ::tap)
+                    }
+                }
+                Gap(4.dp)
                 ExportFooter(first, last) { start, end ->
                     app.exportRange = start to end
                     app.go(Routes.PDF_PREVIEW)
                 }
-            }
-            Column {
-                ScrollPage(top = 4.dp, modifier = Modifier.weight(1f)) {
-                    // Los huecos iguales centran el contenido; si no cabe, se quedan en nada y se desplaza.
-                    Spacer(Modifier.weight(1f))
-                    RangeHeader(first, last)
-                    Spacer(Modifier.weight(1f))
-                    val shownMonth = if (picking) YearMonth.of(pickerYear, month.monthValue) else month
-                    val periods = listOf(
-                        "Mes entero" to (shownMonth.atDay(1) to shownMonth.atEndOfMonth()),
-                        "Año entero" to (LocalDate.of(shownMonth.year, 1, 1) to LocalDate.of(shownMonth.year, 12, 31)),
-                    )
-                    PeriodSelector(periods, first to last) {
-                        first = it.first
-                        last = it.second
-                    }
-                    Spacer(Modifier.weight(1f))
-                    Row(
-                        Modifier.padding(start = 14.dp, end = 16.dp, top = 12.dp, bottom = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Row(
-                            Modifier
-                                .clip(RoundedCornerShape(10.dp))
-                                .ink(colors.primary) {
-                                    picking = !picking
-                                    pickerYear = month.year
-                                }
-                                .padding(horizontal = 10.dp, vertical = 6.dp),
-                            horizontalArrangement = Arrangement.spacedBy(4.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Text(
-                                if (picking) "$pickerYear" else "${MONTH_NAMES[month.monthValue - 1]} ${month.year}",
-                                fontSize = 17.sp,
-                                fontWeight = FontWeight.Bold,
-                            )
-                            val turn by animateFloatAsState(
-                                if (picking) 180f else 0f,
-                                tween(220, easing = EaseOut),
-                                label = "turn",
-                            )
-                            Icon(
-                                Icons.Rounded.ExpandMore,
-                                contentDescription = "Cambiar mes o año",
-                                Modifier.size(20.dp).rotate(turn),
-                                tint = colors.onSurfaceVariant,
-                            )
-                        }
-                        Spacer(Modifier.weight(1f))
-                        // Se puede avanzar a años futuros, como en Flet.
-                        DiezIconButton(
-                            Icons.Rounded.ChevronLeft,
-                            "Anterior",
-                            { if (picking) pickerYear-- else month = month.minusMonths(1) },
-                            tint = colors.onSurface,
-                            size = 40.dp,
-                        )
-                        DiezIconButton(
-                            Icons.Rounded.ChevronRight,
-                            "Siguiente",
-                            { if (picking) pickerYear++ else month = month.plusMonths(1) },
-                            tint = colors.onSurface,
-                            size = 40.dp,
-                        )
-                    }
-                    AnimatedContent(
-                        picking to shownMonth,
-                        // El mismo alto en todos los meses: si hay seis semanas, se aprietan un poco.
-                        Modifier.padding(horizontal = 16.dp).height(WeekdayRowHeight + CellHeight * 5),
-                        transitionSpec = { fadeIn(tween(200)) togetherWith fadeOut(tween(120)) },
-                        label = "calendario",
-                    ) { (months, shown) ->
-                        // Los puntos: solo se consulta lo que está a la vista.
-                        if (months) {
-                            val withData = remember(shown.year) {
-                                (1..12).map { YearMonth.of(shown.year, it) }
-                                    .filter { calculations.summary(it.atDay(1), it.atEndOfMonth()).first > 0 }.toSet()
-                            }
-                            MonthPanel(shown.year, month, first, last, withData, today) {
-                                month = it
-                                picking = false
-                            }
-                        } else {
-                            val withData = remember(shown) {
-                                (1..shown.lengthOfMonth()).map(shown::atDay)
-                                    .filter { calculations.summary(it, it).first > 0 }.toSet()
-                            }
-                            DayGrid(shown, first, last, withData, today, ::tap)
-                        }
-                    }
-                    Spacer(Modifier.weight(1f))
-                    if (!pinned) footer()
-                }
-                if (pinned) footer()
+                Gap()
             }
         }
     }
+}
+
+/**
+ * Un hueco entre bloques. El sobrante se reparte igual entre todos y [extra] compensa el aire que
+ * los vecinos no traen, para que a la vista midan lo mismo.
+ */
+@Composable
+private fun ColumnScope.Gap(extra: Dp = 0.dp) {
+    Spacer(Modifier.height(extra))
+    Spacer(Modifier.weight(1f))
 }
 
 /** El rango en una frase, sin repetir el mes ni el año que comparten sus extremos. */
@@ -243,7 +252,10 @@ private fun RangeHeader(first: LocalDate?, last: LocalDate?) {
             Text(
                 if (start == null) "Toca el primer día" else rangeLabel(start, end ?: start),
                 color = if (start == null) colors.primary else colors.onSurface,
-                fontSize = 24.sp,
+                // Siempre una línea del mismo alto, para que el calendario no se mueva.
+                fontSize = if (start != null && end != null && start.year != end.year) 23.sp else 28.sp,
+                lineHeight = 36.sp,
+                maxLines = 1,
                 fontWeight = if (start == null) FontWeight.Medium else FontWeight.Bold,
                 textAlign = TextAlign.Center,
             )
@@ -274,9 +286,9 @@ private fun PeriodSelector(
     val colors = Diez.colors
     Row(
         Modifier
-            .padding(start = 24.dp, end = 24.dp, top = 12.dp)
+            .padding(horizontal = 24.dp)
             .fillMaxWidth()
-            .height(44.dp)
+            .height(52.dp)
             .clip(CircleShape)
             .border(1.dp, colors.outline, CircleShape),
     ) {
@@ -304,39 +316,52 @@ private fun PeriodSelector(
     }
 }
 
-/** Lo que saldrá en el PDF: un solo botón con cuántos cálculos son y cuánto suman. */
+/** Lo que saldrá en el PDF: con las dos fechas, cuántos cálculos son y cuánto suman; debajo, el botón. */
 @Composable
 private fun ExportFooter(first: LocalDate?, last: LocalDate?, onExport: (LocalDate, LocalDate) -> Unit) {
     val colors = Diez.colors
     val calculations = LocalApp.current.container.calculations
-    val (count, total) = remember(first, last) {
-        if (first != null && last != null) calculations.summary(first, last) else 0 to 0.0
+    val summary = remember(first, last) {
+        if (first != null && last != null) calculations.summary(first, last) else null
     }
-    val enabled = count > 0
+    val enabled = summary != null && summary.first > 0
     val container by animateColorAsState(if (enabled) colors.button else colors.divider, tween(220), label = "c")
-    DiezButton(
-        onClick = { if (first != null && last != null) onExport(first, last) },
-        container = container,
-        content = if (enabled) colors.onButton else colors.onSurfaceVariant,
-        modifier = Modifier
-            .padding(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 16.dp)
-            .fillMaxWidth()
-            .heightIn(min = 52.dp),
-        radius = 14.dp,
-        enabled = enabled,
-    ) {
-        Text(
-            when {
-                count == 1 -> "Ver 1 cálculo"
-                enabled -> "Ver $count cálculos"
-                first != null && last != null -> "Sin cálculos"
-                else -> "Ver cálculos"
-            },
-            if (enabled) Modifier.weight(1f) else Modifier,
-            fontSize = 15.sp,
-            fontWeight = FontWeight.SemiBold,
-        )
-        if (enabled) Text(formatCurrency(total), fontSize = 18.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+    Column(Modifier.padding(horizontal = 24.dp)) {
+        // Sin las dos fechas va vacío pero ocupa lo mismo: nada se mueve al elegirlas.
+        AnimatedContent(
+            summary,
+            Modifier.fillMaxWidth(),
+            transitionSpec = { fadeIn(tween(200)) togetherWith fadeOut(tween(120)) },
+            label = "resumen",
+        ) { shown ->
+            Row(Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, bottom = 12.dp)) {
+                Text(
+                    shown?.first?.let { if (it == 1) "1 cálculo" else "$it cálculos" }.orEmpty(),
+                    Modifier.weight(1f).alignByBaseline(),
+                    color = colors.onSurfaceVariant,
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Medium,
+                )
+                Text(
+                    shown?.let { formatCurrency(it.second) }.orEmpty(),
+                    Modifier.alignByBaseline(),
+                    color = colors.onSurface,
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                )
+            }
+        }
+        DiezButton(
+            onClick = { if (first != null && last != null) onExport(first, last) },
+            container = container,
+            content = if (enabled) colors.onButton else colors.onSurfaceVariant,
+            modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+            radius = 16.dp,
+            enabled = enabled,
+        ) {
+            Text("Ver cálculos", fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+        }
     }
 }
 
@@ -358,7 +383,7 @@ private fun DayGrid(
             }
         }
         monthWeeks(month).filter { week -> week.any { it != null } }.forEach { week ->
-            Row(Modifier.weight(1f, fill = false).height(CellHeight)) {
+            Row(Modifier.weight(1f)) {
                 week.forEach { day ->
                     if (day == null) {
                         Spacer(Modifier.weight(1f))
@@ -420,7 +445,7 @@ private fun DayCell(
             "${day.dayOfMonth}",
             Modifier.offset(y = (-2).dp),
             color = textColor,
-            fontSize = 15.sp,
+            fontSize = 16.sp,
             fontWeight = if (marked || day == today) FontWeight.Bold else FontWeight.Normal,
         )
         if (hasData) {

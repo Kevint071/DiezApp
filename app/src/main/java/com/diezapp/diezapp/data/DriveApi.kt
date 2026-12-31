@@ -93,8 +93,12 @@ private fun HttpURLConnection.send(body: ByteArray, timeoutSeconds: Int, onSent:
     }
 }
 
+private const val NO_SPACE = "storageQuotaExceeded"
+
 /** Un fallo de Drive en algo que se puede enseñar. [status] null: no hubo respuesta. */
 class DriveException(message: String, val status: Int? = null, val reason: String = "") : IOException(message) {
+    val noSpace get() = reason == NO_SPACE
+
     fun describe() = if (status == null) message.orEmpty() else "$status $reason: $message"
 }
 
@@ -107,6 +111,14 @@ class DriveFile(
 )
 
 class DriveFolder(val name: String?, val mimeType: String?, val trashed: Boolean)
+
+/** El espacio de la cuenta, en bytes; [used] cuenta también Gmail y Fotos, que lo comparten. */
+class DriveStorage(val limit: Long, val used: Long) {
+    val free get() = (limit - used).coerceAtLeast(0)
+}
+
+/** [storage] null: la cuenta no tiene límite o Drive no lo dice. */
+class DriveAbout(val email: String, val storage: DriveStorage?)
 
 class AccessToken(val value: String, val expiresIn: Int)
 
@@ -155,10 +167,26 @@ class DriveApi(private val send: HttpSend = ::httpSend) {
     private fun JsonObject.require(key: String) =
         text(key) ?: throw DriveException("Respuesta de Google Drive no válida")
 
-    fun email(token: String): String {
-        val user = call(token, "GET", "$ABOUT?fields=${encode("user(emailAddress)")}").json()["user"]
-        return (user as? JsonObject)?.require("emailAddress")
+    fun about(token: String): DriveAbout {
+        val fields = encode("user(emailAddress),storageQuota(limit,usage)")
+        val json = call(token, "GET", "$ABOUT?fields=$fields").json()
+        val email = (json["user"] as? JsonObject)?.require("emailAddress")
             ?: throw DriveException("Respuesta de Google Drive no válida")
+        val quota = json["storageQuota"] as? JsonObject
+        val limit = quota?.text("limit")?.toLongOrNull()?.takeIf { it > 0 }
+        val used = quota?.text("usage")?.toLongOrNull()
+        return DriveAbout(email, if (limit != null && used != null) DriveStorage(limit, used) else null)
+    }
+
+    /** Falla como lo haría Drive si [bytes] no caben, pero sin subirlos antes para nada. */
+    fun requireSpace(token: String, bytes: Long) {
+        val storage = try {
+            about(token).storage
+        } catch (_: DriveException) {
+            // Es solo un atajo: si no se sabe, lo dirá la subida.
+            null
+        } ?: return
+        if (storage.free < bytes) throw DriveException("No queda espacio en la cuenta", 403, NO_SPACE)
     }
 
     fun createFolder(token: String, name: String, parentId: String): String {

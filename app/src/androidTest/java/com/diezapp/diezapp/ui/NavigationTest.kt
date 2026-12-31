@@ -6,6 +6,7 @@ import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.hasScrollToIndexAction
@@ -48,6 +49,8 @@ import com.diezapp.diezapp.ui.nav.screens
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Rule
@@ -272,7 +275,8 @@ class NavigationTest {
         go(Routes.BACKUP)
         try {
             compose.onNodeWithText("Crear copia").performClick()
-            compose.onNodeWithText("u@x.com").performClick()
+            compose.onNodeWithText("Google Drive").performClick()
+            compose.onNodeWithText("Exportar").performClick()
             compose.waitUntil(5_000) { shown("50 %") }
             compose.onNodeWithText("Subiendo a Google Drive…").assertIsDisplayed()
             compose.onNodeWithText("Ocultar").performClick()
@@ -285,6 +289,58 @@ class NavigationTest {
         compose.waitUntil(5_000) { shown("Hace un momento") }
         compose.onNodeWithText("50 %").assertDoesNotExist()
         assertEquals("success", container.backupHistory.list().single().status)
+    }
+
+    /** Si no cabe, lo dice el mismo diálogo, sin subir nada, y se queda hasta que se cierra. */
+    @Test
+    fun aFullAccountIsToldInTheProgressDialog() {
+        var uploads = 0
+        send = {
+            if ("/upload/" in it.url) uploads++
+            val quota = """"storageQuota":{"limit":"100","usage":"100"}"""
+            HttpResponse(200, """{"user":{"emailAddress":"u@x.com"},$quota}""".encodeToByteArray())
+        }
+        compose.runOnIdle {
+            val id = container.driveAccounts.add("u@x.com", "a", "r", 3600)
+            container.driveAccounts.setFolder(id, "f", "Carpeta")
+        }
+        go(Routes.BACKUP)
+        compose.onNodeWithText("Crear copia").performClick()
+        compose.onNodeWithText("Google Drive").performClick()
+        compose.onNodeWithText("Exportar").performClick()
+        compose.waitUntil(5_000) {
+            compose.onAllNodesWithText("Drive está lleno").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithText("u@x.com").assertIsDisplayed()
+        compose.onNodeWithText("Libera espacio y vuelve a intentarlo.").assertIsDisplayed()
+        compose.onNodeWithText("Cerrar").performClick()
+        compose.onNodeWithText("Drive está lleno").assertDoesNotExist()
+        compose.onNodeWithText("Crear copia").assertIsDisplayed()
+        assertEquals(0, uploads)
+    }
+
+    /** Se sube solo a las cuentas marcadas, y sin ninguna no se puede exportar. */
+    @Test
+    fun theBackupGoesOnlyToTheCheckedAccounts() {
+        send = { HttpResponse(200, """{"id":"f","user":{"emailAddress":"u@x.com"}}""".encodeToByteArray()) }
+        compose.runOnIdle {
+            listOf("u@x.com", "v@x.com").forEach {
+                val id = container.driveAccounts.add(it, "a", "r", 3600)
+                container.driveAccounts.setFolder(id, "f", "Carpeta")
+            }
+        }
+        go(Routes.BACKUP)
+        compose.onNodeWithText("Crear copia").performClick()
+        compose.onNodeWithText("Google Drive").performClick()
+        compose.onNodeWithText("u@x.com").assertIsOn().performClick()
+        compose.onNodeWithText("v@x.com").assertIsOn().performClick()
+        compose.onNodeWithText("Exportar").assertIsNotEnabled()
+        compose.onNodeWithText("v@x.com").performClick()
+        compose.onNodeWithText("Exportar").performClick()
+        compose.waitUntil(5_000) { container.backupHistory.list().isNotEmpty() }
+        val details = container.backupHistory.list().single().details.toString()
+        assertTrue("v@x.com" in details)
+        assertFalse("u@x.com" in details)
     }
 
     /** Menos de 8 horas no se guarda: avisa al intentarlo y el aviso se va al corregirlo. */
@@ -353,7 +409,8 @@ class NavigationTest {
         compose.onNodeWithText("Ver cálculos").assertIsDisplayed()
         compose.onNodeWithText("Mes entero").performClick()
         compose.onNodeWithText("$3.500").assertIsDisplayed()
-        compose.onNodeWithText("Ver 2 cálculos").performClick()
+        compose.onNodeWithText("2 cálculos").assertIsDisplayed()
+        compose.onNodeWithText("Ver cálculos").performClick()
         assertEquals(Routes.PDF_PREVIEW, current)
         compose.onNodeWithText("2 cálculos").assertIsDisplayed()
         compose.onNodeWithText("$9.000").assertDoesNotExist()
@@ -451,11 +508,12 @@ class NavigationTest {
         assertEquals("v@x.com", container.driveAccounts.list().single { it.id == state.driveAccountId }.email)
     }
 
-    /** Sin conexión se puede reintentar, y una cuenta sin carpeta no se da por lista. */
+    /** Sin conexión se puede reintentar, y una cuenta sin espacio o sin carpeta no se da por lista. */
     @Test
     fun theAccountSaysIfItCanMakeCopies() {
-        val answer = """{"id":"f","name":"Diezmos","mimeType":"application/vnd.google-apps.folder","files":[],
-            "user":{"emailAddress":"u@x.com"}}"""
+        fun answer(used: Long) = """{"id":"f","name":"Diezmos","mimeType":"application/vnd.google-apps.folder",
+            "files":[],"user":{"emailAddress":"u@x.com"},
+            "storageQuota":{"limit":"16106127360","usage":"$used"}}"""
         fun waitFor(text: String) = compose.waitUntil(5_000) {
             compose.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty()
         }
@@ -467,10 +525,18 @@ class NavigationTest {
         }
         go(Routes.GOOGLE_DRIVE_ACCOUNT)
         waitFor("No se pudo conectar con Google Drive. Revisa tu conexión.")
-        send = { HttpResponse(200, answer.encodeToByteArray()) }
+        compose.onNodeWithText("Almacenamiento").assertDoesNotExist()
+        send = { HttpResponse(200, answer(used = 16106127360).encodeToByteArray()) }
         compose.onNodeWithText("Reintentar").performClick()
+        waitFor("No queda espacio en Google Drive")
+        compose.onNodeWithText("0 B libres de 15 GB").assertIsDisplayed()
+        compose.onNodeWithText("Reintentar").assertDoesNotExist()
+        send = { HttpResponse(200, answer(used = 2899102925).encodeToByteArray()) }
+        compose.onNodeWithText("Comprobar espacio").performClick()
         waitFor("Lista para hacer copias")
+        compose.onNodeWithText("12,3 GB libres de 15 GB").assertIsDisplayed()
         compose.onNodeWithText("Diezmos").assertIsDisplayed()
+        compose.onNodeWithText("Comprobar espacio").assertDoesNotExist()
         compose.onNodeWithText("Reintentar").assertDoesNotExist()
 
         go(Routes.GOOGLE_DRIVE)
